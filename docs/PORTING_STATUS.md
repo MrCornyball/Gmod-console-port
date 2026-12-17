@@ -3,33 +3,30 @@
 ## Current state
 
 - [x] Repository and upstream source limitations documented.
-- [x] OpenOrbis DualShock 4 input polling implemented in the native test app.
-- [x] Button press/release transition logging added.
-- [x] Automated OpenOrbis PKG build script prepared around the upstream hello_world sample.
-- [x] GitHub Actions moved to a hosted Ubuntu runner; no user-managed build machine is required.
-- [x] OpenOrbis release archive layout identified: the SDK files are nested under `OpenOrbis/PS4Toolchain/`.
-- [ ] Hosted CI successfully builds the controller-input test PKG.
-- [ ] Controller-input test PKG installed and verified on real PS4 hardware.
-- [ ] Native PS4 graphics and controller test implemented.
-- [ ] Authorized engine implementation available.
-- [ ] PS4-specific Source runtime implemented.
-- [ ] Single-player Sandbox functionality implemented.
+- [x] OpenOrbis DualShock 4 input polling compiled into a native PS4 test package.
+- [x] Automated hosted GitHub Actions build produces a controller-input PKG.
+- [x] OpenOrbis graphics sample inspected and adapted into a native VideoOut/controller diagnostic.
+- [ ] Graphics/controller diagnostic package compiles and uploads in CI.
+- [ ] Install either diagnostic package and verify it on real PS4 hardware.
+- [ ] Choose and validate a legally distributable Source engine code/runtime base.
+- [ ] Implement PS4-specific Source platform layer.
+- [ ] Implement the single-player Sandbox path (renderer, input, filesystem, VPhysics, Lua and game systems).
 
-## Current native test scope
+## Verified build
 
-The current app initializes `scePad`, opens the first standard controller, polls `OrbisPadData`, and logs button press/release transitions. It is an input diagnostic, not a game. It does not contain Source engine code, GMod Lua integration, graphics, player movement, physics, maps, or gameplay. The source is not yet build-verified.
+GitHub Actions run #20 successfully compiled and packaged \`GMod-PS4-Controller-Input-Test.pkg\` using OpenOrbis v0.5.4. The package is a diagnostic executable, not Garry's Mod. It initializes the standard controller API and logs button transitions and analog input. A successful CI build proves compilation and packaging only; it does not prove installation or runtime behavior on a console.
 
-## Build pipeline
+## Native graphics diagnostic in progress
 
-GitHub Actions downloads the OpenOrbis v0.5.4 Linux toolchain and builds on Ubuntu 22.04. The archive is nested under `OpenOrbis/PS4Toolchain/`; the workflow strips those two path components when extracting so that `OO_PS4_TOOLCHAIN/bin/linux` and the SDK headers/libraries are at the expected root. The current CI run is validating this extraction and the first native package build.
+The next test app adapts the OpenOrbis CPU-framebuffer graphics sample. It draws a basic status screen, left/right stick bars, trigger bars, and controller-button indicators using VideoOut and the reusable PS4 input layer. GitHub Actions now builds both diagnostic packages. The graphics build must pass CI and then be tested on hardware before it can be treated as verified.
+
+## Technical scope and constraints
+
+The current repository does not contain the Source engine, Garry's Mod binaries, gameplay, maps, physics, or Lua runtime. Facepunch's public Garry's Mod repository is not a complete distributable Source engine source tree. The public Source SDK 2013 codebase targets desktop platforms and is not a ready-made PS4 engine port. A real port requires an authorized engine source/runtime path and substantial PS4 platform work. Do not distribute proprietary GMod/Source binaries or assets without permission.
 
 ## Next milestones
 
-1. Get a verified controller-input PKG through CI.
-2. Install and test it on a real GoldHEN-enabled PS4.
-3. Add a minimal native graphics screen and live controller visualization.
-4. Establish a legal, technically viable Source-engine runtime path before attempting GMod gameplay.
-
-## Legal and distribution boundaries
-
-Do not distribute proprietary GMod or Source binaries/assets in this repository. Review upstream licenses before copying or redistributing SDK code. Do not label a generic input-test package as a Garry's Mod release.
+1. Build and install the native graphics/input diagnostic on the PS4.
+2. Verify controller mapping and VideoOut behavior on the console.
+3. Establish the engine source and licensing path.
+4. Bring up a minimal Source runtime/platform layer on PS4 before implementing Sandbox.
