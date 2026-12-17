@@ -33,15 +33,18 @@ cp "$GITHUB_WORKSPACE/src/platform/ps4/ps4_input.cpp" "$project_dir/gmod_ps4_smo
 
 sed -i \
   -e 's/^TITLE[[:space:]]*:=[[:space:]]*.*/TITLE       := GMod PS4 Controller Input Test/' \
-  -e 's/^TITLE_ID[[:space:]]*:=[[:space:]]*.*/TITLE_ID    := FR3D00001/' \
-  -e 's/^CONTENT_ID[[:space:]]*:=[[:space:]]*.*/CONTENT_ID  := IV0000-FR3D00001_00-GMODPS4INPUT0001/' \
+  -e 's/^TITLE_ID[[:space:]]*:=[[:space:]]*.*/TITLE_ID    := TSTP00001/' \
+  -e 's/^CONTENT_ID[[:space:]]*:=[[:space:]]*.*/CONTENT_ID  := IV0000-TSTP00001_00-GMODPS4INPUT0001/' \
   -e 's/^LIBS[[:space:]]*:=[[:space:]]*.*/LIBS        := -lc -lkernel -lc++ -lScePad -lSceUserService/' \
   "$project_dir/Makefile"
 
+title_id="$(sed -n 's/^TITLE_ID[[:space:]]*:=[[:space:]]*//p' "$project_dir/Makefile")"
+[[ "$title_id" =~ ^[A-Z]{4}[0-9]{5}$ ]] || fail "Invalid PS4 TITLE_ID: $title_id (expected four letters followed by five digits)."
 make -C "$project_dir"
 
 pkg="$(find "$project_dir" -maxdepth 1 -type f -name '*.pkg' -print -quit)"
 [[ -n "$pkg" && -s "$pkg" ]] || fail "Build completed without producing a PKG."
+"$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core" pkg_validate "$pkg" || fail "OpenOrbis package validation failed."
 
 mkdir -p "$GITHUB_WORKSPACE/artifacts"
 cp "$pkg" "$GITHUB_WORKSPACE/artifacts/GMod-PS4-Controller-Input-Test.pkg"
