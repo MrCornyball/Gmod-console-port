@@ -18,6 +18,20 @@ mkdir -p "$work_dir/_common"
 cp "$OO_PS4_TOOLCHAIN/samples/_common/log.h" "$work_dir/_common/log.h"
 cp "$OO_PS4_TOOLCHAIN/samples/_common/graphics.h" "$work_dir/_common/graphics.h"
 cp "$OO_PS4_TOOLCHAIN/samples/_common/graphics.cpp" "$work_dir/_common/graphics.cpp"
+# Expose the active VideoOut framebuffer for fast direct pixel writes.
+python3 - "$work_dir/_common/graphics.h" "$work_dir/_common/graphics.cpp" <<'PY'
+import pathlib, sys
+header = pathlib.Path(sys.argv[1])
+source = pathlib.Path(sys.argv[2])
+h = header.read_text()
+needle = "\tvoid DrawPixel(int x, int y, Color color);"
+assert needle in h
+header.write_text(h.replace(needle, "\tuint32_t* GetActiveFrameBuffer();\n" + needle, 1))
+c = source.read_text()
+needle = "void Scene2D::DrawPixel(int x, int y, Color color)"
+assert needle in c
+source.write_text(c.replace(needle, "uint32_t* Scene2D::GetActiveFrameBuffer() { return (uint32_t *)this->frameBuffers[this->activeFrameBufferIdx]; }\n\n" + needle, 1))
+PY
 cp "$GITHUB_WORKSPACE/src/ps4_scene_test/main.cpp" "$project_dir/graphics/main.cpp"
 cp "$GITHUB_WORKSPACE/src/platform/ps4/ps4_input.hpp" "$project_dir/graphics/ps4_input.hpp"
 cp "$GITHUB_WORKSPACE/src/platform/ps4/ps4_input.cpp" "$project_dir/graphics/ps4_input.cpp"
