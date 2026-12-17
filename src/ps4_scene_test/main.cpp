@@ -46,19 +46,26 @@ static void triangle(ScreenVertex a,ScreenVertex b,ScreenVertex c,Color color) {
     int maxX=(int)fminf((float)WIDTH-1,ceilf(fmaxf(a.x,fmaxf(b.x,c.x))));
     int minY=(int)fmaxf(0.0f,floorf(fminf(a.y,fminf(b.y,c.y))));
     int maxY=(int)fminf((float)HEIGHT-1,ceilf(fmaxf(a.y,fmaxf(b.y,c.y))));
-    for(int y=minY;y<=maxY;++y) for(int x=minX;x<=maxX;++x) {
-        const float px=x+0.5f,py=y+0.5f;
-        const float w0=edge(b.x,b.y,c.x,c.y,px,py)/area;
-        const float w1=edge(c.x,c.y,a.x,a.y,px,py)/area;
-        const float w2=1.0f-w0-w1;
-        if(w0>=0.0f && w1>=0.0f && w2>=0.0f) {
-            const float z=w0*a.z+w1*b.z+w2*c.z;
-            const int index=y*WIDTH+x;
-            if(z<depthBuffer[index]) {
-                depthBuffer[index]=z;
-                frameBuffer[index]=0x80000000u|((uint32_t)color.r<<16)|((uint32_t)color.g<<8)|color.b;
+    const float invArea=1.0f/area;
+    const float w0dx=(c.y-b.y)*invArea, w0dy=-(c.x-b.x)*invArea;
+    const float w1dx=(a.y-c.y)*invArea, w1dy=-(a.x-c.x)*invArea;
+    const float zdx=w0dx*a.z+w1dx*b.z-(w0dx+w1dx)*c.z;
+    const float zdy=w0dy*a.z+w1dy*b.z-(w0dy+w1dy)*c.z;
+    const uint32_t pixel=0x80000000u|((uint32_t)color.r<<16)|((uint32_t)color.g<<8)|color.b;
+    for(int y=minY;y<=maxY;++y) {
+        const float py=y+0.5f;
+        float w0=edge(b.x,b.y,c.x,c.y,minX+0.5f,py)*invArea;
+        float w1=edge(c.x,c.y,a.x,a.y,minX+0.5f,py)*invArea;
+        float z=w0*a.z+w1*b.z+(1.0f-w0-w1)*c.z;
+        for(int x=minX;x<=maxX;++x) {
+            const float w2=1.0f-w0-w1;
+            if(w0>=0.0f && w1>=0.0f && w2>=0.0f) {
+                const int index=y*WIDTH+x;
+                if(z<depthBuffer[index]) { depthBuffer[index]=z; frameBuffer[index]=pixel; }
             }
+            w0+=w0dx; w1+=w1dx; z+=zdx;
         }
+        (void)zdy;
     }
 }
 static Color shade(Color c,float k) {
@@ -111,11 +118,11 @@ static void drawGridLine(Vec3 a,Vec3 b,const Camera& camera,Color color) {
 }
 static void drawWorld(const Camera& camera) {
     const Color ground={48,58,67};
-    drawTriangle3D({-30,0,-12},{30,0,-12},{30,0,38},camera,ground);
-    drawTriangle3D({-30,0,-12},{30,0,38},{-30,0,38},camera,ground);
+    drawTriangle3D({-30,0,-5},{30,0,-5},{30,0,38},camera,ground);
+    drawTriangle3D({-30,0,-5},{30,0,38},{-30,0,38},camera,ground);
     const Color grid={78,91,101};
-    for(int x=-20;x<=20;++x) drawGridLine({(float)x,0,-10},{(float)x,0,35},camera,grid);
-    for(int z=-10;z<=35;++z) drawGridLine({-20,0,(float)z},{20,0,(float)z},camera,grid);
+    for(int x=-12;x<=12;x+=2) drawGridLine({(float)x,0,-5},{(float)x,0,30},camera,grid);
+    for(int z=-5;z<=30;z+=2) drawGridLine({-12,0,(float)z},{12,0,(float)z},camera,grid);
     drawCube(0,1.0f,5,2.0f,camera);
     drawCube(-3,1.0f,9,2.0f,camera);
     drawCube(3,1.0f,11,2.0f,camera);
