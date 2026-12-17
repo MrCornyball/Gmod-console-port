@@ -5,18 +5,28 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/ps4_smoke_test/**"
+      - "src/**"
       - "scripts/build-ps4-smoke-test.sh"
       - ".github/workflows/ps4-build.yml"
 
 jobs:
   build-smoke-test:
-    # Requires a Linux self-hosted runner with OpenOrbis, clang/clang++,
-    # ld.lld, make, and the .NET runtime required by PkgTool.Core.
-    runs-on: [self-hosted, linux, ps4-homebrew]
+    # OpenOrbis publishes a maintained Linux toolchain container. This avoids
+    # requiring the project owner to maintain a self-hosted runner.
+    runs-on: ubuntu-latest
+    container:
+      image: openorbisofficial/toolchain:v0.5.4
     steps:
       - name: Check out project
         uses: actions/checkout@v4
+
+      - name: Fetch matching OpenOrbis sample project files
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git /tmp/openorbis
+          cp -a /tmp/openorbis/samples "$OO_PS4_TOOLCHAIN/"
+          command -v clang >/dev/null 2>&1 || ln -s "$(command -v clang-12)" /usr/local/bin/clang
+          command -v clang++ >/dev/null 2>&1 || ln -s "$(command -v clang++-12)" /usr/local/bin/clang++
 
       - name: Build native PS4 smoke-test PKG
         shell: bash
