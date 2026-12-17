@@ -24,7 +24,7 @@ cp "$GITHUB_WORKSPACE/src/platform/ps4/ps4_input.cpp" "$project_dir/graphics/ps4
 sed -i \
  -e 's/^TITLE[[:space:]]*:=[[:space:]]*.*/TITLE       := GMod PS4 Software 3D Scene Test/' \
  -e 's/^TITLE_ID[[:space:]]*:=[[:space:]]*.*/TITLE_ID    := TSTP00003/' \
- -e 's/^CONTENT_ID[[:space:]]*:=[[:space:]]*.*/CONTENT_ID  := IV0000-TSTP00003_00-GMODPS4SCENE001/' \
+ -e 's/^CONTENT_ID[[:space:]]*:=[[:space:]]*.*/CONTENT_ID  := IV0000-TSTP00003_00-GMODPS4SCENE0001/' \
  -e 's/^LIBS[[:space:]]*:=[[:space:]]*.*/LIBS        := -lc -lm -lkernel -lc++ -lSceVideoOut -lScePad -lSceUserService/' \
  "$project_dir/Makefile"
 title_id="$(sed -n 's/^TITLE_ID[[:space:]]*:=[[:space:]]*//p' "$project_dir/Makefile")"
