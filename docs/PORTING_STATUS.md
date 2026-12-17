@@ -32,3 +32,8 @@ See [ENGINE_PORTING_PREREQUISITES.md](ENGINE_PORTING_PREREQUISITES.md). The Face
 ## Legal and distribution boundaries
 
 Do not distribute proprietary GMod or Source binaries/assets without permission. Review Valve's Source 1 SDK license before using or redistributing SDK code. Do not label a generic input or graphics test package as a Garry's Mod release.
+
+
+## Package installation issue and correction
+
+The first diagnostic PKGs were built with invalid title IDs `FR3D00001` and `FR3D00002`. PS4 title IDs must use four letters followed by five digits; the embedded digit in `FR3D` made the original IDs invalid. The build scripts now use `TSTP00001` and `TSTP00002`, validate the title-ID pattern before compiling, and run OpenOrbis `PkgTool.Core pkg_validate` on each output package. The corrected packages must pass CI validation and then be tested on a physical PS4. The original artifacts should not be used.
