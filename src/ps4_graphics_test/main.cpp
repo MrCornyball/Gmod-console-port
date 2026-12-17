@@ -21,8 +21,15 @@ static const uint8_t* glyph(char c) {
 static void drawText(Scene2D* s,int x,int y,const char* v,int scale,Color color) {
  for(;*v;++v,x+=6*scale){const uint8_t* r=glyph(*v>='a'&&*v<='z'?*v-32:*v);for(int j=0;j<7;++j)for(int i=0;i<5;++i)if(r[j]&(1<<(4-i)))s->DrawRectangle(x+i*scale,y+j*scale,scale,scale,color);}
 }
-static void drawBar(Scene2D* s,int x,int y,int w,float value,Color color){
- s->DrawRectangle(x,y,w,18,{35,43,58});int n=(int)(w*fabsf(value));if(n>w)n=w;s->DrawRectangle(value<0?x+w-n:x,y,n,18,color);s->DrawRectangle(x+w/2-2,y-4,4,26,{190,200,215});
+static void drawAxisBar(Scene2D* s,int x,int y,int w,float value,Color color){
+ s->DrawRectangle(x,y,w,18,{35,43,58});
+ int center=x+w/2,n=(int)((w/2)*fabsf(value));if(n>w/2)n=w/2;
+ s->DrawRectangle(value<0?center-n:center,y,n,18,color);
+ s->DrawRectangle(center-2,y-4,4,26,{190,200,215});
+}
+static void drawTriggerBar(Scene2D* s,int x,int y,int w,float value,Color color){
+ s->DrawRectangle(x,y,w,18,{35,43,58});int n=(int)(w*value);if(n<0)n=0;if(n>w)n=w;
+ s->DrawRectangle(x,y,n,18,color);
 }
 int main(){
  setvbuf(stdout,NULL,_IONBF,0);DEBUGLOG<<"Native PS4 graphics/input diagnostic";
@@ -35,8 +42,8 @@ int main(){
   if(ready)input.poll();scene->FrameBufferClear();scene->DrawRectangle(0,0,FRAME_WIDTH,FRAME_HEIGHT,bg);scene->DrawRectangle(0,0,FRAME_WIDTH,112,{18,28,43});scene->DrawRectangle(0,108,FRAME_WIDTH,4,cyan);
   drawText(scene,72,38,"PS4 NATIVE INPUT TEST",6,white);
   drawText(scene,74,145,input.connected()?"DUALSHOCK 4 CONNECTED":"CONTROLLER NOT CONNECTED",3,input.connected()?green:orange);
-  scene->DrawRectangle(72,220,850,360,panel);drawText(scene,112,255,"LEFT STICK",4,white);drawText(scene,112,325,"X",3,cyan);drawBar(scene,180,326,620,input.leftX(),cyan);drawText(scene,112,390,"Y",3,cyan);drawBar(scene,180,391,620,input.leftY(),cyan);drawText(scene,112,485,"L2",3,orange);drawBar(scene,180,486,620,input.leftTrigger(),orange);
-  scene->DrawRectangle(998,220,850,360,panel);drawText(scene,1038,255,"RIGHT STICK",4,white);drawText(scene,1038,325,"X",3,cyan);drawBar(scene,1106,326,620,input.rightX(),cyan);drawText(scene,1038,390,"Y",3,cyan);drawBar(scene,1106,391,620,input.rightY(),cyan);drawText(scene,1038,485,"R2",3,orange);drawBar(scene,1106,486,620,input.rightTrigger(),orange);
+  scene->DrawRectangle(72,220,850,360,panel);drawText(scene,112,255,"LEFT STICK",4,white);drawText(scene,112,325,"X",3,cyan);drawAxisBar(scene,180,326,620,input.leftX(),cyan);drawText(scene,112,390,"Y",3,cyan);drawAxisBar(scene,180,391,620,input.leftY(),cyan);drawText(scene,112,485,"L2",3,orange);drawTriggerBar(scene,180,486,620,input.leftTrigger(),orange);
+  scene->DrawRectangle(998,220,850,360,panel);drawText(scene,1038,255,"RIGHT STICK",4,white);drawText(scene,1038,325,"X",3,cyan);drawAxisBar(scene,1106,326,620,input.rightX(),cyan);drawText(scene,1038,390,"Y",3,cyan);drawAxisBar(scene,1106,391,620,input.rightY(),cyan);drawText(scene,1038,485,"R2",3,orange);drawTriggerBar(scene,1106,486,620,input.rightTrigger(),orange);
   scene->DrawRectangle(72,630,1776,300,panel);drawText(scene,112,665,"BUTTON STATUS",4,white);
   const uint32_t masks[]={ORBIS_PAD_BUTTON_CROSS,ORBIS_PAD_BUTTON_CIRCLE,ORBIS_PAD_BUTTON_SQUARE,ORBIS_PAD_BUTTON_TRIANGLE,ORBIS_PAD_BUTTON_L1,ORBIS_PAD_BUTTON_R1,ORBIS_PAD_BUTTON_OPTIONS,ORBIS_PAD_BUTTON_TOUCH_PAD};
   const char* names[]={"CROSS","CIRCLE","SQUARE","TRIANGLE","L1","R1","OPTIONS","TOUCHPAD"};
