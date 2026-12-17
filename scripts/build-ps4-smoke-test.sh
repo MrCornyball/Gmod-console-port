@@ -33,7 +33,7 @@ sed -i \
   -e 's/^TITLE[[:space:]]*:=[[:space:]]*.*/TITLE       := GMod PS4 Controller Input Test/' \
   -e 's/^TITLE_ID[[:space:]]*:=[[:space:]]*.*/TITLE_ID    := FR3D00001/' \
   -e 's/^CONTENT_ID[[:space:]]*:=[[:space:]]*.*/CONTENT_ID  := IV0000-FR3D00001_00-GMODPS4INPUT0001/' \
-  -e 's/^LIBS[[:space:]]*:=[[:space:]]*.*/LIBS        := -lc -lkernel -lc++ -lScePad/' \
+  -e 's/^LIBS[[:space:]]*:=[[:space:]]*.*/LIBS        := -lc -lkernel -lc++ -lScePad -lSceUserService/' \
   "$project_dir/Makefile"
 
 make -C "$project_dir"
