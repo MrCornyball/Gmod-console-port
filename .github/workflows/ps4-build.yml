@@ -1,8 +1,12 @@
 name: PS4 native test PKGs
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ["diagnostic-v*"]
     paths:
       - "src/**"
       - "scripts/build-ps4-*-test.sh"
@@ -46,3 +50,12 @@ jobs:
           name: GMod-PS4-Graphics-Input-Test
           path: artifacts/GMod-PS4-Graphics-Input-Test.pkg
           if-no-files-found: error
+
+      - name: Publish diagnostic PKG release
+        if: startsWith(github.ref, 'refs/tags/diagnostic-v')
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" artifacts/*.pkg \
+            --title "PS4 diagnostic packages $GITHUB_REF_NAME" \
+            --generate-notes
