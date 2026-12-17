@@ -27,10 +27,10 @@ h = header.read_text()
 needle = "\tvoid DrawPixel(int x, int y, Color color);"
 assert needle in h
 header.write_text(h.replace(needle, "\tuint32_t* GetActiveFrameBuffer();\n" + needle, 1))
-c = source.read_text()
-needle = "void Scene2D::DrawPixel(int x, int y, Color color)"
-assert needle in c
-source.write_text(c.replace(needle, "uint32_t* Scene2D::GetActiveFrameBuffer() { return (uint32_t *)this->frameBuffers[this->activeFrameBufferIdx]; }\n\n" + needle, 1))
+needle = "\\tvoid DrawPixel(int x, int y, Color color);"
+assert needle in h
+getter = "\\tuint32_t* GetActiveFrameBuffer() { return (uint32_t *)this->frameBuffers[this->activeFrameBufferIdx]; }\\n"
+header.write_text(h.replace(needle, getter + needle, 1))
 PY
 cp "$GITHUB_WORKSPACE/src/ps4_scene_test/main.cpp" "$project_dir/graphics/main.cpp"
 cp "$GITHUB_WORKSPACE/src/platform/ps4/ps4_input.hpp" "$project_dir/graphics/ps4_input.hpp"
