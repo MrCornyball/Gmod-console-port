@@ -21,4 +21,4 @@ jobs:
 
       - name: Validate private source and toolchain setup
         shell: bash
-        run: ./scripts/check-build-prerequisites.sh
+        run: bash scripts/check-build-prerequisites.sh
