@@ -60,15 +60,17 @@ bool Ps4Input::poll()
         return false;
     }
 
-    errorCode = scePadRead(padHandle, &data, 1);
-    if (errorCode != 0 || !data.connected)
+    const int readCount = scePadRead(padHandle, &data, 1);
+    if (readCount <= 0 || !data.connected)
     {
+        errorCode = readCount < 0 ? readCount : 0;
         previousButtons = currentButtons;
         currentButtons = 0;
         isConnected = false;
         return false;
     }
 
+    errorCode = 0;
     previousButtons = currentButtons;
     currentButtons = data.buttons;
     isConnected = true;
