@@ -10,7 +10,7 @@
 - [x] Native VideoOut screen displays controller connection, stick axes, triggers, and button states.
 - [x] Both corrected diagnostic PKGs installed and ran successfully on a physical PS4, confirmed by the project tester on 2026-12-17.
 - [ ] Obtain an authorized Source engine runtime and Garry's Mod implementation path.
-- [ ] Implement the PS4-specific Source platform layer.
+- [x] Add a project-owned CPU software 3D renderer prototype with depth buffering and controller-driven rotation (awaiting its first physical-console test).\n- [ ] Implement the PS4-specific Source platform layer.
 - [ ] Bring up a Source-derived runtime and render an engine-owned test scene.
 - [ ] Implement offline single-player Sandbox systems.
 
@@ -28,7 +28,7 @@ Both output packages passed OpenOrbis `PkgTool.Core pkg_validate`. The graphics 
 
 ## Next engineering gate
 
-The next meaningful milestone is an engine-owned scene running through the native PS4 runtime—not another standalone diagnostic screen. Before that work can become a real GMod port, the project still needs a legally authorized Source engine runtime and a supported path to the Garry's Mod-specific implementation.
+The next testable milestone is the new project-owned software 3D scene package. It rasterizes a rotating cube into the native VideoOut framebuffer with a per-pixel depth buffer. This is a renderer prototype, not a claim that Source Engine is running. The next major gate remains an authorized Source runtime and the real PS4 platform layer. Before that work can become a real GMod port, the project still needs a legally authorized Source engine runtime and a supported path to the Garry's Mod-specific implementation.
 
 See [ENGINE_PORTING_PREREQUISITES.md](ENGINE_PORTING_PREREQUISITES.md) and [UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md](UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md). The Facepunch public repository contains Lua/text/config extensions, not GMod binary sources. Valve's Source SDK 2013 repository contains game code, not a complete standalone Source engine runtime.
 
@@ -39,3 +39,8 @@ Do not distribute proprietary GMod or Source binaries/assets without permission.
 ## Package installation issue and correction
 
 The first diagnostic PKGs were built with invalid title IDs `FR3D00001` and `FR3D00002`. PS4 title IDs must use four letters followed by five digits; the embedded digit in `FR3D` made the original IDs invalid. The build scripts now use `TSTP00001` and `TSTP00002`, validate the title-ID pattern before compiling, and run OpenOrbis `PkgTool.Core pkg_validate` on each output package. GitHub Actions run #32 passed both builds and both package validations. The tester subsequently confirmed both corrected apps install and run on a physical console; the original artifacts should not be used.
+
+
+## Software 3D scene prototype
+
+`src/ps4_scene_test/main.cpp` adds a minimal CPU renderer: 3D vertex rotation, perspective projection, filled-triangle rasterization, and a depth buffer. The right stick can influence rotation when a controller is available; automatic rotation works without one. The workflow now builds this as `TSTP00003` and validates the PKG. It is a technical stepping stone, not a Source renderer, map loader, or GMod build.
