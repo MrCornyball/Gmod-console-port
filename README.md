@@ -1,29 +1,26 @@
 # GMod PS4 Port
 
-**Status: native PS4 controller-input milestone implemented in source; no GMod port or tested PKG yet.**
+**Status: native PS4 graphics and controller diagnostics build successfully; no Garry's Mod gameplay port exists yet.**
 
 This repository investigates a native homebrew port of Garry's Mod to PS4. It is not a repack of Windows or Linux game files.
 
-## Current milestone: DualShock 4 input
+## Current native milestone
 
-- [PS4 input test source](src/ps4_smoke_test/main.cpp)
-- [Automated package build](scripts/build-ps4-smoke-test.sh)
-- [GitHub Actions workflow](.github/workflows/ps4-build.yml)
+The hosted GitHub Actions workflow builds two installable OpenOrbis diagnostic packages:
 
-The current native test initializes the OpenOrbis Pad library, opens the first standard controller, polls it, and logs button press/release transitions. It is an input diagnostic only: it does not render a game scene or contain Source engine/GMod gameplay. The code has not yet been compiled or tested on PS4 hardware.
+- **GMod-PS4-Graphics-Input-Test** — draws a native VideoOut status screen with controller connection, stick/trigger bars, and button indicators.
+- **GMod-PS4-Controller-Input-Test** — logs DualShock 4 button transitions and analog input.
 
-## Build runner requirements
+Both packages compile and package successfully in [GitHub Actions run #26](https://github.com/MrCornyball/Gmod-console-port/actions/runs/49974767655). They have not yet been tested on a physical PS4 and are not Garry's Mod.
 
-The workflow currently requires a Linux self-hosted GitHub Actions runner labelled `ps4-homebrew`, with:
+See [PS4_TESTING.md](docs/PS4_TESTING.md) for installation and verification steps.
 
-- OpenOrbis PS4 toolchain installed and `OO_PS4_TOOLCHAIN` set to its root directory.
-- OpenOrbis Linux tools including `PkgTool.Core`, `create-gp4`, and `create-fself`.
-- Clang, Clang++, LLD, Make, and the .NET runtime required by the installed packaging tools.
+## Automated build
 
-Once the runner is connected, use **Actions → PS4 native smoke-test PKG → Run workflow**. The resulting artifact is named `GMod-PS4-Controller-Input-Test`.
+The workflow runs on GitHub-hosted Ubuntu runners. It downloads OpenOrbis v0.5.4, builds both native diagnostic apps, creates PKGs, and uploads them as workflow artifacts. No self-hosted runner or manual compilation is required for these test packages.
 
 ## GMod port prerequisites
 
-A real port still needs authorized access to the required engine implementation, a PS4-compatible Source runtime, platform-specific rendering/input/audio/filesystem/physics work, and a legitimate way to provide game content. The public Source SDK and Facepunch Lua/config repository do not provide a complete native PS4 engine.
+A real port still needs an authorized Source engine runtime and Garry's Mod implementation path, plus PS4-specific rendering, input, audio, filesystem, physics, Lua, and game-system work. The public Facepunch repository contains Lua/text/config extensions, not GMod binary sources. Valve's Source SDK 2013 repository is not a complete standalone Source engine runtime.
 
-See [docs/PORTING_STATUS.md](docs/PORTING_STATUS.md) and [docs/UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md](docs/UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md).
+See [docs/PORTING_STATUS.md](docs/PORTING_STATUS.md), [docs/ENGINE_PORTING_PREREQUISITES.md](docs/ENGINE_PORTING_PREREQUISITES.md), and [docs/UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md](docs/UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md).
