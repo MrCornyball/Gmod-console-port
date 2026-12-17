@@ -15,7 +15,7 @@
 
 ## Verified CI build
 
-GitHub Actions run #26 succeeded. It compiled and packaged both:
+GitHub Actions run #30 succeeded. It compiled and packaged both:
 - \`GMod-PS4-Controller-Input-Test.pkg\`
 - \`GMod-PS4-Graphics-Input-Test.pkg\`
 
