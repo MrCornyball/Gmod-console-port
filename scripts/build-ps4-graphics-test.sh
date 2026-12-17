@@ -12,7 +12,7 @@ command -v clang++ >/dev/null 2>&1 || fail "clang++ missing."
 command -v ld.lld >/dev/null 2>&1 || fail "ld.lld missing."
 command -v make >/dev/null 2>&1 || fail "make missing."
 work_dir="$(mktemp -d)"; trap 'rm -rf "$work_dir"' EXIT
-project_dir="$work_dir/ps4_graphics_test"
+project_dir="$work_dir/graphics"
 cp -a "$OO_PS4_TOOLCHAIN/samples/graphics" "$project_dir"
 mkdir -p "$work_dir/_common"
 cp "$OO_PS4_TOOLCHAIN/samples/_common/log.h" "$work_dir/_common/log.h"
