@@ -38,6 +38,14 @@ jobs:
         run: bash scripts/build-ps4-smoke-test.sh
       - name: Build graphics and input test PKG
         run: bash scripts/build-ps4-graphics-test.sh
+      - name: Build software 3D scene test PKG
+        run: bash scripts/build-ps4-scene-test.sh
+      - name: Upload software 3D scene test
+        uses: actions/upload-artifact@v4
+        with:
+          name: GMod-PS4-Software-3D-Scene-Test
+          path: artifacts/GMod-PS4-Software-3D-Scene-Test.pkg
+          if-no-files-found: error
       - name: Upload controller-input test
         uses: actions/upload-artifact@v4
         with:
