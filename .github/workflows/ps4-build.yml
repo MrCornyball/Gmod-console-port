@@ -1,0 +1,24 @@
+name: PS4 port prerequisite check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "docs/**"
+      - "scripts/**"
+      - ".github/workflows/ps4-build.yml"
+
+jobs:
+  prerequisites:
+    # A self-hosted runner is required because the PS4 toolchain and authorized
+    # source checkout are not provided by GitHub-hosted runners.
+    runs-on: [self-hosted, ps4-homebrew]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate private source and toolchain setup
+        shell: bash
+        run: ./scripts/check-build-prerequisites.sh
