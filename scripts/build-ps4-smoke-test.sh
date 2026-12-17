@@ -28,6 +28,8 @@ cp "$OO_PS4_TOOLCHAIN/samples/_common/log.h" "$work_dir/_common/log.h"
 
 mv "$project_dir/hello_world" "$project_dir/gmod_ps4_smoke"
 cp "$GITHUB_WORKSPACE/src/ps4_smoke_test/main.cpp" "$project_dir/gmod_ps4_smoke/main.cpp"
+cp "$GITHUB_WORKSPACE/src/platform/ps4/ps4_input.hpp" "$project_dir/gmod_ps4_smoke/ps4_input.hpp"
+cp "$GITHUB_WORKSPACE/src/platform/ps4/ps4_input.cpp" "$project_dir/gmod_ps4_smoke/ps4_input.cpp"
 
 sed -i \
   -e 's/^TITLE[[:space:]]*:=[[:space:]]*.*/TITLE       := GMod PS4 Controller Input Test/' \
