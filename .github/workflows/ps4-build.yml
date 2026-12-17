@@ -12,7 +12,7 @@ on:
 jobs:
   build-smoke-test:
     # Requires a Linux self-hosted runner with OpenOrbis, clang/clang++,
-    # ld.lld, make, and the .NET runtime required by PkgTool.Core installed.
+    # ld.lld, make, and the .NET runtime required by PkgTool.Core.
     runs-on: [self-hosted, linux, ps4-homebrew]
     steps:
       - name: Check out project
@@ -25,6 +25,6 @@ jobs:
       - name: Upload smoke-test package
         uses: actions/upload-artifact@v4
         with:
-          name: GMod-PS4-Smoke-Test
-          path: artifacts/GMod-PS4-Smoke-Test.pkg
+          name: GMod-PS4-Controller-Input-Test
+          path: artifacts/GMod-PS4-Controller-Input-Test.pkg
           if-no-files-found: error
