@@ -9,7 +9,8 @@ This repository investigates a native homebrew port of Garry's Mod to PS4. It is
 The hosted GitHub Actions workflow builds two OpenOrbis diagnostic packages plus a separate software-rendered 3D scene prototype:
 
 - **GMod-PS4-Graphics-Input-Test** — draws a native VideoOut status screen with controller connection, stick/trigger bars, and button indicators.
-- **GMod-PS4-Controller-Input-Test** — logs DualShock 4 button transitions and analog input.\n- **GMod-PS4-Software-3D-Scene-Test** — a small CPU-rasterized rotating cube with a depth buffer and optional right-stick control. This validates a first project-owned 3D rendering path, not Source Engine rendering.
+- **GMod-PS4-Controller-Input-Test** — logs DualShock 4 button transitions and analog input.
+- **GMod-PS4-Software-3D-Scene-Test** — a small CPU-rasterized rotating cube with a depth buffer and optional right-stick control. This validates a first project-owned 3D rendering path, not Source Engine rendering.
 
 The previous packages were rejected by the console because their title IDs were malformed. The build scripts now use valid four-letter/five-digit IDs and run `PkgTool.Core pkg_validate`; see [the corrected build](https://github.com/MrCornyball/Gmod-console-port/actions/runs/49976147717) for the new artifacts. The two diagnostic packages were installed and run successfully on a physical PS4 on 2026-12-17. The new 3D scene package still needs its own hardware test and is not Garry's Mod.
 
