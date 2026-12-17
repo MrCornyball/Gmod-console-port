@@ -1,16 +1,16 @@
 #include <sstream>
 #include <iostream>
 #include <cstdint>
-#include <cstdlib>
+#include <cmath>
 #include <orbis/libkernel.h>
-#include <orbis/Pad.h>
-#include <orbis/UserService.h>
+#include <orbis/_types/pad.h>
 
 #include "../../_common/log.h"
+#include "ps4_input.hpp"
 
 std::stringstream debugLogStream;
 
-static void log_button_changes(uint32_t before, uint32_t after)
+static void log_button_edges(const Ps4Input &input)
 {
     struct ButtonName { uint32_t mask; const char *name; };
     static const ButtonName buttons[] = {
@@ -34,129 +34,70 @@ static void log_button_changes(uint32_t before, uint32_t after)
 
     for (unsigned int i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i)
     {
-        const bool wasDown = (before & buttons[i].mask) != 0;
-        const bool isDown = (after & buttons[i].mask) != 0;
-        if (wasDown != isDown)
-            DEBUGLOG << "DS4 " << buttons[i].name << (isDown ? " pressed" : " released");
+        if (input.pressed(buttons[i].mask))
+            DEBUGLOG << "DS4 " << buttons[i].name << " pressed";
+        if (input.released(buttons[i].mask))
+            DEBUGLOG << "DS4 " << buttons[i].name << " released";
     }
-}
-
-static int get_initial_user_id()
-{
-    OrbisUserServiceInitializeParams params = {};
-    params.priority = ORBIS_KERNEL_PRIO_FIFO_LOWEST;
-
-    int result = sceUserServiceInitialize(&params);
-    if (result != 0)
-    {
-        DEBUGLOG << "sceUserServiceInitialize failed: " << result;
-        return ORBIS_USER_SERVICE_USER_ID_INVALID;
-    }
-
-    int userId = ORBIS_USER_SERVICE_USER_ID_INVALID;
-    result = sceUserServiceGetInitialUser(&userId);
-    if (result != 0 || userId == ORBIS_USER_SERVICE_USER_ID_INVALID)
-    {
-        DEBUGLOG << "Could not get the active PS4 user: " << result;
-        return ORBIS_USER_SERVICE_USER_ID_INVALID;
-    }
-
-    DEBUGLOG << "Using active PS4 user ID: " << userId;
-    return userId;
 }
 
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
+    DEBUGLOG << "GMod PS4 project: reusable DualShock 4 input layer";
+    DEBUGLOG << "This diagnostic is not Garry's Mod gameplay.";
 
-    DEBUGLOG << "GMod PS4 project: DualShock 4 input milestone";
-    DEBUGLOG << "Native PS4 controller polling starting.";
-    DEBUGLOG << "This is an input test, not Garry's Mod gameplay.";
-
-    const int initResult = scePadInit();
-    if (initResult != 0)
+    Ps4Input input;
+    if (!input.initialize())
     {
-        DEBUGLOG << "scePadInit failed: " << initResult;
+        DEBUGLOG << "PS4 input initialization failed: " << input.lastError();
         for (;;) sceKernelUsleep(1000000);
     }
 
-    const int userId = get_initial_user_id();
-    if (userId == ORBIS_USER_SERVICE_USER_ID_INVALID)
-    {
-        DEBUGLOG << "No active PS4 user; cannot open the controller.";
-        for (;;) sceKernelUsleep(1000000);
-    }
+    DEBUGLOG << "Input ready. Sticks use normalized -1..1 axes; triggers use 0..1.";
 
-    const int padHandle = scePadOpen(userId, ORBIS_PAD_PORT_TYPE_STANDARD, 0, nullptr);
-    if (padHandle < 0)
-    {
-        DEBUGLOG << "scePadOpen failed: " << padHandle;
-        for (;;) sceKernelUsleep(1000000);
-    }
-
-    DEBUGLOG << "DualShock 4 handle opened: " << padHandle;
-    DEBUGLOG << "Press buttons or move either stick; changes are written to the debug log.";
-
-    OrbisPadData padData = {};
-    uint32_t previousButtons = 0;
-    bool hadSuccessfulRead = false;
-    uint8_t previousLeftX = 128, previousLeftY = 128;
-    uint8_t previousRightX = 128, previousRightY = 128;
-    uint8_t previousL2 = 0, previousR2 = 0;
+    bool wasConnected = false;
+    float lastLX = 0.0f, lastLY = 0.0f, lastRX = 0.0f, lastRY = 0.0f;
+    float lastL2 = 0.0f, lastR2 = 0.0f;
 
     for (;;)
     {
-        const int readResult = scePadRead(padHandle, &padData, 1);
-        if (readResult == 0 && padData.connected)
+        if (input.poll())
         {
-            if (!hadSuccessfulRead)
+            if (!wasConnected)
+                DEBUGLOG << "DualShock 4 connected.";
+            wasConnected = true;
+
+            log_button_edges(input);
+
+            const float lx = input.leftX(), ly = input.leftY();
+            const float rx = input.rightX(), ry = input.rightY();
+            const float l2 = input.leftTrigger(), r2 = input.rightTrigger();
+
+            if (std::fabs(lx - lastLX) > 0.10f || std::fabs(ly - lastLY) > 0.10f)
             {
-                DEBUGLOG << "Controller data stream active.";
-                hadSuccessfulRead = true;
+                DEBUGLOG << "Left stick: " << lx << ", " << ly;
+                lastLX = lx; lastLY = ly;
             }
-
-            log_button_changes(previousButtons, padData.buttons);
-            previousButtons = padData.buttons;
-
-            if (std::abs(static_cast<int>(padData.leftStick.x) - previousLeftX) >= 12 ||
-                std::abs(static_cast<int>(padData.leftStick.y) - previousLeftY) >= 12)
+            if (std::fabs(rx - lastRX) > 0.10f || std::fabs(ry - lastRY) > 0.10f)
             {
-                DEBUGLOG << "Left stick: x=" << static_cast<int>(padData.leftStick.x)
-                         << " y=" << static_cast<int>(padData.leftStick.y);
-                previousLeftX = padData.leftStick.x;
-                previousLeftY = padData.leftStick.y;
+                DEBUGLOG << "Right stick: " << rx << ", " << ry;
+                lastRX = rx; lastRY = ry;
             }
-
-            if (std::abs(static_cast<int>(padData.rightStick.x) - previousRightX) >= 12 ||
-                std::abs(static_cast<int>(padData.rightStick.y) - previousRightY) >= 12)
+            if (std::fabs(l2 - lastL2) > 0.06f || std::fabs(r2 - lastR2) > 0.06f)
             {
-                DEBUGLOG << "Right stick: x=" << static_cast<int>(padData.rightStick.x)
-                         << " y=" << static_cast<int>(padData.rightStick.y);
-                previousRightX = padData.rightStick.x;
-                previousRightY = padData.rightStick.y;
-            }
-
-            if (std::abs(static_cast<int>(padData.analogButtons.l2) - previousL2) >= 16 ||
-                std::abs(static_cast<int>(padData.analogButtons.r2) - previousR2) >= 16)
-            {
-                DEBUGLOG << "Triggers: L2=" << static_cast<int>(padData.analogButtons.l2)
-                         << " R2=" << static_cast<int>(padData.analogButtons.r2);
-                previousL2 = padData.analogButtons.l2;
-                previousR2 = padData.analogButtons.r2;
+                DEBUGLOG << "Triggers: L2=" << l2 << " R2=" << r2;
+                lastL2 = l2; lastR2 = r2;
             }
         }
-        else
+        else if (wasConnected)
         {
-            if (hadSuccessfulRead)
-                DEBUGLOG << "Controller disconnected or read interrupted: " << readResult;
-            hadSuccessfulRead = false;
-            previousButtons = 0;
+            DEBUGLOG << "DualShock 4 disconnected or polling failed: " << input.lastError();
+            wasConnected = false;
         }
 
         sceKernelUsleep(16000);
     }
 
-    scePadClose(padHandle);
-    sceUserServiceTerminate();
     return 0;
 }
