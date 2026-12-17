@@ -5,7 +5,7 @@
 - [x] Repository and upstream source limitations documented.
 - [x] OpenOrbis DualShock 4 input polling compiled into a native PS4 test package.
 - [x] Controller read handling corrected for the positive sample count returned by `scePadRead`.
-- [x] Hosted GitHub Actions builds and packages both controller and graphics/input diagnostics.
+- [x] Hosted GitHub Actions builds and packages controller, graphics/input, and software 3D scene tests.
 - [x] GitHub Releases can be published automatically from `diagnostic-v*` tags.
 - [x] Native VideoOut screen displays controller connection, stick axes, triggers, and button states.
 - [x] Both corrected diagnostic PKGs installed and ran successfully on a physical PS4, confirmed by the project tester on 2026-12-17.
