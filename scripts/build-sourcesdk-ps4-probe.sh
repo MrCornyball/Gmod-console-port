@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${RUNNER_TEMP:?RUNNER_TEMP is required}"
+: "${OO_PS4_TOOLCHAIN:?OpenOrbis toolchain is required}"
+sdk_dir="$RUNNER_TEMP/sourcesdk-minimal"
+[[ -d "$sdk_dir/public/mathlib" ]] || { echo "Source SDK public math headers missing" >&2; exit 1; }
+compiler="$OO_PS4_TOOLCHAIN/bin/linux/clang++"
+[[ -x "$compiler" ]] || { echo "OpenOrbis clang++ missing: $compiler" >&2; exit 1; }
+probe_dir="$RUNNER_TEMP/sourcesdk-ps4-probe"
+mkdir -p "$probe_dir"
+cat > "$probe_dir/sdk_header_probe.cpp" <<'CPP'
+#include <mathlib/vector.h>
+static_assert(sizeof(Vector) == sizeof(float) * 3, "Source Vector layout changed");
+extern "C" int sourcesdk_ps4_header_probe() {
+    Vector origin(0.0f, 0.0f, 0.0f);
+    return origin.x == 0.0f ? 0 : 1;
+}
+CPP
+"$compiler" --target=x86_64-scei-ps4 -fsyntax-only -std=c++14 \
+  -DPLATFORM_PS4 -D_LINUX -D_POSIX -D__STDC_LIMIT_MACROS \
+  -I"$sdk_dir" -I"$sdk_dir/public" -I"$sdk_dir/public/mathlib" \
+  -I"$sdk_dir/tier0" -I"$sdk_dir/tier1" -I"$sdk_dir/common" \
+  "$probe_dir/sdk_header_probe.cpp"
+echo "Source SDK Vector header passed the PS4-target compiler syntax check."
