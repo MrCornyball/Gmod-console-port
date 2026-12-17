@@ -31,15 +31,16 @@ jobs:
             https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
             -o "$RUNNER_TEMP/openorbis-toolchain.tar.gz"
           echo "Archive top-level entries:"
-          tar -tzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" | head -80
-          tar -xzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" -C "$OO_PS4_TOOLCHAIN"
-          echo "Extracted directory layout:"
-          find "$OO_PS4_TOOLCHAIN" -maxdepth 4 -type d -print | sort | head -160
+          tar -tzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" | sed -n '1,80p'
+          tar -xzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" --strip-components=2 -C "$OO_PS4_TOOLCHAIN"
+          echo "Installed SDK directories:"
+          find "$OO_PS4_TOOLCHAIN" -maxdepth 3 -type d -print | sort | sed -n '1,160p'
           echo "Relevant tool files:"
-          find "$OO_PS4_TOOLCHAIN" -type f \( -iname '*pkgtool*' -o -name 'create-gp4' -o -name 'create-fself' -o -name 'orbis-clang*' -o -name 'clang' \) -printf '%m %p\n' | sort | head -160
+          find "$OO_PS4_TOOLCHAIN/bin" -type f \( -iname '*pkgtool*' -o -name 'create-gp4' -o -name 'create-fself' -o -name 'orbis-clang*' -o -name 'clang' \) -printf '%m %p\n' | sort | sed -n '1,160p'
           git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git "$RUNNER_TEMP/openorbis-source"
           cp -a "$RUNNER_TEMP/openorbis-source/samples" "$OO_PS4_TOOLCHAIN/"
           echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN" >> "$GITHUB_ENV"
+          echo "$OO_PS4_TOOLCHAIN/bin/linux" >> "$GITHUB_PATH"
           echo "/usr/lib/llvm-12/bin" >> "$GITHUB_PATH"
 
       - name: Build native PS4 smoke-test PKG
