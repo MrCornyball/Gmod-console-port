@@ -32,16 +32,16 @@ int main(){
  const Color bg={12,17,27},panel={24,32,46},white={235,240,248},cyan={35,190,220},green={70,210,135},orange={245,165,65};
  int frame=0;
  for(;;){
-  if(ready)input.poll();scene->FrameBufferClear();scene->DrawRectangle(0,0,FRAME_WIDTH,FRAME_HEIGHT,bg);scene.DrawRectangle(0,0,FRAME_WIDTH,112,{18,28,43});scene.DrawRectangle(0,108,FRAME_WIDTH,4,cyan);
+  if(ready)input.poll();scene->FrameBufferClear();scene->DrawRectangle(0,0,FRAME_WIDTH,FRAME_HEIGHT,bg);scene->DrawRectangle(0,0,FRAME_WIDTH,112,{18,28,43});scene->DrawRectangle(0,108,FRAME_WIDTH,4,cyan);
   drawText(scene,72,38,"PS4 NATIVE INPUT TEST",6,white);
-  drawText(&scene,74,145,input.connected()?"DUALSHOCK 4 CONNECTED":"CONTROLLER NOT CONNECTED",3,input.connected()?green:orange);
-  scene.DrawRectangle(72,220,850,360,panel);drawText(&scene,112,255,"LEFT STICK",4,white);drawText(&scene,112,325,"X",3,cyan);drawBar(scene,180,326,620,input.leftX(),cyan);drawText(&scene,112,390,"Y",3,cyan);drawBar(&scene,180,391,620,input.leftY(),cyan);drawText(&scene,112,485,"L2",3,orange);drawBar(&scene,180,486,620,input.leftTrigger(),orange);
-  scene.DrawRectangle(998,220,850,360,panel);drawText(&scene,1038,255,"RIGHT STICK",4,white);drawText(&scene,1038,325,"X",3,cyan);drawBar(&scene,1106,326,620,input.rightX(),cyan);drawText(&scene,1038,390,"Y",3,cyan);drawBar(&scene,1106,391,620,input.rightY(),cyan);drawText(&scene,1038,485,"R2",3,orange);drawBar(&scene,1106,486,620,input.rightTrigger(),orange);
-  scene.DrawRectangle(72,630,1776,300,panel);drawText(&scene,112,665,"BUTTON STATUS",4,white);
+  drawText(scene,74,145,input.connected()?"DUALSHOCK 4 CONNECTED":"CONTROLLER NOT CONNECTED",3,input.connected()?green:orange);
+  scene->DrawRectangle(72,220,850,360,panel);drawText(scene,112,255,"LEFT STICK",4,white);drawText(scene,112,325,"X",3,cyan);drawBar(scene,180,326,620,input.leftX(),cyan);drawText(scene,112,390,"Y",3,cyan);drawBar(scene,180,391,620,input.leftY(),cyan);drawText(scene,112,485,"L2",3,orange);drawBar(scene,180,486,620,input.leftTrigger(),orange);
+  scene->DrawRectangle(998,220,850,360,panel);drawText(scene,1038,255,"RIGHT STICK",4,white);drawText(scene,1038,325,"X",3,cyan);drawBar(scene,1106,326,620,input.rightX(),cyan);drawText(scene,1038,390,"Y",3,cyan);drawBar(scene,1106,391,620,input.rightY(),cyan);drawText(scene,1038,485,"R2",3,orange);drawBar(scene,1106,486,620,input.rightTrigger(),orange);
+  scene->DrawRectangle(72,630,1776,300,panel);drawText(scene,112,665,"BUTTON STATUS",4,white);
   const uint32_t masks[]={ORBIS_PAD_BUTTON_CROSS,ORBIS_PAD_BUTTON_CIRCLE,ORBIS_PAD_BUTTON_SQUARE,ORBIS_PAD_BUTTON_TRIANGLE,ORBIS_PAD_BUTTON_L1,ORBIS_PAD_BUTTON_R1,ORBIS_PAD_BUTTON_OPTIONS,ORBIS_PAD_BUTTON_TOUCH_PAD};
   const char* names[]={"CROSS","CIRCLE","SQUARE","TRIANGLE","L1","R1","OPTIONS","TOUCHPAD"};
-  for(int i=0;i<8;++i){int x=112+(i%4)*420,y=745+(i/4)*82;scene.DrawRectangle(x,y,360,58,input.down(masks[i])?green:Color{45,55,70});drawText(&scene,x+18,y+17,names[i],3,white);}
-  drawText(&scene,74,985,"BUILD: OPENORBIS  |  INPUT + VIDEOOUT",2,{145,160,180});scene->SubmitFlip(frame);scene->FrameWait(frame);scene->FrameBufferSwap();++frame;sceKernelUsleep(16000);
+  for(int i=0;i<8;++i){int x=112+(i%4)*420,y=745+(i/4)*82;scene->DrawRectangle(x,y,360,58,input.down(masks[i])?green:Color{45,55,70});drawText(scene,x+18,y+17,names[i],3,white);}
+  drawText(scene,74,985,"BUILD: OPENORBIS  |  INPUT + VIDEOOUT",2,{145,160,180});scene->SubmitFlip(frame);scene->FrameWait(frame);scene->FrameBufferSwap();++frame;sceKernelUsleep(16000);
  }
  return 0;
 }
