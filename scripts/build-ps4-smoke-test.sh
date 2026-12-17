@@ -23,14 +23,12 @@ trap 'rm -rf "$work_dir"' EXIT
 
 project_dir="$work_dir/gmod_ps4_smoke"
 cp -a "$OO_PS4_TOOLCHAIN/samples/hello_world" "$project_dir"
+mkdir -p "$work_dir/_common"
+cp "$OO_PS4_TOOLCHAIN/samples/_common/log.h" "$work_dir/_common/log.h"
 
-# The upstream sample keeps its source in a nested directory named after the
-# sample. Rename that directory to match this project's package name.
 mv "$project_dir/hello_world" "$project_dir/gmod_ps4_smoke"
 cp "$GITHUB_WORKSPACE/src/ps4_smoke_test/main.cpp" "$project_dir/gmod_ps4_smoke/main.cpp"
 
-# Give the test package its own title identity, rather than reusing the
-# upstream sample's BREW00083 identity.
 sed -i \
   -e 's/^TITLE[[:space:]]*:=[[:space:]]*.*/TITLE       := GMod PS4 Smoke Test/' \
   -e 's/^TITLE_ID[[:space:]]*:=[[:space:]]*.*/TITLE_ID    := FR3D00001/' \
