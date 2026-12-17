@@ -1,6 +1,6 @@
-#include <cmath>
-#include <cstdint>
-#include <cstring>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <sstream>
 #include <iostream>
 #include <orbis/libkernel.h>
