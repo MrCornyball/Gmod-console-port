@@ -1,24 +1,30 @@
-name: PS4 port prerequisite check
+name: PS4 native smoke-test PKG
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "README.md"
-      - "docs/**"
-      - "scripts/**"
+      - "src/ps4_smoke_test/**"
+      - "scripts/build-ps4-smoke-test.sh"
       - ".github/workflows/ps4-build.yml"
 
 jobs:
-  prerequisites:
-    # A self-hosted runner is required because the PS4 toolchain and authorized
-    # source checkout are not provided by GitHub-hosted runners.
-    runs-on: [self-hosted, ps4-homebrew]
+  build-smoke-test:
+    # Requires a Linux self-hosted runner with OpenOrbis, clang/clang++,
+    # ld.lld, make, and the .NET runtime required by PkgTool.Core installed.
+    runs-on: [self-hosted, linux, ps4-homebrew]
     steps:
-      - name: Check out repository
+      - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Validate private source and toolchain setup
+      - name: Build native PS4 smoke-test PKG
         shell: bash
-        run: bash scripts/check-build-prerequisites.sh
+        run: bash scripts/build-ps4-smoke-test.sh
+
+      - name: Upload smoke-test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GMod-PS4-Smoke-Test
+          path: artifacts/GMod-PS4-Smoke-Test.pkg
+          if-no-files-found: error
