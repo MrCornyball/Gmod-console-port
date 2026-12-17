@@ -17,7 +17,7 @@ See [PS4_TESTING.md](docs/PS4_TESTING.md) for installation and verification step
 
 ## Automated build
 
-The workflow runs on GitHub-hosted Ubuntu runners. It downloads OpenOrbis v0.5.4, builds both native diagnostic apps, creates PKGs, and uploads them as workflow artifacts. No self-hosted runner or manual compilation is required for these test packages.
+The workflow runs on GitHub-hosted Ubuntu runners. It downloads OpenOrbis v0.5.4, builds both native diagnostic apps, creates PKGs, and uploads them as workflow artifacts. No self-hosted runner or manual compilation is required for these test packages. Pushing a tag named `diagnostic-v*` also creates a GitHub Release containing both diagnostic PKGs; these are diagnostic releases, not GMod releases.
 
 ## GMod port prerequisites
 
