@@ -4,29 +4,30 @@
 
 - [x] Repository and upstream source limitations documented.
 - [x] OpenOrbis DualShock 4 input polling compiled into a native PS4 test package.
-- [x] Automated hosted GitHub Actions build produces a controller-input PKG.
-- [x] OpenOrbis graphics sample inspected and adapted into a native VideoOut/controller diagnostic.
-- [ ] Graphics/controller diagnostic package compiles and uploads in CI.
-- [ ] Install either diagnostic package and verify it on real PS4 hardware.
-- [ ] Choose and validate a legally distributable Source engine code/runtime base.
-- [ ] Implement PS4-specific Source platform layer.
-- [ ] Implement the single-player Sandbox path (renderer, input, filesystem, VPhysics, Lua and game systems).
+- [x] Controller read handling corrected for the positive sample count returned by \`scePadRead\`.
+- [x] Hosted GitHub Actions builds and packages both controller and graphics/input diagnostics.
+- [x] Native VideoOut screen displays controller connection, stick axes, triggers, and button states.
+- [ ] Install the graphics/input diagnostic and verify it on real PS4 hardware.
+- [ ] Obtain an authorized Source engine runtime and Garry's Mod implementation path.
+- [ ] Implement the PS4-specific Source platform layer.
+- [ ] Implement single-player Sandbox systems.
 
-## Verified build
+## Verified CI build
 
-GitHub Actions run #20 successfully compiled and packaged \`GMod-PS4-Controller-Input-Test.pkg\` using OpenOrbis v0.5.4. The package is a diagnostic executable, not Garry's Mod. It initializes the standard controller API and logs button transitions and analog input. A successful CI build proves compilation and packaging only; it does not prove installation or runtime behavior on a console.
+GitHub Actions run #26 succeeded. It compiled and packaged both:
+- \`GMod-PS4-Controller-Input-Test.pkg\`
+- \`GMod-PS4-Graphics-Input-Test.pkg\`
 
-## Native graphics diagnostic in progress
+The graphics diagnostic uses the OpenOrbis VideoOut CPU-framebuffer sample and the reusable controller input layer. It renders a status screen with stick/trigger bars and button indicators. The packages are test diagnostics, not Garry's Mod. A successful CI build proves compilation and package generation only; neither package has been verified on a physical console yet.
 
-The next test app adapts the OpenOrbis CPU-framebuffer graphics sample. It draws a basic status screen, left/right stick bars, trigger bars, and controller-button indicators using VideoOut and the reusable PS4 input layer. GitHub Actions now builds both diagnostic packages. The graphics build must pass CI and then be tested on hardware before it can be treated as verified.
+## Real-console test instructions
 
-## Technical scope and constraints
+See [PS4_TESTING.md](PS4_TESTING.md) for the FTP transfer, GoldHEN Package Installer, and expected screen behavior.
 
-The current repository does not contain the Source engine, Garry's Mod binaries, gameplay, maps, physics, or Lua runtime. Facepunch's public Garry's Mod repository is not a complete distributable Source engine source tree. The public Source SDK 2013 codebase targets desktop platforms and is not a ready-made PS4 engine port. A real port requires an authorized engine source/runtime path and substantial PS4 platform work. Do not distribute proprietary GMod/Source binaries or assets without permission.
+## Engine prerequisites
 
-## Next milestones
+See [ENGINE_PORTING_PREREQUISITES.md](ENGINE_PORTING_PREREQUISITES.md). The Facepunch public repository contains Lua/text/config extensions, not GMod binary sources. Valve's Source SDK 2013 repository contains game code, not a complete standalone Source engine runtime. The project cannot honestly claim GMod gameplay until an authorized engine/runtime path is available.
 
-1. Build and install the native graphics/input diagnostic on the PS4.
-2. Verify controller mapping and VideoOut behavior on the console.
-3. Establish the engine source and licensing path.
-4. Bring up a minimal Source runtime/platform layer on PS4 before implementing Sandbox.
+## Legal and distribution boundaries
+
+Do not distribute proprietary GMod or Source binaries/assets without permission. Review Valve's Source 1 SDK license before using or redistributing SDK code. Do not label a generic input or graphics test package as a Garry's Mod release.
