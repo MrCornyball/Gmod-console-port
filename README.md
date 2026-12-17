@@ -1,24 +1,29 @@
 # GMod PS4 Port
 
-**Status: early planning / build infrastructure only. No playable port or PKG exists yet.**
+**Status: native PS4 smoke-test project scaffolded; no GMod port or tested PKG yet.**
 
-This repository is for investigating a native homebrew port of Garry's Mod to PS4. It is not a repack of the Windows or Linux game.
+This repository investigates a native homebrew port of Garry's Mod to PS4. It is not a repack of Windows or Linux game files.
 
-## Important prerequisites
+## Current milestone: native PS4 smoke test
 
-A real port needs all of the following:
+- Original PS4-side source: [src/ps4_smoke_test/main.cpp](src/ps4_smoke_test/main.cpp)
+- Automated package build: [scripts/build-ps4-smoke-test.sh](scripts/build-ps4-smoke-test.sh)
+- GitHub Actions workflow: [.github/workflows/ps4-build.yml](.github/workflows/ps4-build.yml)
 
-- Authorized access to the Garry's Mod / Source engine code needed for a platform port, plus permission to use it on this target. The public Source SDK is not a substitute for the Garry's Mod source tree.
-- A PS4-compatible port of the engine and platform layer. PC binaries and Linux binaries cannot simply be placed in a PS4 package.
-- A legally obtained PS4 homebrew toolchain and a build machine configured with it.
-- A legitimate way to provide the game's content. This repository will not contain proprietary game binaries or assets.
+The smoke test is a minimal OpenOrbis console application that writes diagnostic messages and idles. It is **not Garry's Mod**, does not render a game scene, and has not yet been built or tested on hardware.
 
-## Build status
+## Build runner requirements
 
-The GitHub Actions workflow is deliberately a **prerequisite check**, not a fake build. It runs on a self-hosted runner labelled `ps4-homebrew` and checks for the required environment. It will not claim to produce a GMod PKG until actual port source and a working toolchain are present.
+The workflow requires a Linux self-hosted GitHub Actions runner labelled `ps4-homebrew`, with:
 
-## Current limitations
+- OpenOrbis PS4 toolchain installed and `OO_PS4_TOOLCHAIN` set to its root directory.
+- OpenOrbis Linux tools including `PkgTool.Core`, `create-gp4`, and `create-fself`.
+- Clang, Clang++, LLD, Make, and the .NET runtime required by the installed packaging tools.
 
-The repository currently does not contain the GMod source, an engine port, or PS4 build tools. A successful workflow run at this stage can only validate the runner setup; it cannot create a playable game.
+Once the runner is connected, use **Actions → PS4 native smoke-test PKG → Run workflow**. The resulting artifact is named `GMod-PS4-Smoke-Test`.
 
-See [PORTING_STATUS.md](docs/PORTING_STATUS.md) for the implementation gates.
+## GMod port prerequisites
+
+A real port still needs authorized access to the required engine implementation, a PS4-compatible Source runtime, platform-specific rendering/input/audio/filesystem/physics work, and a legitimate way to provide game content. The public Source SDK and Facepunch Lua/config repository do not provide a complete native PS4 engine.
+
+See [docs/PORTING_STATUS.md](docs/PORTING_STATUS.md) and [docs/UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md](docs/UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md).
