@@ -14,6 +14,8 @@
 
 std::stringstream debugLogStream;
 static float depthBuffer[PIXELS];
+static uint32_t* frameBuffer = NULL;
+static const uint32_t BACKGROUND = 0x800D121D;
 
 struct Vec3 { float x,y,z; };
 struct ScreenVertex { float x,y,z; };
@@ -30,7 +32,7 @@ static ScreenVertex project(Vec3 p) {
 static float edge(float ax,float ay,float bx,float by,float px,float py) {
     return (px-ax)*(by-ay)-(py-ay)*(bx-ax);
 }
-static void triangle(Scene2D* scene, ScreenVertex a, ScreenVertex b, ScreenVertex c, Color color) {
+static void triangle(ScreenVertex a, ScreenVertex b, ScreenVertex c, Color color) {
     float area=edge(a.x,a.y,b.x,b.y,c.x,c.y);
     if(fabsf(area)<0.001f) return;
     int minX=(int)fmaxf(0.0f,floorf(fminf(a.x,fminf(b.x,c.x))));
@@ -45,7 +47,7 @@ static void triangle(Scene2D* scene, ScreenVertex a, ScreenVertex b, ScreenVerte
         if(w0>=0.0f && w1>=0.0f && w2>=0.0f) {
             const float z=w0*a.z+w1*b.z+w2*c.z;
             const int index=y*WIDTH+x;
-            if(z<depthBuffer[index]) { depthBuffer[index]=z; scene->DrawPixel(x,y,color); }
+            if(z<depthBuffer[index]) { depthBuffer[index]=z; frameBuffer[index]=0x80000000u | ((uint32_t)color.r<<16) | ((uint32_t)color.g<<8) | color.b; }
         }
     }
 }
@@ -87,15 +89,29 @@ int main() {
             ay += input.rightX()*0.025f;
         }
         for(int i=0;i<8;++i) projected[i]=project(rotateVertex(vertices[i],ax,ay));
-        for(int i=0;i<PIXELS;++i) depthBuffer[i]=100000.0f;
-        scene->FrameBufferClear();
-        scene->DrawRectangle(0,0,WIDTH,HEIGHT,{13,18,29});
+        float minXF=(float)WIDTH, minYF=(float)HEIGHT, maxXF=0.0f, maxYF=0.0f;
+        for(int i=0;i<8;++i) {
+            if(projected[i].x<minXF) minXF=projected[i].x;
+            if(projected[i].y<minYF) minYF=projected[i].y;
+            if(projected[i].x>maxXF) maxXF=projected[i].x;
+            if(projected[i].y>maxYF) maxYF=projected[i].y;
+        }
+        int clearMinX=(int)fmaxf(0.0f,floorf(minXF));
+        int clearMaxX=(int)fminf((float)WIDTH-1,ceilf(maxXF));
+        int clearMinY=(int)fmaxf(0.0f,floorf(minYF));
+        int clearMaxY=(int)fminf((float)HEIGHT-1,ceilf(maxYF));
+        frameBuffer=scene->GetActiveFrameBuffer();
+        for(int i=0;i<PIXELS;++i) frameBuffer[i]=BACKGROUND;
+        for(int y=clearMinY;y<=clearMaxY;++y) {
+            float* row=depthBuffer+y*WIDTH;
+            for(int x=clearMinX;x<=clearMaxX;++x) row[x]=100000.0f;
+        }
         for(int f=0;f<12;++f) {
             const int face=f/2;
             const ScreenVertex a=projected[faces[f][0]];
             const ScreenVertex b=projected[faces[f][1]];
             const ScreenVertex c=projected[faces[f][2]];
-            triangle(scene,a,b,c,shade(faceColors[face],0.72f+0.045f*face));
+            triangle(a,b,c,shade(faceColors[face],0.72f+0.045f*face));
         }
         scene->SubmitFlip(frame);
         scene->FrameWait(frame);
