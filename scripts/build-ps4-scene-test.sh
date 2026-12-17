@@ -19,17 +19,13 @@ cp "$OO_PS4_TOOLCHAIN/samples/_common/log.h" "$work_dir/_common/log.h"
 cp "$OO_PS4_TOOLCHAIN/samples/_common/graphics.h" "$work_dir/_common/graphics.h"
 cp "$OO_PS4_TOOLCHAIN/samples/_common/graphics.cpp" "$work_dir/_common/graphics.cpp"
 # Expose the active VideoOut framebuffer for fast direct pixel writes.
-python3 - "$work_dir/_common/graphics.h" "$work_dir/_common/graphics.cpp" <<'PY'
+python3 - "$work_dir/_common/graphics.h" <<'PY'
 import pathlib, sys
 header = pathlib.Path(sys.argv[1])
-source = pathlib.Path(sys.argv[2])
 h = header.read_text()
 needle = "\tvoid DrawPixel(int x, int y, Color color);"
-assert needle in h
-header.write_text(h.replace(needle, "\tuint32_t* GetActiveFrameBuffer();\n" + needle, 1))
-needle = "\\tvoid DrawPixel(int x, int y, Color color);"
-assert needle in h
-getter = "\\tuint32_t* GetActiveFrameBuffer() { return (uint32_t *)this->frameBuffers[this->activeFrameBufferIdx]; }\\n"
+assert h.count(needle) == 1, "OpenOrbis Scene2D DrawPixel declaration not found exactly once"
+getter = "\tuint32_t* GetActiveFrameBuffer() { return (uint32_t *)this->frameBuffers[this->activeFrameBufferIdx]; }\n"
 header.write_text(h.replace(needle, getter + needle, 1))
 PY
 cp "$GITHUB_WORKSPACE/src/ps4_scene_test/main.cpp" "$project_dir/graphics/main.cpp"
