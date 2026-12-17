@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: openorbisofficial/toolchain:v0.5.4
+      options: --user root
     steps:
       - name: Check out project
         uses: actions/checkout@v4
