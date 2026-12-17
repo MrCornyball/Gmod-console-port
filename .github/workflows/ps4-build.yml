@@ -11,23 +11,31 @@ on:
 
 jobs:
   build-smoke-test:
-    # OpenOrbis publishes a maintained Linux toolchain container. This avoids
-    # requiring the project owner to maintain a self-hosted runner.
-    runs-on: ubuntu-latest
-    container:
-      image: openorbisofficial/toolchain:v0.5.4
-      options: --user root
+    runs-on: ubuntu-22.04
     steps:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Fetch matching OpenOrbis sample project files
+      - name: Install OpenOrbis build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-12 lld-12 llvm-12 make curl tar libicu70 libssl3
+
+      - name: Install OpenOrbis PS4 toolchain
         shell: bash
         run: |
-          git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git /tmp/openorbis
-          cp -a /tmp/openorbis/samples "$OO_PS4_TOOLCHAIN/"
-          command -v clang >/dev/null 2>&1 || ln -s "$(command -v clang-12)" /usr/local/bin/clang
-          command -v clang++ >/dev/null 2>&1 || ln -s "$(command -v clang++-12)" /usr/local/bin/clang++
+          set -euo pipefail
+          export OO_PS4_TOOLCHAIN="$RUNNER_TEMP/OpenOrbisSDK"
+          mkdir -p "$OO_PS4_TOOLCHAIN"
+          curl --fail --location --retry 3 \
+            https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
+            -o "$RUNNER_TEMP/openorbis-toolchain.tar.gz"
+          tar -xzf "$RUNNER_TEMP/openorbis-toolchain.tar.gz" -C "$OO_PS4_TOOLCHAIN"
+          git clone --depth 1 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git "$RUNNER_TEMP/openorbis-source"
+          cp -a "$RUNNER_TEMP/openorbis-source/samples" "$OO_PS4_TOOLCHAIN/"
+          echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN" >> "$GITHUB_ENV"
+          echo "$OO_PS4_TOOLCHAIN/bin/linux" >> "$GITHUB_PATH"
+          echo "/usr/lib/llvm-12/bin" >> "$GITHUB_PATH"
 
       - name: Build native PS4 smoke-test PKG
         shell: bash
