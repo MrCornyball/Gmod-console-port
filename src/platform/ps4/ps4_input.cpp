@@ -13,6 +13,10 @@ Ps4Input::Ps4Input()
       isConnected(false),
       errorCode(0)
 {
+    data.leftStick.x = 128;
+    data.leftStick.y = 128;
+    data.rightStick.x = 128;
+    data.rightStick.y = 128;
 }
 
 Ps4Input::~Ps4Input()
@@ -66,6 +70,12 @@ bool Ps4Input::poll()
         errorCode = readCount < 0 ? readCount : 0;
         previousButtons = currentButtons;
         currentButtons = 0;
+        data.leftStick.x = 128;
+        data.leftStick.y = 128;
+        data.rightStick.x = 128;
+        data.rightStick.y = 128;
+        data.analogButtons.l2 = 0;
+        data.analogButtons.r2 = 0;
         isConnected = false;
         return false;
     }
