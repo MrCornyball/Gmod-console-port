@@ -5,7 +5,7 @@
 #include <orbis/libkernel.h>
 #include "../../_common/log.h"
 #include "../../_common/graphics.h"
-#include "../platform/ps4/ps4_input.hpp"
+#include "ps4_input.hpp"
 #define FRAME_WIDTH 1920
 #define FRAME_HEIGHT 1080
 #define FRAME_DEPTH 4
