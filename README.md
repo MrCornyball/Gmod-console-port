@@ -11,7 +11,7 @@ The hosted GitHub Actions workflow builds two installable OpenOrbis diagnostic p
 - **GMod-PS4-Graphics-Input-Test** — draws a native VideoOut status screen with controller connection, stick/trigger bars, and button indicators.
 - **GMod-PS4-Controller-Input-Test** — logs DualShock 4 button transitions and analog input.
 
-Both packages compile and package successfully in [GitHub Actions run #26](https://github.com/MrCornyball/Gmod-console-port/actions/runs/49974767655). They have not yet been tested on a physical PS4 and are not Garry's Mod.
+Both packages compile and package successfully in [GitHub Actions run #29](https://github.com/MrCornyball/Gmod-console-port/actions/runs/49975067141). They have not yet been tested on a physical PS4 and are not Garry's Mod.
 
 See [PS4_TESTING.md](docs/PS4_TESTING.md) for installation and verification steps.
 
