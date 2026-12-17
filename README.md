@@ -1,17 +1,17 @@
 # GMod PS4 Port
 
-**Status: native PS4 graphics and controller diagnostics build successfully; no Garry's Mod gameplay port exists yet.**
+**Status: native PS4 diagnostics are being rebuilt after correcting invalid package title IDs; no Garry's Mod gameplay port exists yet.**
 
 This repository investigates a native homebrew port of Garry's Mod to PS4. It is not a repack of Windows or Linux game files.
 
 ## Current native milestone
 
-The hosted GitHub Actions workflow builds two installable OpenOrbis diagnostic packages:
+The hosted GitHub Actions workflow builds two OpenOrbis diagnostic packages:
 
 - **GMod-PS4-Graphics-Input-Test** — draws a native VideoOut status screen with controller connection, stick/trigger bars, and button indicators.
 - **GMod-PS4-Controller-Input-Test** — logs DualShock 4 button transitions and analog input.
 
-Both packages compile and package successfully in [GitHub Actions run #30](https://github.com/MrCornyball/Gmod-console-port/actions/runs/49975098286). They have not yet been tested on a physical PS4 and are not Garry's Mod.
+The previous packages were rejected by the console because their title IDs were malformed. The build scripts now use valid four-letter/five-digit IDs and run `PkgTool.Core pkg_validate`; see [the corrected build](https://github.com/MrCornyball/Gmod-console-port/actions/runs/49976147717) for the new artifacts. The corrected packages still need physical-console testing and are not Garry's Mod.
 
 See [PS4_TESTING.md](docs/PS4_TESTING.md) for installation and verification steps.
 
