@@ -10,7 +10,8 @@
 - [x] Native VideoOut screen displays controller connection, stick axes, triggers, and button states.
 - [x] Both corrected diagnostic PKGs installed and ran successfully on a physical PS4, confirmed by the project tester on 2026-12-17.
 - [ ] Obtain an authorized Source engine runtime and Garry's Mod implementation path.
-- [x] Add a project-owned CPU software 3D renderer prototype with depth buffering and controller-driven rotation (awaiting its first physical-console test).\n- [ ] Implement the PS4-specific Source platform layer.
+- [x] Add a project-owned CPU software 3D renderer prototype with depth buffering and controller-driven rotation; CI build #38 succeeded, awaiting its first physical-console test.
+- [ ] Implement the PS4-specific Source platform layer.
 - [ ] Bring up a Source-derived runtime and render an engine-owned test scene.
 - [ ] Implement offline single-player Sandbox systems.
 
