@@ -10,6 +10,7 @@ on:
     paths:
       - "src/**"
       - "scripts/build-ps4-*-test.sh"
+      - "scripts/prepare-sourcesdk-minimal.sh"
       - ".github/workflows/ps4-build.yml"
 jobs:
   build-native-tests:
@@ -17,6 +18,8 @@ jobs:
     steps:
       - name: Check out project
         uses: actions/checkout@v4
+      - name: Fetch pinned GMod-compatible Source SDK
+        run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
         run: |
           sudo apt-get update
@@ -55,8 +58,7 @@ jobs:
       - name: Upload graphics and input test
         uses: actions/upload-artifact@v4
         with:
-          name: GMod-PS4-Graphics-Input-Test
-          path: artifacts/GMod-PS4-Graphics-Input-Test.pkg
+          name: GMod-PS4-Graphics-Input-Test.pkg
           if-no-files-found: error
 
       - name: Publish diagnostic PKG release
