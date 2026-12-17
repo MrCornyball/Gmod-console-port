@@ -11,6 +11,7 @@ on:
       - "src/**"
       - "scripts/build-ps4-*-test.sh"
       - "scripts/prepare-sourcesdk-minimal.sh"
+      - "scripts/build-sourcesdk-ps4-probe.sh"
       - ".github/workflows/ps4-build.yml"
 jobs:
   build-native-tests:
