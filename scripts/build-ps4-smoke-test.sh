@@ -30,9 +30,10 @@ mv "$project_dir/hello_world" "$project_dir/gmod_ps4_smoke"
 cp "$GITHUB_WORKSPACE/src/ps4_smoke_test/main.cpp" "$project_dir/gmod_ps4_smoke/main.cpp"
 
 sed -i \
-  -e 's/^TITLE[[:space:]]*:=[[:space:]]*.*/TITLE       := GMod PS4 Smoke Test/' \
+  -e 's/^TITLE[[:space:]]*:=[[:space:]]*.*/TITLE       := GMod PS4 Controller Input Test/' \
   -e 's/^TITLE_ID[[:space:]]*:=[[:space:]]*.*/TITLE_ID    := FR3D00001/' \
-  -e 's/^CONTENT_ID[[:space:]]*:=[[:space:]]*.*/CONTENT_ID  := IV0000-FR3D00001_00-GMODPS4SMOKE0001/' \
+  -e 's/^CONTENT_ID[[:space:]]*:=[[:space:]]*.*/CONTENT_ID  := IV0000-FR3D00001_00-GMODPS4INPUT0001/' \
+  -e 's/^LIBS[[:space:]]*:=[[:space:]]*.*/LIBS        := -lc -lkernel -lc++ -lScePad/' \
   "$project_dir/Makefile"
 
 make -C "$project_dir"
@@ -41,6 +42,6 @@ pkg="$(find "$project_dir" -maxdepth 1 -type f -name '*.pkg' -print -quit)"
 [[ -n "$pkg" && -s "$pkg" ]] || fail "Build completed without producing a PKG."
 
 mkdir -p "$GITHUB_WORKSPACE/artifacts"
-cp "$pkg" "$GITHUB_WORKSPACE/artifacts/GMod-PS4-Smoke-Test.pkg"
-printf 'Created %s\n' "$GITHUB_WORKSPACE/artifacts/GMod-PS4-Smoke-Test.pkg"
-printf 'NOTE: This is a generic OpenOrbis smoke-test app, not Garry\x27s Mod.\n'
+cp "$pkg" "$GITHUB_WORKSPACE/artifacts/GMod-PS4-Controller-Input-Test.pkg"
+printf 'Created %s\n' "$GITHUB_WORKSPACE/artifacts/GMod-PS4-Controller-Input-Test.pkg"
+printf 'NOTE: This is a generic OpenOrbis controller-input test app, not Garry\x27s Mod.\n'
