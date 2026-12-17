@@ -4,36 +4,38 @@
 
 - [x] Repository and upstream source limitations documented.
 - [x] OpenOrbis DualShock 4 input polling compiled into a native PS4 test package.
-- [x] Controller read handling corrected for the positive sample count returned by \`scePadRead\`.
+- [x] Controller read handling corrected for the positive sample count returned by `scePadRead`.
 - [x] Hosted GitHub Actions builds and packages both controller and graphics/input diagnostics.
 - [x] GitHub Releases can be published automatically from `diagnostic-v*` tags.
 - [x] Native VideoOut screen displays controller connection, stick axes, triggers, and button states.
-- [ ] Install the graphics/input diagnostic and verify it on real PS4 hardware.
+- [x] Both corrected diagnostic PKGs installed and ran successfully on a physical PS4, confirmed by the project tester on 2026-12-17.
 - [ ] Obtain an authorized Source engine runtime and Garry's Mod implementation path.
 - [ ] Implement the PS4-specific Source platform layer.
-- [ ] Implement single-player Sandbox systems.
+- [ ] Bring up a Source-derived runtime and render an engine-owned test scene.
+- [ ] Implement offline single-player Sandbox systems.
+
+## Hardware validation
+
+The tester confirmed on 2026-12-17 that both corrected diagnostic applications work on the physical PS4. This verifies the current OpenOrbis package pipeline, package installation, native application startup, and the tested graphics/controller diagnostic paths. It does not verify a Source engine runtime or Garry's Mod gameplay.
 
 ## Verified CI build
 
-GitHub Actions run #30 succeeded. It compiled and packaged both:
-- \`GMod-PS4-Controller-Input-Test.pkg\`
-- \`GMod-PS4-Graphics-Input-Test.pkg\`
+GitHub Actions run #32 built both:
+- `GMod-PS4-Controller-Input-Test.pkg`
+- `GMod-PS4-Graphics-Input-Test.pkg`
 
-The graphics diagnostic uses the OpenOrbis VideoOut CPU-framebuffer sample and the reusable controller input layer. It renders a status screen with stick/trigger bars and button indicators. The packages are test diagnostics, not Garry's Mod. A successful CI build proves compilation and package generation only; neither package has been verified on a physical console yet.
+Both output packages passed OpenOrbis `PkgTool.Core pkg_validate`. The graphics diagnostic uses the OpenOrbis VideoOut CPU-framebuffer sample and the reusable controller input layer. It renders a status screen with stick/trigger bars and button indicators. These are native diagnostic apps, not Garry's Mod.
 
-## Real-console test instructions
+## Next engineering gate
 
-See [PS4_TESTING.md](PS4_TESTING.md) for the FTP transfer, GoldHEN Package Installer, and expected screen behavior.
+The next meaningful milestone is an engine-owned scene running through the native PS4 runtime—not another standalone diagnostic screen. Before that work can become a real GMod port, the project still needs a legally authorized Source engine runtime and a supported path to the Garry's Mod-specific implementation.
 
-## Engine prerequisites
-
-See [ENGINE_PORTING_PREREQUISITES.md](ENGINE_PORTING_PREREQUISITES.md). The Facepunch public repository contains Lua/text/config extensions, not GMod binary sources. Valve's Source SDK 2013 repository contains game code, not a complete standalone Source engine runtime. The project cannot honestly claim GMod gameplay until an authorized engine/runtime path is available.
+See [ENGINE_PORTING_PREREQUISITES.md](ENGINE_PORTING_PREREQUISITES.md) and [UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md](UPSTREAMS_AND_SINGLEPLAYER_SCOPE.md). The Facepunch public repository contains Lua/text/config extensions, not GMod binary sources. Valve's Source SDK 2013 repository contains game code, not a complete standalone Source engine runtime.
 
 ## Legal and distribution boundaries
 
 Do not distribute proprietary GMod or Source binaries/assets without permission. Review Valve's Source 1 SDK license before using or redistributing SDK code. Do not label a generic input or graphics test package as a Garry's Mod release.
 
-
 ## Package installation issue and correction
 
-The first diagnostic PKGs were built with invalid title IDs `FR3D00001` and `FR3D00002`. PS4 title IDs must use four letters followed by five digits; the embedded digit in `FR3D` made the original IDs invalid. The build scripts now use `TSTP00001` and `TSTP00002`, validate the title-ID pattern before compiling, and run OpenOrbis `PkgTool.Core pkg_validate` on each output package. GitHub Actions run #32 passed both builds and both package validations; its corrected artifacts are the ones to test on hardware. The original artifacts should not be used.
+The first diagnostic PKGs were built with invalid title IDs `FR3D00001` and `FR3D00002`. PS4 title IDs must use four letters followed by five digits; the embedded digit in `FR3D` made the original IDs invalid. The build scripts now use `TSTP00001` and `TSTP00002`, validate the title-ID pattern before compiling, and run OpenOrbis `PkgTool.Core pkg_validate` on each output package. GitHub Actions run #32 passed both builds and both package validations. The tester subsequently confirmed both corrected apps install and run on a physical console; the original artifacts should not be used.
