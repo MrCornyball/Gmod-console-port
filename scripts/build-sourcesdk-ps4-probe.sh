@@ -18,7 +18,8 @@ extern "C" int sourcesdk_ps4_header_probe() {
     return origin.x == 0.0f ? 0 : 1;
 }
 CPP
-"$compiler" --target=x86_64-scei-ps4 -fsyntax-only -std=c++14 \
+"$compiler" --target=x86_64-pc-freebsd12-elf -isysroot "$OO_PS4_TOOLCHAIN" \
+  -isystem "$OO_PS4_TOOLCHAIN/include" -fsyntax-only -std=c++14 \
   -DPLATFORM_PS4 -DPOSIX -DLINUX -DGNUC -D_LINUX -D__STDC_LIMIT_MACROS \
   -I"$sdk_dir" -I"$sdk_dir/public" -I"$sdk_dir/public/mathlib" \
   -I"$sdk_dir/tier0" -I"$sdk_dir/tier1" -I"$sdk_dir/common" \
