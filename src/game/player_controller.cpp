@@ -9,7 +9,12 @@ bsp::Vec3 sub(const bsp::Vec3&a,const bsp::Vec3&b){return {a.x-b.x,a.y-b.y,a.z-b
 bsp::Vec3 scale(const bsp::Vec3&a,float s){return {a.x*s,a.y*s,a.z*s};}
 bool finite(const bsp::Vec3&v){return std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z);}
 }
-bool BspPlayerCollision::trace(const bsp::Vec3&a,const bsp::Vec3&b,const bsp::Vec3&h,bsp::TraceResult&r)const{return map_.trace_hull(a,b,h,1u,r);}
+bool BspPlayerCollision::trace(const bsp::Vec3&a,const bsp::Vec3&b,const bsp::Vec3&h,bsp::TraceResult&r)const{
+ r=bsp::TraceResult{};
+ r.end_position=b;
+ map_.trace_hull(a,b,h,1u,r);
+ return true;
+}
 bool PlayerController::step(PlayerState&s,const PlayerInput&i,const IPlayerCollision&world,float dt)const{
  if(!finite(s.position)||!finite(s.velocity)||!std::isfinite(s.yaw_radians)||!std::isfinite(i.forward)||!std::isfinite(i.right)||!std::isfinite(dt)||dt<=0.0f||dt>0.1f||!finite(config_.half_extents)||config_.half_extents.x<0||config_.half_extents.y<0||config_.half_extents.z<0)return false;
  const float il=std::sqrt(i.forward*i.forward+i.right*i.right),is=il>1.0f?1.0f/il:1.0f;
