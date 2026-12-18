@@ -14,6 +14,9 @@ on:
       - "scripts/build-sandbox-registry-ps4.sh"
       - "scripts/test-spawn-menu-model.sh"
       - "scripts/build-spawn-menu-model-ps4.sh"
+      - "scripts/test-addon-manifest.sh"
+      - "scripts/build-addon-manifest-ps4.sh"
+      - "tests/addon_manifest_test.cpp"
       - "tests/spawn_menu_model_test.cpp"
       - "tests/sandbox_registry_test.cpp"
       - "tests/**"
@@ -42,6 +45,8 @@ jobs:
         run: bash scripts/test-sandbox-registry.sh
       - name: Run spawn menu model unit tests
         run: bash scripts/test-spawn-menu-model.sh
+      - name: Run addon manifest validation tests
+        run: bash scripts/test-addon-manifest.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
@@ -69,12 +74,20 @@ jobs:
         run: bash scripts/build-sandbox-registry-ps4.sh
       - name: Compile spawn menu model for PS4
         run: bash scripts/build-spawn-menu-model-ps4.sh
+      - name: Compile addon manifest validator for PS4
+        run: bash scripts/build-addon-manifest-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload PS4 addon manifest archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: AddonManifest-PS4
+          path: ${{ runner.temp }}/addon-manifest-ps4/libaddon_manifest_ps4.a
+          if-no-files-found: error
       - name: Upload PS4 spawn menu model archive
         uses: actions/upload-artifact@v4
         with:
