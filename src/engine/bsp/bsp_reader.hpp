@@ -9,6 +9,9 @@ constexpr std::size_t kLumpCount = 64;
 constexpr std::size_t kHeaderSize = 4 + 4 + kLumpCount * 16 + 4;
 struct Lump { std::int32_t offset=0, length=0, version=0; std::uint32_t four_cc=0; };
 struct Vec3 { float x=0.0f, y=0.0f, z=0.0f; };
+struct Plane { Vec3 normal; float distance=0.0f; std::int32_t type=0; };
+struct BrushSide { std::uint16_t plane_index=0; std::int16_t texinfo=-1, dispinfo=-1; std::uint16_t bevel=0; };
+struct Brush { std::int32_t first_side=0, side_count=0, contents=0; };
 struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_angles=false; };
 class Document {
 public:
@@ -20,6 +23,9 @@ public:
  const std::vector<SpawnPoint>& player_spawns() const { return player_spawns_; }
  const std::vector<Vec3>& vertices() const { return vertices_; }
  const std::vector<std::uint32_t>& triangle_indices() const { return triangle_indices_; }
+ const std::vector<Plane>& planes() const { return planes_; }
+ const std::vector<BrushSide>& brush_sides() const { return brush_sides_; }
+ const std::vector<Brush>& brushes() const { return brushes_; }
  std::size_t parsed_face_count() const { return parsed_face_count_; }
 private:
  std::int32_t version_=0, revision_=0;
@@ -29,5 +35,8 @@ private:
  std::vector<Vec3> vertices_;
  std::vector<std::uint32_t> triangle_indices_;
  std::size_t parsed_face_count_=0;
+ std::vector<Plane> planes_;
+ std::vector<BrushSide> brush_sides_;
+ std::vector<Brush> brushes_;
 };
 } } // namespace sandbox::bsp
