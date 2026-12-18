@@ -238,3 +238,13 @@ This is currently a link/package pipeline experiment, not a usable release: it s
 
 
 The first full executable link exposed a relocation failure because the BSP reader and static game archives had been compiled without position-independent code. The PS4 cross-compile scripts now build their objects with `-fPIC`, including the BSP reader, game systems, platform adapters, renderer, and entry point. The link is being rerun against these corrected archives; no executable or package is considered validated until that CI link passes.
+
+
+### Live prop proxy rendering
+
+- The PS4 frame path now passes the active `SandboxWorld` into the graphics layer after each gameplay tick.
+- Up to 256 spawned entities are converted into a combined, axis-aligned box-proxy mesh and drawn after the BSP world using the world shader's optional color uniform.
+- These proxies are the visible representation of the same entity positions and bounds used by the physics gun and collision simulation. Moving or throwing a prop therefore updates its rendered position.
+- The prop GPU mesh uses `GL_DYNAMIC_DRAW` and reuses its existing vertex/index buffers between frames rather than allocating new GL buffers every frame.
+- This is deliberately a temporary primitive renderer: it does not yet load Source MDL/VTX/VVD models, materials, textures, lighting, or rotated prop geometry. It makes the sandbox interaction visible while the Source model pipeline is still missing.
+- The controller spawn menu remains a gameplay model/controller, not yet a rendered text-and-icon interface.
