@@ -11,6 +11,7 @@ on:
       - "src/**"
       - "scripts/build-ps4-*-test.sh"
       - "scripts/prepare-sourcesdk-minimal.sh"
+      - "scripts/patch-sourcesdk-ps4.py"
       - "scripts/build-sourcesdk-ps4-probe.sh"
       - "scripts/build-sourcesdk-mathlib-ps4.sh"
       - "scripts/build-sourcesdk-tier1-ps4.sh"
