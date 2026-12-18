@@ -14,6 +14,7 @@ struct BrushSide { std::uint16_t plane_index=0; std::int16_t texinfo=-1, dispinf
 struct Brush { std::int32_t first_side=0, side_count=0, contents=0; };
 struct Model { Vec3 mins, maxs, origin; std::int32_t head_node=-1, first_face=0, face_count=0; };
 struct FaceTriangleRange { std::size_t first_index=0, index_count=0; };
+struct IndexRange { std::size_t first_index=0, index_count=0; };
 struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_angles=false; };
 class Document {
 public:
@@ -28,6 +29,7 @@ public:
  const std::vector<std::uint32_t>& triangle_indices() const { return triangle_indices_; }
  const std::vector<FaceTriangleRange>& face_triangle_ranges() const { return face_triangle_ranges_; }
  const FaceTriangleRange* face_triangle_range(std::size_t face_index) const { return face_index<face_triangle_ranges_.size()?&face_triangle_ranges_[face_index]:nullptr; }
+ bool model_triangle_range(std::size_t model_index, IndexRange& out) const;
  const std::vector<Plane>& planes() const { return planes_; }
  const std::vector<BrushSide>& brush_sides() const { return brush_sides_; }
  const std::vector<Brush>& brushes() const { return brushes_; }
