@@ -23,8 +23,8 @@ public:
     SandboxInputAdapter(SandboxCameraController& camera,
                         ControllerInputConfig config = ControllerInputConfig{});
 
-    bool map(const PlayerState& player, const RawSandboxInput& raw,
-             float delta_seconds, PlayerState& mutable_player,
+    bool map(PlayerState& player, const RawSandboxInput& raw,
+             float delta_seconds,
              SandboxFrameInput& out_input, SandboxCamera& out_camera);
 
 private:
