@@ -68,7 +68,7 @@ bool extract_spawns(const std::string& text,std::vector<SpawnPoint>& out) {
 } // namespace
 bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* error) {
  const auto fail=[error](const char* m){ if(error)*error=m; return false; };
- version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); triangle_indices_.clear(); parsed_face_count_=0; lumps_.fill(Lump{});
+ version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); triangle_indices_.clear(); parsed_face_count_=0; planes_.clear(); brush_sides_.clear(); brushes_.clear(); lumps_.fill(Lump{});
  if(!bytes) return fail("null BSP data");
  if(size<kHeaderSize) return fail("truncated BSP header");
  if(std::memcmp(bytes,"VBSP",4)!=0) return fail("invalid BSP identifier");
@@ -130,6 +130,42 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
    triangle_indices_.push_back(polygon[n+1]);
   }
   ++parsed_face_count_;
+ }
+ const Lump& plane_lump=lumps_[1];
+ const Lump& brush_lump=lumps_[18];
+ const Lump& brushside_lump=lumps_[19];
+ if(plane_lump.length%20!=0) return fail("plane lump length is not a multiple of 20");
+ if(brush_lump.length%12!=0) return fail("brush lump length is not a multiple of 12");
+ if(brushside_lump.length%8!=0) return fail("brushside lump length is not a multiple of 8");
+ const std::size_t plane_count=static_cast<std::size_t>(plane_lump.length)/20;
+ const std::size_t brush_count=static_cast<std::size_t>(brush_lump.length)/12;
+ const std::size_t brushside_count=static_cast<std::size_t>(brushside_lump.length)/8;
+ planes_.reserve(plane_count);
+ for(std::size_t i=0;i<plane_count;++i) {
+  const std::uint8_t* p=bytes+plane_lump.offset+i*20;
+  Plane plane{{read_f32(p),read_f32(p+4),read_f32(p+8)},read_f32(p+12),read_i32(p+16)};
+  if(!std::isfinite(plane.normal.x)||!std::isfinite(plane.normal.y)||
+     !std::isfinite(plane.normal.z)||!std::isfinite(plane.distance))
+   return fail("plane lump contains non-finite value");
+  planes_.push_back(plane);
+ }
+ brush_sides_.reserve(brushside_count);
+ for(std::size_t i=0;i<brushside_count;++i) {
+  const std::uint8_t* s=bytes+brushside_lump.offset+i*8;
+  BrushSide side{read_u16(s),read_i16(s+2),read_i16(s+4),read_u16(s+6)};
+  if(static_cast<std::size_t>(side.plane_index)>=planes_.size())
+   return fail("brushside references plane outside lump");
+  brush_sides_.push_back(side);
+ }
+ brushes_.reserve(brush_count);
+ for(std::size_t i=0;i<brush_count;++i) {
+  const std::uint8_t* b=bytes+brush_lump.offset+i*12;
+  Brush brush{read_i32(b),read_i32(b+4),read_i32(b+8)};
+  if(brush.first_side<0||brush.side_count<0||
+     static_cast<std::size_t>(brush.first_side)>brush_sides_.size()||
+     static_cast<std::size_t>(brush.side_count)>brush_sides_.size()-static_cast<std::size_t>(brush.first_side))
+   return fail("brush references sides outside lump");
+  brushes_.push_back(brush);
  }
  const Lump& ent=lumps_[0];
  if(ent.length) {
