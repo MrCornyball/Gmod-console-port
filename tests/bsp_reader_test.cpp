@@ -55,7 +55,7 @@ int main() {
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
  assert(doc.point_inside_brush(0,sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
  assert(!doc.point_inside_brush(0,sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
- assert(doc.triangle_indices().size()==3);
+ assert(doc.triangle_indices().size()==3);\n assert(doc.face_triangle_ranges().size()==1);\n assert(doc.face_triangle_range(0)!=nullptr);\n assert(doc.face_triangle_range(0)->first_index==0);\n assert(doc.face_triangle_range(0)->index_count==3);\n assert(doc.face_triangle_range(1)==nullptr);
  assert(doc.triangle_indices()[0]==0 && doc.triangle_indices()[1]==1 && doc.triangle_indices()[2]==2);
  assert(doc.vertices()[0].x==1.5f && doc.vertices()[0].y==-2.0f && doc.vertices()[0].z==9.25f);
  assert(doc.player_spawns()[0].origin[0]==12.0f && doc.player_spawns()[0].origin[1]==34.0f && doc.player_spawns()[0].origin[2]==56.0f);
