@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdint.h>
 #include <orbis/Pigletv2VSH.h>
 
 namespace sandbox { namespace platform {
