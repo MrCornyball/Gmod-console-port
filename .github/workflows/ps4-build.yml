@@ -10,6 +10,7 @@ on:
     tags: ["diagnostic-v*"]
     paths:
       - "src/**"
+      - "tests/**"
       - "scripts/build-bsp-reader-ps4.sh"
       - "scripts/test-bsp-reader.sh"
       - "scripts/build-ps4-*-test.sh"
