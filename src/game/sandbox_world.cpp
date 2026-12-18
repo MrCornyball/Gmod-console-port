@@ -17,7 +17,12 @@ SpawnVector3 from_bsp(const bsp::Vec3& v) { return {v.x, v.y, v.z}; }
 bool BspPropCollision::trace(const SpawnVector3& start, const SpawnVector3& end,
                              const SpawnVector3& half_extents,
                              bsp::TraceResult& out) const {
-    return map_.trace_hull(to_bsp(start), to_bsp(end), to_bsp(half_extents), 1u, out);
+    // trace_hull returns false for a valid sweep with no contact. The
+    // collision interface reports query success separately from out.hit.
+    out = bsp::TraceResult{};
+    out.end_position = to_bsp(end);
+    map_.trace_hull(to_bsp(start), to_bsp(end), to_bsp(half_extents), 1u, out);
+    return true;
 }
 
 SandboxWorld::SandboxWorld(const IPropCollision* collision) : collision_(collision) {}
