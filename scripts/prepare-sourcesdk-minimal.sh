@@ -26,6 +26,7 @@ done
 
 cpp_count="$(find "$sdk_dir" -type f -name '*.cpp' | wc -l)"
 header_count="$(find "$sdk_dir" -type f \( -name '*.h' -o -name '*.hpp' \) | wc -l)"
+python3 "$(dirname "$0")/patch-sourcesdk-ps4.py"
 printf 'Prepared sourcesdk-minimal %s\n' "$SDK_COMMIT"
 printf 'SDK inventory: %s C++ source files, %s headers\n' "$cpp_count" "$header_count"
 printf '%s\n' "$SDK_COMMIT" > "$RUNNER_TEMP/sourcesdk-minimal.commit"
