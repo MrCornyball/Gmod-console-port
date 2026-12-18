@@ -20,7 +20,8 @@ struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_a
 class Document {
 public:
  bool parse(const std::uint8_t* bytes, std::size_t size, std::string* error=nullptr);
- bool point_inside_brush(std::size_t brush_index, const Vec3& point, float epsilon=0.01f) const;\n bool point_in_solid_brushes(const Vec3& point, float epsilon=0.01f, std::uint32_t contents_mask=1u) const;
+ bool point_inside_brush(std::size_t brush_index, const Vec3& point, float epsilon=0.01f) const;
+ bool point_in_solid_brushes(const Vec3& point, float epsilon=0.01f, std::uint32_t contents_mask=1u) const;
  const Lump& lump(std::size_t index) const { return lumps_[index]; }
  std::int32_t version() const { return version_; }
  std::int32_t revision() const { return revision_; }
