@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Check out project
         uses: actions/checkout@v4
+      - name: Run BSP reader unit tests
+        run: bash scripts/test-bsp-reader.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
