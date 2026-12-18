@@ -1,0 +1,49 @@
+#pragma once
+
+#include "ps4_pad_input.hpp"
+#include "sandbox_runtime.hpp"
+#include "sandbox_world.hpp"
+
+#include <string>
+
+namespace sandbox { namespace game {
+
+// Owns the gameplay objects in dependency order. The BSP document and pad
+// remain owned by the platform/bootstrap layer and must outlive this session.
+class SandboxSession {
+public:
+    SandboxSession(const bsp::Document& map, IRawSandboxPad& pad);
+
+    bool tick(float frame_seconds, SandboxFrameResult& result,
+              SandboxCamera& camera);
+    bool ready() const { return ready_; }
+
+    PlayerState& player() { return player_; }
+    const PlayerState& player() const { return player_; }
+    SandboxWorld& world() { return world_; }
+    const SandboxRegistry& registry() const { return registry_; }
+    bool spawn_menu_open() const { return spawn_menu_.is_open(); }
+
+private:
+    bool register_builtin_props();
+    void choose_map_spawn(const bsp::Document& map);
+
+    BspPlayerCollision player_collision_;
+    BspPropCollision prop_collision_;
+    SandboxWorld world_;
+    SandboxRegistry registry_;
+    SpawnService spawn_service_;
+    SpawnMenuModel spawn_menu_model_;
+    SpawnMenuController spawn_menu_;
+    PhysicsGun physics_gun_;
+    PhysicsGunController physics_gun_controller_;
+    PlayerController player_controller_;
+    SandboxGameLoop game_loop_;
+    SandboxCameraController camera_controller_;
+    SandboxInputAdapter input_adapter_;
+    SandboxRuntime runtime_;
+    PlayerState player_;
+    bool ready_ = false;
+};
+
+} } // namespace sandbox::game
