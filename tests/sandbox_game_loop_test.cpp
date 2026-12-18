@@ -78,9 +78,9 @@ int main() {
     assert(loop.tick(player,input,camera,1.0f/60.0f,result));
     assert(result.physics_gun.acquired && gun.holding());
 
-    input.physics_gun.grab=false;
+    input.spawn_menu.toggle=true;
     assert(loop.tick(player,input,camera,1.0f/60.0f,result));
-    assert(result.physics_gun.released && !gun.holding());
+    assert(menu.is_open() && result.physics_gun.released && !gun.holding());
 
     assert(!loop.tick(player,input,camera,0.0f,result));
     assert(!loop.tick(player,input,camera,0.3f,result));
