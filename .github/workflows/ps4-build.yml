@@ -45,6 +45,7 @@ on:
       - "scripts/build-ps4-precompiled-shaders.sh"
       - "scripts/build-ps4-bsp-gpu-mesh.sh"
       - "scripts/build-ps4-world-renderer.sh"
+      - "scripts/build-ps4-sandbox-graphics.sh"
       - "src/game/raw_pad_input.hpp"
       - "src/game/ps4_pad_input.hpp"
       - "src/game/ps4_pad_input.cpp"
@@ -184,6 +185,8 @@ jobs:
         run: bash scripts/build-ps4-bsp-gpu-mesh.sh
       - name: Compile PS4 3D world renderer
         run: bash scripts/build-ps4-world-renderer.sh
+      - name: Compile PS4 sandbox graphics composition
+        run: bash scripts/build-ps4-sandbox-graphics.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
@@ -207,6 +210,12 @@ jobs:
         with:
           name: Ps4PigletGraphicsContext
           path: ${{ runner.temp }}/ps4-piglet-context/libps4_piglet_context.a
+          if-no-files-found: error
+      - name: Upload PS4 sandbox graphics archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ps4SandboxGraphics
+          path: ${{ runner.temp }}/ps4-sandbox-graphics/libps4_sandbox_graphics.a
           if-no-files-found: error
       - name: Upload PS4 3D world renderer archive
         uses: actions/upload-artifact@v4
