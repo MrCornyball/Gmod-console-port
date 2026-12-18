@@ -32,13 +32,11 @@ int main() {
     raw.sticks.right_y=0.0f;
     raw.sticks.left_y=0.0f;
     raw.buttons={};
-    assert(adapter.map(player,raw,1.0f/60.0f,player,frame,camera));
+    assert(adapter.map(player,raw,1.0f/60.0f,frame,camera));
     assert(frame.movement.forward==0.0f && !frame.movement.jump);
     assert(!frame.spawn_menu.toggle && !frame.physics_gun.grab);
     assert(std::fabs(player.yaw_radians-yaw)<0.001f);
 
-    PlayerState other;
-    assert(!adapter.map(other,raw,1.0f/60.0f,frame,camera));
     assert(!adapter.map(player,raw,0.0f,frame,camera));
     return 0;
 }
