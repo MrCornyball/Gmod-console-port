@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <orbis/Pigletv2VSH.h>
 
 namespace sandbox { namespace platform {
 
@@ -16,11 +17,28 @@ struct Ps4ShaderView {
     uint64_t size = 0;
 };
 
+struct Ps4PsslProgram {
+    GLuint program = 0;
+    GLint position_attribute = -1;
+    GLint model_view_uniform = -1;
+    GLint projection_uniform = -1;
+    GLint texture_matrix_uniform = -1;
+    GLint sampler_uniform = -1;
+    GLint opacity_uniform = -1;
+};
+
 class Ps4PrecompiledShaders {
 public:
-    // Looks up an exact entry in libScePrecompiledShaders. The module must
-    // already be loaded and linked with -lScePrecompiledShaders.
+    // The precompiled module must be loaded before lookup.
     static bool find(const char* name, Ps4ShaderView& out);
+
+    // Creates a linked Piglet program from exact precompiled PSSL names.
+    // The returned program is owned by the caller and must be destroyed
+    // while the EGL context is current.
+    static bool create_texmap_program(const char* vertex_name,
+                                      const char* fragment_name,
+                                      Ps4PsslProgram& out);
+    static void destroy_program(Ps4PsslProgram& program);
 };
 
 } } // namespace sandbox::platform
