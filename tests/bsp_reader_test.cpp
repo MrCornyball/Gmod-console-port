@@ -2,12 +2,14 @@
 #include <cassert>
 #include <cstdint>
 #include <cstring>
+#include <cmath>
 #include <string>
 #include <vector>
 static void put32(std::vector<std::uint8_t>& b,std::size_t p,std::uint32_t v) {
  b[p]=static_cast<std::uint8_t>(v); b[p+1]=static_cast<std::uint8_t>(v>>8);
  b[p+2]=static_cast<std::uint8_t>(v>>16); b[p+3]=static_cast<std::uint8_t>(v>>24);
 }
+static void putfloat(std::vector<std::uint8_t>& b,std::size_t p,float v) { std::uint32_t bits=0; std::memcpy(&bits,&v,sizeof(v)); put32(b,p,bits); }
 int main() {
  std::vector<std::uint8_t> b(sandbox::bsp::kHeaderSize+128,0);
  std::memcpy(b.data(),"VBSP",4); put32(b,4,20);
@@ -16,9 +18,14 @@ int main() {
  std::memcpy(b.data()+off,e.c_str(),e.size()+1);
  put32(b,8,static_cast<std::uint32_t>(off)); put32(b,12,static_cast<std::uint32_t>(e.size()+1));
  put32(b,8+64*16,7);
+ const std::size_t vertex_offset=1200;
+ put32(b,8+3*16,static_cast<std::uint32_t>(vertex_offset)); put32(b,8+3*16+4,12);
+ putfloat(b,vertex_offset,1.5f); putfloat(b,vertex_offset+4,-2.0f); putfloat(b,vertex_offset+8,9.25f);
  sandbox::bsp::Document doc; std::string error;
  assert(doc.parse(b.data(),b.size(),&error)); assert(doc.version()==20); assert(doc.revision()==7);
  assert(doc.player_spawns().size()==1);
+ assert(doc.vertices().size()==1);
+ assert(doc.vertices()[0].x==1.5f && doc.vertices()[0].y==-2.0f && doc.vertices()[0].z==9.25f);
  assert(doc.player_spawns()[0].origin[0]==12.0f && doc.player_spawns()[0].origin[1]==34.0f && doc.player_spawns()[0].origin[2]==56.0f);
  assert(doc.player_spawns()[0].has_angles && doc.player_spawns()[0].angles[1]==90.0f);
  assert(!doc.parse(b.data(),sandbox::bsp::kHeaderSize-1,&error)); assert(error=="truncated BSP header");
