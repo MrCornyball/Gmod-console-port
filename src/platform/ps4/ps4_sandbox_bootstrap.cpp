@@ -1,5 +1,7 @@
 #include "ps4_sandbox_bootstrap.hpp"
 
+#include <orbis/libkernel.h>
+
 #include <memory>
 #include <utility>
 
@@ -10,6 +12,22 @@ Ps4SandboxBootstrap::Ps4SandboxBootstrap(std::string content_root)
 
 Ps4SandboxBootstrap::~Ps4SandboxBootstrap() {
     stop();
+}
+
+bool Ps4SandboxBootstrap::start_for_initial_user(const std::string& map_path,
+                                                     std::string* error) {
+    OrbisUserServiceInitializeParams parameters{};
+    parameters.priority = ORBIS_KERNEL_PRIO_FIFO_LOWEST;
+    if (sceUserServiceInitialize(&parameters) < ORBIS_OK) {
+        if (error) *error = "PS4 user service initialization failed";
+        return false;
+    }
+    std::int32_t user_id = -1;
+    if (sceUserServiceGetInitialUser(&user_id) < ORBIS_OK || user_id < 0) {
+        if (error) *error = "no active PS4 user is available";
+        return false;
+    }
+    return start(user_id, map_path, error);
 }
 
 bool Ps4SandboxBootstrap::start(std::int32_t user_id,
