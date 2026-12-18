@@ -157,3 +157,12 @@ Start with a data-driven manifest and Lua scripts loaded from a controlled addon
 ## Current status and hard dependency
 
 The current CI compiles Source SDK header/mathlib/Tier1 components only. The audited public source inputs do not include the complete Source engine runtime. A legally usable compatible runtime or a separately implemented engine is still required before the game can become playable. The architecture above is a target design, not a claim that these systems already exist.
+
+
+### BSP map loading and world-mesh extraction
+
+`src/engine/bsp/bsp_map_loader.*` now provides a bounded map-loading path on top of the BSP parser. It accepts only relative paths under `maps/` ending in `.bsp`, rejects traversal and unsafe characters, caps map files at 256 MiB, parses into a candidate document, requires a world model, and extracts the world's indexed triangle mesh before publishing the loaded asset. A failed load leaves the caller's previous map asset untouched.
+
+`src/platform/ps4/ps4_bsp_file_source.*` supplies the PS4-side POSIX file reader. It reads regular files from a configured content root (default `/app0`), checks the file size before allocation, handles interrupted reads, and rejects paths outside the map namespace. The intended packaged map location is `/app0/maps/<map>.bsp`.
+
+Host tests build a small valid BSP fixture and verify path traversal rejection, bounded reads, spawn-entity parsing, world-model extraction, and malformed/missing map handling. CI cross-compiles the PS4 file source and loader. This is now a real map-file loading and geometry extraction path, but the extracted mesh is not yet submitted to a graphics backend; BSP visibility, materials, lightmaps, displacement surfaces, and the running PS4 application/PKG remain unfinished.
