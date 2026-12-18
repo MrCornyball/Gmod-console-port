@@ -31,6 +31,7 @@ int main() {
     raw.sticks.right_x=0.0f;
     raw.sticks.right_y=0.0f;
     raw.sticks.left_y=0.0f;
+    raw.sticks.jump=false;
     raw.buttons={};
     assert(adapter.map(player,raw,1.0f/60.0f,frame,camera));
     assert(frame.movement.forward==0.0f && !frame.movement.jump);
