@@ -1,6 +1,7 @@
 #include "ps4_sandbox_bootstrap.hpp"
 
 #include <orbis/libkernel.h>
+#include <orbis/UserService.h>
 
 #include <memory>
 #include <utility>
