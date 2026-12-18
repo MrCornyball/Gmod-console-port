@@ -84,6 +84,13 @@ The camera controller is ready to be called by a platform input/game frame adapt
 
 The raw button fields are intentionally semantic rather than hard-coded ScePad bit masks. A PS4-specific pad polling layer still needs to translate actual DualShock button states into these fields and call the adapter from the game loop.
 
+
+### OpenOrbis DualShock 4 polling
+
+`src/game/ps4_pad_input.*` now uses the actual OpenOrbis `scePadInit`, `scePadOpen`, `scePadRead`, and `scePadClose` API and the documented `OrbisPadData`/button masks. It converts stick axes and trigger pressure into the platform-neutral sandbox input structure, mapping Options to menu toggle, D-pad to navigation/rotation, Cross/Circle/Triangle/Square to actions, and R2 to physics-gun grab. The PS4 workflow compiles this adapter against the OpenOrbis headers.
+
+The caller still has to supply the active PS4 user ID, poll once per frame, pass the result through `SandboxInputAdapter`, and call the game loop. This is a compiled platform adapter, not yet a complete bootable game integration or PKG.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
