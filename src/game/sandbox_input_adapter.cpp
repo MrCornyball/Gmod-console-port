@@ -6,18 +6,16 @@ SandboxInputAdapter::SandboxInputAdapter(SandboxCameraController& camera,
                                          ControllerInputConfig config)
     : camera_(camera), config_(config) {}
 
-bool SandboxInputAdapter::map(const PlayerState& player,
+bool SandboxInputAdapter::map(PlayerState& player,
                               const RawSandboxInput& raw,
                               float delta_seconds,
-                              PlayerState& mutable_player,
                               SandboxFrameInput& out_input,
                               SandboxCamera& out_camera) {
-    if (&player != &mutable_player) return false;
     MappedControllerInput mapped;
     if (!map_controller_input(raw.sticks, config_, delta_seconds,
                               camera_.pitch_radians(), mapped)) return false;
     SandboxCamera camera;
-    if (!camera_.update(mutable_player, mapped, camera)) return false;
+    if (!camera_.update(player, mapped, camera)) return false;
 
     SandboxFrameInput frame;
     frame.movement = mapped.movement;
