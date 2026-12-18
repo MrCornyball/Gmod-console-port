@@ -9,7 +9,7 @@ ld="$(command -v ld.lld || true)"
 
 out="$RUNNER_TEMP/ps4-sandbox-executable"
 mkdir -p "$out"
-flags=(--target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables
+flags=(-fPIC --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables
   -U__FreeBSD__ -isysroot "$OO_PS4_TOOLCHAIN"
   -isystem "$OO_PS4_TOOLCHAIN/include"
   -isystem "$OO_PS4_TOOLCHAIN/include/c++/v1"
