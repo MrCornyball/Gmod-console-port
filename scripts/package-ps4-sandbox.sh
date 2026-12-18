@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${OO_PS4_TOOLCHAIN:?OpenOrbis toolchain is required}"
+: "${PS4_MAP_BSP:?Set PS4_MAP_BSP to the gm_construct.bsp file}"
+: "${PS4_ICON_PNG:?Set PS4_ICON_PNG to a 512x512 PNG icon}"
+: "${PS4_SHADER_TABLE_CPP:?Set PS4_SHADER_TABLE_CPP to generated ps4_custom_shader_table.cpp}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+RUNNER_TEMP="${RUNNER_TEMP:-/tmp}"
+[[ -s "$PS4_MAP_BSP" ]] || { echo "Map BSP not found: $PS4_MAP_BSP" >&2; exit 1; }
+[[ -s "$PS4_ICON_PNG" ]] || { echo "Icon PNG not found: $PS4_ICON_PNG" >&2; exit 1; }
+[[ -s "$PS4_SHADER_TABLE_CPP" ]] || { echo "Shader table not found: $PS4_SHADER_TABLE_CPP" >&2; exit 1; }
+
+# Re-link with the custom shader table so the named 3D shader binaries are
+# embedded in the executable before package creation.
+export PS4_SHADER_TABLE_CPP
+bash "$ROOT/scripts/build-ps4-sandbox-executable.sh"
+
+pkgroot="$RUNNER_TEMP/ps4-sandbox-pkg"
+rm -rf "$pkgroot"
+mkdir -p "$pkgroot/sce_sys" "$pkgroot/maps"
+cp "$RUNNER_TEMP/ps4-sandbox-executable/eboot.bin" "$pkgroot/eboot.bin"
+cp "$PS4_MAP_BSP" "$pkgroot/maps/gm_construct.bsp"
+cp "$PS4_ICON_PNG" "$pkgroot/sce_sys/icon0.png"
+
+pkgtool="$OO_PS4_TOOLCHAIN/bin/linux/PkgTool.Core"
+create_gp4="$OO_PS4_TOOLCHAIN/bin/linux/create-gp4"
+[[ -x "$pkgtool" && -x "$create_gp4" ]] || {
+  echo "OpenOrbis PkgTool.Core/create-gp4 not found" >&2; exit 1;
+}
+
+"$pkgtool" sfo_new "$pkgroot/sce_sys/param.sfo"
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" APP_TYPE --type Integer --maxsize 4 --value 1
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" APP_VER --type Utf8 --maxsize 8 --value '1.00'
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" ATTRIBUTE --type Integer --maxsize 18 --value 0
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" CATEGORY --type Utf8 --maxsize 4 --value 'gde'
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" FORMAT --type Utf8 --maxsize 4 --value 'obs'
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" CONTENT_ID --type Utf8 --maxsize 48 --value 'IV0000-SBX000001_00-SOURCEBOXPS40001'
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" DOWNLOAD_DATA_SIZE --type Integer --maxsize 4 --value 0
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" SYSTEM_VER --type Integer --maxsize 4 --value 1020
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" TITLE --type Utf8 --maxsize 128 --value 'Source Sandbox'
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" TITLE_ID --type Utf8 --maxsize 12 --value 'SBX000001'
+"$pkgtool" sfo_setentry "$pkgroot/sce_sys/param.sfo" VERSION --type Utf8 --maxsize 8 --value '1.00'
+
+(
+  cd "$pkgroot"
+  "$create_gp4" -out sandbox.gp4 --content-id=IV0000-SBX000001_00-SOURCEBOXPS40001 \
+    --files "eboot.bin maps/gm_construct.bsp sce_sys/param.sfo sce_sys/icon0.png"
+  "$pkgtool" pkg_build sandbox.gp4 .
+)
+find "$pkgroot" -maxdepth 1 -name '*.pkg' -type f -print -quit | grep -q .
+echo "PS4 sandbox package generated under $pkgroot"
