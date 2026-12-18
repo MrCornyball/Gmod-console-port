@@ -13,6 +13,7 @@ Implemented:
 - Provides point-in-convex-brush and point-in-solid-brushes queries using brush contents masks for basic static collision tests.
 - Parses world and submodel bounds, head-node IDs, and face ranges from 48-byte model records.
 - Extracts a compact per-model triangle mesh, remapping source vertex indices and retaining model bounds.
+- Raycasts against model triangles and reports the nearest hit position, normal, distance, and source face index for player/tool/weapon targeting.
 - Provides a small host-side inspector for file metadata, parsed vertex count, extracted world-mesh vertex/triangle counts, world bounds, and player spawn transforms.
 
 Build and run the unit tests:
