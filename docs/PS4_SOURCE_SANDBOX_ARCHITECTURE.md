@@ -235,3 +235,6 @@ This is currently a link/package pipeline experiment, not a usable release: it s
 ### PS4 PKG packaging script
 
 `scripts/package-ps4-sandbox.sh` now creates the app directory layout, copies the BSP map and icon, generates `sce_sys/param.sfo`, rebuilds the executable with a supplied custom shader table, and invokes OpenOrbis `create-gp4` / `PkgTool.Core pkg_build`. It deliberately refuses to package without all three external assets: `PS4_MAP_BSP`, `PS4_ICON_PNG`, and `PS4_SHADER_TABLE_CPP`. The shader table must come from the experimental compiler pipeline and the icon must be a real 512x512 PNG. The user's uploaded BSP has not been inserted into the repository or CI runner, so no PKG is generated yet.
+
+
+The first full executable link exposed a relocation failure because the BSP reader and static game archives had been compiled without position-independent code. The PS4 cross-compile scripts now build their objects with `-fPIC`, including the BSP reader, game systems, platform adapters, renderer, and entry point. The link is being rerun against these corrected archives; no executable or package is considered validated until that CI link passes.
