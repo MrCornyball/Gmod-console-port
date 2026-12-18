@@ -54,7 +54,10 @@ bool Ps4SandboxGame::start(const std::string& map_path,
 bool Ps4SandboxGame::frame(float delta_seconds) {
     if (!ready()) return false;
     if (!bootstrap_.tick(delta_seconds, frame_result_, camera_)) return false;
-    return graphics_.render(camera_);
+    game::SandboxApplication* application = bootstrap_.application();
+    game::SandboxSession* session = application ? application->session() : nullptr;
+    if (!session) return false;
+    return graphics_.render(camera_, session->world());
 }
 
 void Ps4SandboxGame::stop() {
