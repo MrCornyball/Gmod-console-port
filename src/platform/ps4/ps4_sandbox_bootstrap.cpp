@@ -1,10 +1,24 @@
 #include "ps4_sandbox_bootstrap.hpp"
 
 #include <orbis/libkernel.h>
-#include <orbis/UserService.h>
+
 
 #include <memory>
 #include <utility>
+
+#include <stdint.h>
+
+extern "C" {
+int32_t sceUserServiceInitialize(void*);
+int32_t sceUserServiceGetInitialUser(int32_t*);
+}
+
+namespace {
+struct UserServiceInitializeParams {
+    uint32_t priority;
+};
+constexpr uint32_t kUserServiceLowestPriority = 0x2FFu;
+}
 
 namespace sandbox { namespace platform {
 
@@ -17,8 +31,8 @@ Ps4SandboxBootstrap::~Ps4SandboxBootstrap() {
 
 bool Ps4SandboxBootstrap::start_for_initial_user(const std::string& map_path,
                                                      std::string* error) {
-    OrbisUserServiceInitializeParams parameters{};
-    parameters.priority = ORBIS_KERNEL_PRIO_FIFO_LOWEST;
+    UserServiceInitializeParams parameters{};
+    parameters.priority = kUserServiceLowestPriority;
     if (sceUserServiceInitialize(&parameters) < ORBIS_OK) {
         if (error) *error = "PS4 user service initialization failed";
         return false;
