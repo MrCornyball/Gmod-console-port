@@ -18,7 +18,7 @@ int main() {
  std::memcpy(b.data()+off,e.c_str(),e.size()+1);
  put32(b,8,static_cast<std::uint32_t>(off)); put32(b,12,static_cast<std::uint32_t>(e.size()+1));
  put32(b,8+64*16,7);
- const std::size_t vertex_offset=1200;
+ const std::size_t vertex_offset=1140;
  put32(b,8+3*16,static_cast<std::uint32_t>(vertex_offset)); put32(b,8+3*16+4,12);
  putfloat(b,vertex_offset,1.5f); putfloat(b,vertex_offset+4,-2.0f); putfloat(b,vertex_offset+8,9.25f);
  sandbox::bsp::Document doc; std::string error;
