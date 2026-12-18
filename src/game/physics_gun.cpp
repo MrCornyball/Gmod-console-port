@@ -20,6 +20,13 @@ bool normalized(const SpawnVector3& v, SpawnVector3& out) {
 
 } // namespace
 
+bool PhysicsGun::grab_from_view(const SpawnVector3& eye, const SpawnVector3& forward,
+                                float trace_distance, float hold_distance) {
+    SpawnedEntityHandle target = 0;
+    if (!world_.raycast(eye, forward, trace_distance, target)) return false;
+    return grab(target, eye, forward, hold_distance);
+}
+
 bool PhysicsGun::grab(SpawnedEntityHandle handle, const SpawnVector3& eye,
                       const SpawnVector3& forward, float distance) {
     SpawnVector3 direction;
