@@ -28,7 +28,7 @@ flags=(
   -std=c++14 -O2 -fPIC -c
   -DPS4 -DPLATFORM_PS4 -D_LIBCPP_HAS_THREAD_API_PTHREAD -DPOSIX -D_POSIX -DLINUX -D_LINUX
   -DGNUC -DCOMPILER_GCC -DNO_MALLOC_OVERRIDE -DRAD_TELEMETRY_DISABLED
-  -DTIER1_STATIC_LIB
+  -D_POSIX_C_SOURCE=200809L -DTIER1_STATIC_LIB
   -I"$sdk_dir" -I"$sdk_dir/public" -I"$sdk_dir/public/tier0"
   -I"$sdk_dir/public/tier1" -I"$sdk_dir/public/mathlib"
   -I"$sdk_dir/tier1" -I"$sdk_dir/mathlib" -I"$sdk_dir/common"
