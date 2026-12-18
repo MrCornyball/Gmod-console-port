@@ -69,8 +69,28 @@ bool PhysicsGun::rotate(const SpawnVector3& delta) {
 bool PhysicsGun::release(const SpawnVector3& throw_velocity) {
     if (!held_handle_ || !finite_vector(throw_velocity)) return false;
     const SpawnedEntityHandle handle = held_handle_;
+    const WorldEntity* entity = world_.find(handle);
+    if (!entity) {
+        held_handle_ = 0;
+        return false;
+    }
+
+    const bool has_throw = throw_velocity.x != 0.0f ||
+                           throw_velocity.y != 0.0f ||
+                           throw_velocity.z != 0.0f;
+    if (entity->frozen && !has_throw) {
+        held_handle_ = 0;
+        return true;
+    }
+
+    const bool was_frozen = entity->frozen;
+    if (was_frozen && !world_.set_frozen(handle,false)) return false;
+    if (!world_.apply_impulse(handle,throw_velocity)) {
+        if (was_frozen) world_.set_frozen(handle,true);
+        return false;
+    }
     held_handle_ = 0;
-    return world_.apply_impulse(handle,throw_velocity);
+    return true;
 }
 
 bool PhysicsGun::freeze_target() {
