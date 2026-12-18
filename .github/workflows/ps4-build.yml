@@ -43,6 +43,7 @@ on:
       - "scripts/build-ps4-sandbox-bootstrap.sh"
       - "scripts/build-ps4-piglet-context.sh"
       - "scripts/build-ps4-precompiled-shaders.sh"
+      - "scripts/build-ps4-bsp-gpu-mesh.sh"
       - "src/game/raw_pad_input.hpp"
       - "src/game/ps4_pad_input.hpp"
       - "src/game/ps4_pad_input.cpp"
@@ -178,6 +179,8 @@ jobs:
         run: bash scripts/build-ps4-piglet-context.sh
       - name: Compile PS4 precompiled PSSL shader lookup
         run: bash scripts/build-ps4-precompiled-shaders.sh
+      - name: Compile PS4 BSP GPU mesh
+        run: bash scripts/build-ps4-bsp-gpu-mesh.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
@@ -201,6 +204,12 @@ jobs:
         with:
           name: Ps4PigletGraphicsContext
           path: ${{ runner.temp }}/ps4-piglet-context/libps4_piglet_context.a
+          if-no-files-found: error
+      - name: Upload PS4 BSP GPU mesh archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ps4BspGpuMesh
+          path: ${{ runner.temp }}/ps4-bsp-gpu-mesh/libps4_bsp_gpu_mesh.a
           if-no-files-found: error
       - name: Upload PS4 precompiled shader lookup archive
         uses: actions/upload-artifact@v4
