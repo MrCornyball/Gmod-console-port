@@ -12,7 +12,7 @@ struct Vec3 { float x=0.0f, y=0.0f, z=0.0f; };
 struct Plane { Vec3 normal; float distance=0.0f; std::int32_t type=0; };
 struct BrushSide { std::uint16_t plane_index=0; std::int16_t texinfo=-1, dispinfo=-1; std::uint16_t bevel=0; };
 struct Brush { std::int32_t first_side=0, side_count=0, contents=0; };
-struct Model { Vec3 mins, maxs, origin; std::int32_t head_node=-1, first_face=0, face_count=0; };\
+struct Model { Vec3 mins, maxs, origin; std::int32_t head_node=-1, first_face=0, face_count=0; };
 struct FaceTriangleRange { std::size_t first_index=0, index_count=0; };
 struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_angles=false; };
 class Document {
@@ -25,8 +25,8 @@ public:
  const std::string& entities() const { return entities_; }
  const std::vector<SpawnPoint>& player_spawns() const { return player_spawns_; }
  const std::vector<Vec3>& vertices() const { return vertices_; }
- const std::vector<std::uint32_t>& triangle_indices() const { return triangle_indices_; }\
- const std::vector<FaceTriangleRange>& face_triangle_ranges() const { return face_triangle_ranges_; }\
+ const std::vector<std::uint32_t>& triangle_indices() const { return triangle_indices_; }
+ const std::vector<FaceTriangleRange>& face_triangle_ranges() const { return face_triangle_ranges_; }
  const FaceTriangleRange* face_triangle_range(std::size_t face_index) const { return face_index<face_triangle_ranges_.size()?&face_triangle_ranges_[face_index]:nullptr; }
  const std::vector<Plane>& planes() const { return planes_; }
  const std::vector<BrushSide>& brush_sides() const { return brush_sides_; }
@@ -41,7 +41,7 @@ private:
  std::string entities_;
  std::vector<SpawnPoint> player_spawns_;
  std::vector<Vec3> vertices_;
- std::vector<std::uint32_t> triangle_indices_;\
+ std::vector<std::uint32_t> triangle_indices_;
  std::vector<FaceTriangleRange> face_triangle_ranges_;
  std::size_t parsed_face_count_=0;
  std::vector<Plane> planes_;
