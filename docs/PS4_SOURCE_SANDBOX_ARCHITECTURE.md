@@ -91,6 +91,13 @@ The raw button fields are intentionally semantic rather than hard-coded ScePad b
 
 The caller still has to supply the active PS4 user ID, poll once per frame, pass the result through `SandboxInputAdapter`, and call the game loop. This is a compiled platform adapter, not yet a complete bootable game integration or PKG.
 
+
+### End-to-end sandbox runtime coordinator
+
+`src/game/sandbox_runtime.*` connects a raw pad source, the input/camera adapter, and the fixed-step sandbox game loop. Each frame it polls the pad, maps sticks and buttons into movement/menu/physics-gun actions, calculates the camera pose, and advances the world/game systems. The pad source is abstracted behind `IRawSandboxPad`, so host tests can exercise the full sequence with a fake controller; the PS4 build compiles the coordinator separately from the OpenOrbis pad implementation.
+
+This is now an end-to-end gameplay input pipeline at the code level. It still requires a real executable entry point to initialize the PS4 user/pad, construct the BSP/world/collision/registry/menu systems, load assets and maps, and render frames. No bootable game PKG is produced by this change.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
