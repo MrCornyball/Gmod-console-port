@@ -10,6 +10,8 @@ on:
     tags: ["diagnostic-v*"]
     paths:
       - "src/**"
+      - "scripts/build-bsp-reader-ps4.sh"
+      - "scripts/test-bsp-reader.sh"
       - "scripts/build-ps4-*-test.sh"
       - "scripts/prepare-sourcesdk-minimal.sh"
       - "scripts/patch-sourcesdk-ps4.py"
@@ -44,6 +46,8 @@ jobs:
           echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN" >> "$GITHUB_ENV"
           echo "$OO_PS4_TOOLCHAIN/bin/linux" >> "$GITHUB_PATH"
           echo "/usr/lib/llvm-12/bin" >> "$GITHUB_PATH"
+      - name: Compile BSP reader for PS4
+        run: bash scripts/build-bsp-reader-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
