@@ -19,7 +19,7 @@ int main() {
     raw.buttons.menu_toggle=true;
     raw.buttons.menu_confirm=true;
     raw.buttons.physics_grab=true;
-    assert(adapter.map(player,raw,1.0f/60.0f,player,frame,camera));
+    assert(adapter.map(player,raw,1.0f/60.0f,frame,camera));
     assert(frame.movement.forward>0.9f && frame.movement.jump);
     assert(frame.spawn_menu.toggle && frame.spawn_menu.confirm);
     assert(frame.physics_gun.grab);
@@ -38,7 +38,7 @@ int main() {
     assert(std::fabs(player.yaw_radians-yaw)<0.001f);
 
     PlayerState other;
-    assert(!adapter.map(player,raw,1.0f/60.0f,other,frame,camera));
-    assert(!adapter.map(player,raw,0.0f,player,frame,camera));
+    assert(!adapter.map(other,raw,1.0f/60.0f,frame,camera));
+    assert(!adapter.map(player,raw,0.0f,frame,camera));
     return 0;
 }
