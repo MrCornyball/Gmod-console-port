@@ -1,0 +1,80 @@
+# PS4 Source Sandbox: initial gameplay architecture
+
+## Product target
+
+Build an original, offline-first sandbox game for PS4 using Source SDK technology where practical. It is inspired by Garry's Mod but is not represented as an official Garry's Mod port and does not depend on unavailable proprietary GMod binaries.
+
+The first playable milestone is deliberately small: one map, a controllable player, a spawn menu, a handful of physics props, and reliable save-free sandbox interaction.
+
+## First playable milestone
+
+### Required
+- Boot to a title/menu screen and enter one included test map.
+- First-person movement, camera look, jump, and basic collision.
+- Spawn a small curated set of props from a menu.
+- Grab, move, rotate, freeze/unfreeze, and remove spawned props.
+- Pause/exit cleanly and return to the menu.
+- Display a simple performance/debug overlay during development.
+
+### Explicitly deferred
+- Multiplayer and networking.
+- Workshop/downloaded content.
+- Large maps and complex scripted NPC behavior.
+- Full original Garry's Mod compatibility.
+- User-supplied binary addons and unrestricted native plugins.
+
+## Runtime architecture
+
+Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
+
+- `IPlatform`: controller input, timing, filesystem paths, logging, audio output, and application lifecycle.
+- `IRenderer`: frame begin/end, camera, world geometry, materials, model submission, and UI drawing.
+- `IWorld`: map entities, collision queries, rigid bodies, constraints, and world stepping.
+- `IAssetSystem`: model/material/map lookup, loading, caching, and error reporting.
+- `IPlayerController`: movement, view angles, collision, and interaction trace.
+- `ISandboxRegistry`: registered props, weapons, tools, NPC definitions, and spawn-menu categories.
+- `IScriptRuntime`: sandboxed Lua execution and bindings, introduced only after core runtime services are stable.
+
+Avoid binding gameplay code directly to OpenOrbis APIs. Platform-specific implementations should live behind the platform interfaces.
+
+## Gameplay systems
+
+### Props and physics
+Represent each spawnable prop as a definition containing a stable ID, display name, model/material references, collision type, mass, and spawn offset. Runtime instances own a world-body handle and a transform.
+
+The first interaction tool should support:
+- Trace from the player's view.
+- Attach a selected body to a target point in front of the camera.
+- Adjust distance and rotation.
+- Release with configurable throw impulse.
+- Freeze by disabling motion while preserving the transform.
+- Remove only sandbox-spawned entities.
+
+Start with a small known-safe set of primitive or bundled models. Do not assume arbitrary Source model formats are already supported until the asset pipeline is implemented.
+
+### Weapons and tools
+Separate weapons/tools from player input. Each registered item declares its ID, display metadata, input actions, and behavior. Implement a tool/physics interaction item first; add simple projectile weapons after collision, damage, and effects are stable.
+
+### NPCs
+NPC definitions should specify model, health, faction, movement profile, and a small state machine. The first NPC milestone can use simple idle/wander/chase behavior with deterministic navigation on a small test map. Avoid claiming full Source AI compatibility.
+
+### Maps
+Begin with one bundled test environment and a minimal map manifest. Map loading must validate required assets, establish collision/world geometry, and place the player at a spawn point. Expand to BSP support only when a compatible parser and renderer path are in place.
+
+### Addons
+Start with a data-driven manifest and Lua scripts loaded from a controlled addon directory. Expose a documented, versioned API for registering props, tools, weapons, NPC definitions, and menu categories. Scripts must run with restricted filesystem and native access. Binary plugins and full Workshop compatibility are out of scope for the first release.
+
+## Build and test gates
+
+1. **SDK libraries:** header probe, mathlib, portable Tier1.
+2. **Platform foundation:** controller input, clock, filesystem, logging, memory and threading abstractions compile for PS4.
+3. **Runtime proof:** a real engine/runtime initializes the renderer, creates a world, and runs a frame on PS4. A diagnostic renderer demo alone does not satisfy this gate.
+4. **World proof:** load one bundled map, move a player, and perform collision queries.
+5. **Sandbox proof:** spawn and manipulate physics props on hardware.
+6. **Content proof:** add a basic tool, one projectile weapon, and one simple NPC.
+7. **Addon proof:** load a small Lua addon through the documented registry API.
+8. **Release:** package, install, and test on the target PS4.
+
+## Current status and hard dependency
+
+The current CI compiles Source SDK header/mathlib/Tier1 components only. The audited public source inputs do not include the complete Source engine runtime. A legally usable compatible runtime or a separately implemented engine is still required before the game can become playable. The architecture above is a target design, not a claim that these systems already exist.
