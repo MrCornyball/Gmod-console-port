@@ -45,7 +45,9 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 
 ### Physics-gun interaction groundwork
 
-`src/game/physics_gun.*` adds a controller-independent interaction service for an entity handle selected by a future view trace. It supports grab, hold-position updates, bounded distance adjustment, rotation, release with throw velocity, freeze, and remove. Tests cover valid/invalid targets, hold transforms, rotation, throw, freeze, and removal. It is not yet bound to PS4 controller buttons or an actual camera raycast; the world currently uses simple kinematic movement rather than full rigid-body simulation.
+`src/game/physics_gun.*` adds a controller-independent interaction service for an entity handle selected by a future view trace. It supports grab, hold-position updates, bounded distance adjustment, rotation, release with throw velocity, freeze, and remove. Tests cover valid/invalid targets, hold transforms, rotation, throw, freeze, and removal. It is not yet bound to PS4 controller buttons; the world currently uses simple kinematic movement rather than full rigid-body simulation.
+The world also exposes a nearest-hit ray query against its current axis-aligned entity bounds. The physics-gun service can acquire the nearest spawned entity directly from an eye position and forward vector, rather than requiring the caller to supply an arbitrary handle. This is a simple selection proxy, not model-triangle picking or a full Source trace mask.
+
 
 ## Runtime architecture
 
