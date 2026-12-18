@@ -9,8 +9,8 @@ using namespace sandbox::game;
 class FloorCollision : public IPropCollision {
 public:
     bool trace(const SpawnVector3&, const SpawnVector3& end,
-               const SpawnVector3&, bsp::TraceResult& out) const override {
-        out = bsp::TraceResult{};
+               const SpawnVector3&, sandbox::bsp::TraceResult& out) const override {
+        out = sandbox::bsp::TraceResult{};
         if (end.z < 8.0f) {
             out.hit = true;
             out.fraction = 0.5f;
@@ -22,7 +22,7 @@ public:
         return true;
     }
 private:
-    static bsp::Vec3 to_bsp_for_test(const SpawnVector3& v) { return {v.x,v.y,v.z}; }
+    static sandbox::bsp::Vec3 to_bsp_for_test(const SpawnVector3& v) { return {v.x,v.y,v.z}; }
 };
 
 int main() {
