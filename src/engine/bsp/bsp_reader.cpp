@@ -301,6 +301,63 @@ bool Document::raycast_model(std::size_t model_index,const Vec3& origin,const Ve
  if(found) out=nearest;
  return found;
 }
+bool Document::trace_hull(const Vec3& start,const Vec3& end,const Vec3& half_extents,std::uint32_t contents_mask,TraceResult& out,float epsilon) const {
+ const float values[]={start.x,start.y,start.z,end.x,end.y,end.z,half_extents.x,half_extents.y,half_extents.z,epsilon};
+ for(float value:values) if(!std::isfinite(value)) return false;
+ if(half_extents.x<0.0f||half_extents.y<0.0f||half_extents.z<0.0f||epsilon<0.0f||contents_mask==0u) return false;
+ TraceResult result;
+ result.end_position=end;
+ float nearest_fraction=1.0f;
+ for(std::size_t brush_index=0;brush_index<brushes_.size();++brush_index) {
+  const Brush& brush=brushes_[brush_index];
+  if((static_cast<std::uint32_t>(brush.contents)&contents_mask)==0u||brush.side_count<=0) continue;
+  bool starts_inside=true,ends_inside=true,missed=false;
+  float enter_fraction=-1.0f,leave_fraction=1.0f;
+  Vec3 enter_normal{0.0f,0.0f,0.0f};
+  for(std::int32_t side_index=0;side_index<brush.side_count;++side_index) {
+   const BrushSide& side=brush_sides_[static_cast<std::size_t>(brush.first_side+side_index)];
+   const Plane& plane=planes_[side.plane_index];
+   const float support=std::fabs(plane.normal.x)*half_extents.x+
+                       std::fabs(plane.normal.y)*half_extents.y+
+                       std::fabs(plane.normal.z)*half_extents.z;
+   const float d1=plane.normal.x*start.x+plane.normal.y*start.y+plane.normal.z*start.z-plane.distance-support;
+   const float d2=plane.normal.x*end.x+plane.normal.y*end.y+plane.normal.z*end.z-plane.distance-support;
+   if(d1>0.0f) starts_inside=false;
+   if(d2>0.0f) ends_inside=false;
+   if(d1>0.0f&&d2>0.0f) { missed=true; break; }
+   if(d1<=0.0f&&d2<=0.0f) continue;
+   const float denominator=d1-d2;
+   if(std::fabs(denominator)<1.0e-8f) continue;
+   if(d1>d2) {
+    const float fraction=(d1-epsilon)/denominator;
+    if(fraction>enter_fraction) { enter_fraction=fraction; enter_normal=plane.normal; }
+   } else {
+    const float fraction=(d1+epsilon)/denominator;
+    if(fraction<leave_fraction) leave_fraction=fraction;
+   }
+  }
+  if(missed||enter_fraction>leave_fraction) continue;
+  if(starts_inside) {
+   result.start_solid=true;
+   if(ends_inside) {
+    result.all_solid=true; result.hit=true; result.fraction=0.0f;
+    result.brush_index=brush_index; result.end_position=start;
+    out=result; return true;
+   }
+   continue;
+  }
+  if(enter_fraction>=0.0f&&enter_fraction<nearest_fraction&&enter_fraction<=1.0f) {
+   nearest_fraction=enter_fraction;
+   result.hit=true; result.fraction=enter_fraction; result.normal=enter_normal;
+   result.brush_index=brush_index;
+   result.end_position={start.x+(end.x-start.x)*enter_fraction,
+                        start.y+(end.y-start.y)*enter_fraction,
+                        start.z+(end.z-start.z)*enter_fraction};
+  }
+ }
+ if(result.hit||result.start_solid) { out=result; return true; }
+ return false;
+}
 bool Document::point_in_solid_brushes(const Vec3& point,float epsilon,std::uint32_t contents_mask) const {
  if(contents_mask==0u||!std::isfinite(point.x)||!std::isfinite(point.y)||
     !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
