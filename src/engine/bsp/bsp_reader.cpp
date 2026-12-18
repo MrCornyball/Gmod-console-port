@@ -1,0 +1,90 @@
+#include "bsp_reader.hpp"
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
+namespace sandbox::bsp { namespace {
+std::uint32_t read_u32(const std::uint8_t* p) {
+ return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1])<<8) |
+ (static_cast<std::uint32_t>(p[2])<<16) | (static_cast<std::uint32_t>(p[3])<<24);
+}
+std::int32_t read_i32(const std::uint8_t* p) { return static_cast<std::int32_t>(read_u32(p)); }
+bool parse_vector(const std::string& s,float out[3]) {
+ const char* p=s.c_str(); char* end=nullptr;
+ for(int i=0;i<3;++i) {
+  while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n') ++p;
+  errno=0; float v=std::strtof(p,&end);
+  if(end==p||errno==ERANGE) return false;
+  out[i]=v; p=end;
+ }
+ while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n') ++p;
+ return *p=='\0';
+}
+std::string value_for_key(const std::string& e,const char* wanted) {
+ std::size_t p=0;
+ while(p<e.size()) {
+  while(p<e.size()&&(e[p]==' '||e[p]=='\t'||e[p]=='\r'||e[p]=='\n')) ++p;
+  if(p>=e.size()||e[p]!='"') break;
+  std::size_t ks=++p, ke=e.find('"',ks); if(ke==std::string::npos) break;
+  p=ke+1;
+  while(p<e.size()&&(e[p]==' '||e[p]=='\t'||e[p]=='\r'||e[p]=='\n')) ++p;
+  if(p>=e.size()||e[p]!='"') continue;
+  std::size_t vs=++p, ve=e.find('"',vs); if(ve==std::string::npos) break;
+  p=ve+1;
+  if(e.compare(ks,ke-ks,wanted)==0) return e.substr(vs,ve-vs);
+ }
+ return {};
+}
+bool extract_spawns(const std::string& text,std::vector<SpawnPoint>& out) {
+ std::size_t p=0;
+ while(p<text.size()) {
+  while(p<text.size()&&(text[p]==' '||text[p]=='\t'||text[p]=='\r'||text[p]=='\n'||text[p]=='\0')) ++p;
+  if(p==text.size()) break;
+  if(text[p]!='{') return false;
+  std::size_t begin=++p; bool quoted=false,escaped=false;
+  while(p<text.size()) {
+   char c=text[p];
+   if(quoted) { if(escaped) escaped=false; else if(c=='\\') escaped=true; else if(c=='"') quoted=false; }
+   else { if(c=='"') quoted=true; else if(c=='}') break; }
+   ++p;
+  }
+  if(p>=text.size()) return false;
+  std::string entity=text.substr(begin,p-begin); ++p;
+  if(value_for_key(entity,"classname")!="info_player_start") continue;
+  std::string origin=value_for_key(entity,"origin"); if(origin.empty()) continue;
+  SpawnPoint spawn; if(!parse_vector(origin,spawn.origin)) continue;
+  std::string angles=value_for_key(entity,"angles");
+  if(!angles.empty()) spawn.has_angles=parse_vector(angles,spawn.angles);
+  out.push_back(spawn);
+ }
+ return true;
+}
+} // namespace
+bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* error) {
+ const auto fail=[error](const char* m){ if(error)*error=m; return false; };
+ version_=revision_=0; entities_.clear(); player_spawns_.clear(); lumps_.fill(Lump{});
+ if(!bytes) return fail("null BSP data");
+ if(size<kHeaderSize) return fail("truncated BSP header");
+ if(std::memcmp(bytes,"VBSP",4)!=0) return fail("invalid BSP identifier");
+ version_=read_i32(bytes+4); if(version_!=20) return fail("unsupported BSP version (expected 20)");
+ for(std::size_t i=0;i<kLumpCount;++i) {
+  const std::uint8_t* e=bytes+8+i*16; Lump l;
+  l.offset=read_i32(e); l.length=read_i32(e+4); l.version=read_i32(e+8); l.four_cc=read_u32(e+12);
+  if(l.offset<0||l.length<0) return fail("negative lump offset or length");
+  std::size_t off=static_cast<std::size_t>(l.offset), len=static_cast<std::size_t>(l.length);
+  if(off>size||len>size-off) return fail("lump extends beyond end of file");
+  if(len&&off<kHeaderSize) return fail("lump overlaps BSP header");
+  lumps_[i]=l;
+ }
+ revision_=read_i32(bytes+8+kLumpCount*16);
+ const Lump& ent=lumps_[0];
+ if(ent.length) {
+  const char* data=reinterpret_cast<const char*>(bytes+ent.offset);
+  std::size_t len=static_cast<std::size_t>(ent.length);
+  const void* nul=std::memchr(data,'\0',len);
+  if(nul) len=static_cast<const char*>(nul)-data;
+  entities_.assign(data,len);
+  if(!extract_spawns(entities_,player_spawns_)) return fail("malformed entity lump");
+ }
+ return true;
+}
+} // namespace sandbox::bsp
