@@ -62,6 +62,40 @@ const WorldEntity* SandboxWorld::entity_at(std::size_t index) const {
     return index < entities_.size() ? &entities_[index] : nullptr;
 }
 
+bool SandboxWorld::raycast(const SpawnVector3& origin, const SpawnVector3& direction,
+                           float max_distance, SpawnedEntityHandle& out_handle,
+                           float* out_distance) const {
+    if (!finite_vector(origin) || !finite_vector(direction) ||
+        !std::isfinite(max_distance) || max_distance <= 0.0f) return false;
+    const float length_sq = direction.x*direction.x + direction.y*direction.y + direction.z*direction.z;
+    if (!std::isfinite(length_sq) || length_sq < 0.0001f) return false;
+    const float inverse = 1.0f/std::sqrt(length_sq);
+    const SpawnVector3 ray = {direction.x*inverse,direction.y*inverse,direction.z*inverse};
+    float closest = max_distance;
+    SpawnedEntityHandle closest_handle = 0;
+    for (const WorldEntity& entity : entities_) {
+        const SpawnVector3 mins = {entity.position.x-entity.half_extents.x,entity.position.y-entity.half_extents.y,entity.position.z-entity.half_extents.z};
+        const SpawnVector3 maxs = {entity.position.x+entity.half_extents.x,entity.position.y+entity.half_extents.y,entity.position.z+entity.half_extents.z};
+        float near_t=0.0f, far_t=closest;
+        const float o[3]={origin.x,origin.y,origin.z}, d[3]={ray.x,ray.y,ray.z};
+        const float lo[3]={mins.x,mins.y,mins.z}, hi[3]={maxs.x,maxs.y,maxs.z};
+        bool hit=true;
+        for(int axis=0;axis<3;++axis){
+            if(std::fabs(d[axis])<0.000001f){if(o[axis]<lo[axis]||o[axis]>hi[axis]){hit=false;break;}continue;}
+            float a=(lo[axis]-o[axis])/d[axis], b=(hi[axis]-o[axis])/d[axis];
+            if(a>b){const float temp=a;a=b;b=temp;}
+            if(a>near_t)near_t=a;
+            if(b<far_t)far_t=b;
+            if(near_t>far_t){hit=false;break;}
+        }
+        if(hit&&far_t>=0.0f&&near_t<=closest){closest=near_t;closest_handle=entity.handle;}
+    }
+    if(!closest_handle)return false;
+    out_handle=closest_handle;
+    if(out_distance)*out_distance=closest;
+    return true;
+}
+
 bool SandboxWorld::set_position(SpawnedEntityHandle handle, const SpawnVector3& position) {
     WorldEntity* entity = find_mutable(handle);
     if (!entity || !finite_vector(position)) return false;
