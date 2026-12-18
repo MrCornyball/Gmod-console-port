@@ -43,6 +43,10 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 
 `src/game/addon_installer.*` now checks that downloaded payloads exactly match the manifest file list and sizes, asks a platform-provided SHA-256 verifier to validate every file, and stages installation through a storage transaction interface. Any staging or commit failure triggers rollback. Host tests cover verification failures and rollback. PS4 filesystem transaction code, a real SHA-256 implementation, package archive parsing, digital signatures, network download, and Workshop hosting remain to be implemented.
 
+### Physics-gun interaction groundwork
+
+`src/game/physics_gun.*` adds a controller-independent interaction service for an entity handle selected by a future view trace. It supports grab, hold-position updates, bounded distance adjustment, rotation, release with throw velocity, freeze, and remove. Tests cover valid/invalid targets, hold transforms, rotation, throw, freeze, and removal. It is not yet bound to PS4 controller buttons or an actual camera raycast; the world currently uses simple kinematic movement rather than full rigid-body simulation.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
