@@ -89,3 +89,18 @@ elif new_float_bits in bitbuf_source:
     print("PS4 bitbuf float serialization patch already applied")
 else:
     raise SystemExit("Could not locate expected bf_write::WriteBitFloat ABI assumption")
+
+crc = Path(__import__("os").environ["RUNNER_TEMP"]) / "sourcesdk-minimal/tier1/checksum_crc.cpp"
+crc_source = crc.read_text()
+old_alignment = "nFront = ((unsigned int)pb) & 3;"
+new_alignment = "nFront = ((uintptr_t)pb) & 3;"
+if old_alignment in crc_source:
+    crc_source = crc_source.replace(old_alignment, new_alignment, 1)
+    if "#include <stdint.h>" not in crc_source and "#include <cstdint>" not in crc_source:
+        crc_source = "#include <stdint.h>\\n" + crc_source
+    crc.write_text(crc_source)
+    print("Patched CRC pointer alignment calculation for 64-bit PS4")
+elif new_alignment in crc_source:
+    print("PS4 CRC pointer alignment patch already applied")
+else:
+    raise SystemExit("Could not locate expected checksum_crc pointer truncation")
