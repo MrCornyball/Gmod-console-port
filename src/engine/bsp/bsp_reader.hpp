@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
-namespace sandbox::bsp {
+namespace sandbox { namespace bsp {
 constexpr std::size_t kLumpCount = 64;
 constexpr std::size_t kHeaderSize = 4 + 4 + kLumpCount * 16 + 4;
 struct Lump { std::int32_t offset=0, length=0, version=0; std::uint32_t four_cc=0; };
@@ -23,4 +23,4 @@ private:
  std::string entities_;
  std::vector<SpawnPoint> player_spawns_;
 };
-} // namespace sandbox::bsp
+} } // namespace sandbox::bsp
