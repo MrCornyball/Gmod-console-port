@@ -23,7 +23,7 @@ int main() {
  assert(doc.player_spawns()[0].has_angles && doc.player_spawns()[0].angles[1]==90.0f);
  assert(!doc.parse(b.data(),sandbox::bsp::kHeaderSize-1,&error)); assert(error=="truncated BSP header");
  std::vector<std::uint8_t> bad=b; put32(bad,8,0xfffffff0u);
- assert(!doc.parse(bad.data(),bad.size(),&error)); assert(error=="lump extends beyond end of file");
+ assert(!doc.parse(bad.data(),bad.size(),&error)); assert(error=="negative lump offset or length");
  bad=b; std::memcpy(bad.data(),"NOPE",4); assert(!doc.parse(bad.data(),bad.size(),&error)); assert(error=="invalid BSP identifier");
  return 0;
 }
