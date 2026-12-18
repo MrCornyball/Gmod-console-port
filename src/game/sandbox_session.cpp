@@ -18,16 +18,26 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad)
 }
 
 bool SandboxSession::register_builtin_props() {
-    const SpawnableDefinition builtins[] = {
-        {"props.wood_crate", "Wooden Crate", SpawnCategory::Props,
-         "models/props_junk/wood_crate001a.mdl", "A basic physics prop", {}, true},
-        {"props.oil_drum", "Oil Drum", SpawnCategory::Props,
-         "models/props_c17/oildrum001.mdl", "A metal barrel prop", {}, true},
-        {"props.chair", "Wooden Chair", SpawnCategory::Props,
-         "models/props_c17/furniturechair001a.mdl", "A chair prop", {}, true}
+    const auto add_prop = [this](const char* id, const char* name,
+                                 const char* model, const char* description) {
+        SpawnableDefinition definition;
+        definition.id = id;
+        definition.name = name;
+        definition.category = SpawnCategory::Props;
+        definition.model_path = model;
+        definition.description = description;
+        definition.enabled = true;
+        return registry_.add(definition);
     };
-    for (const SpawnableDefinition& definition : builtins)
-        if (!registry_.add(definition)) return false;
+    if (!add_prop("props.wood_crate", "Wooden Crate",
+                  "models/props_junk/wood_crate001a.mdl",
+                  "A basic physics prop")) return false;
+    if (!add_prop("props.oil_drum", "Oil Drum",
+                  "models/props_c17/oildrum001.mdl",
+                  "A metal barrel prop")) return false;
+    if (!add_prop("props.chair", "Wooden Chair",
+                  "models/props_c17/furniturechair001a.mdl",
+                  "A chair prop")) return false;
     spawn_menu_model_.refresh();
     return true;
 }
