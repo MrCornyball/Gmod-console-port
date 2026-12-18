@@ -59,10 +59,14 @@ Separate weapons/tools from player input. Each registered item declares its ID, 
 NPC definitions should specify model, health, faction, movement profile, and a small state machine. The first NPC milestone can use simple idle/wander/chase behavior with deterministic navigation on a small test map. Avoid claiming full Source AI compatibility.
 
 ### Maps
-Begin with one bundled test environment and a minimal map manifest. Map loading must validate required assets, establish collision/world geometry, and place the player at a spawn point. Expand to BSP support only when a compatible parser and renderer path are in place.
+Begin with one bundled test environment and a minimal map manifest. Map loading must validate required assets, establish collision/world geometry, and place the player at a spawn point. The current BSP reader extracts model meshes, player spawn entities, convex brush collision, swept hull traces, and model triangle raycasts; visual BSP rendering, node/leaf traversal, displacement support, and full map integration remain unfinished.
 
 ### Addons
 Start with a data-driven manifest and Lua scripts loaded from a controlled addon directory. Expose a documented, versioned API for registering props, tools, weapons, NPC definitions, and menu categories. Scripts must run with restricted filesystem and native access. Binary plugins and full Workshop compatibility are out of scope for the first release.
+
+## Implemented movement groundwork
+
+`src/game/player_controller.*` provides a fixed-step, Source-style movement foundation with normalized directional input, ground friction, acceleration, air control, gravity, jumping, swept-hull collision through `BspPlayerCollision`, and a short ground probe. It is deliberately isolated behind `IPlayerCollision` so host tests can use a fake world and platform-specific collision can be replaced without rewriting movement. This is not yet connected to PS4 controller input, camera orientation, a game loop, or a rendered player.
 
 ## Build and test gates
 
