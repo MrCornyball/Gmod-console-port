@@ -12,7 +12,7 @@ static void put32(std::vector<std::uint8_t>& b,std::size_t p,std::uint32_t v) {
 static void put16(std::vector<std::uint8_t>& b,std::size_t p,std::uint16_t v) { b[p]=static_cast<std::uint8_t>(v); b[p+1]=static_cast<std::uint8_t>(v>>8); }
 static void putfloat(std::vector<std::uint8_t>& b,std::size_t p,float v) { std::uint32_t bits=0; std::memcpy(&bits,&v,sizeof(v)); put32(b,p,bits); }
 int main() {
- std::vector<std::uint8_t> b(sandbox::bsp::kHeaderSize+512,0);
+ std::vector<std::uint8_t> b(sandbox::bsp::kHeaderSize+1024,0);
  std::memcpy(b.data(),"VBSP",4); put32(b,4,20);
  const std::string e="{\n\"classname\" \"worldspawn\"\n}\n{\n\"classname\" \"info_player_start\"\n\"origin\" \"12 34 56\"\n\"angles\" \"0 90 0\"\n}\n";
  const std::size_t off=sandbox::bsp::kHeaderSize;
@@ -23,13 +23,20 @@ int main() {
  put32(b,8+3*16,static_cast<std::uint32_t>(vertex_offset)); put32(b,8+3*16+4,48);
  putfloat(b,vertex_offset,1.5f); putfloat(b,vertex_offset+4,-2.0f); putfloat(b,vertex_offset+8,9.25f);
  putfloat(b,vertex_offset+12,2.0f); putfloat(b,vertex_offset+16,0.0f); putfloat(b,vertex_offset+20,0.0f);
- putfloat(b,vertex_offset+24,0.0f); putfloat(b,vertex_offset+28,2.0f); putfloat(b,vertex_offset+32,0.0f);\n putfloat(b,vertex_offset+36,2.0f); putfloat(b,vertex_offset+40,2.0f); putfloat(b,vertex_offset+44,0.0f);
- put32(b,8+12*16,static_cast<std::uint32_t>(edge_offset)); put32(b,8+12*16+4,12);
- put16(b,edge_offset,0); put16(b,edge_offset+2,1); put16(b,edge_offset+4,1); put16(b,edge_offset+6,2); put16(b,edge_offset+8,2); put16(b,edge_offset+10,0);
- put32(b,8+13*16,static_cast<std::uint32_t>(surfedge_offset)); put32(b,8+13*16+4,12);
+ putfloat(b,vertex_offset+24,0.0f); putfloat(b,vertex_offset+28,2.0f); putfloat(b,vertex_offset+32,0.0f);
+ putfloat(b,vertex_offset+36,2.0f); putfloat(b,vertex_offset+40,2.0f); putfloat(b,vertex_offset+44,0.0f);
+ put32(b,8+12*16,static_cast<std::uint32_t>(edge_offset)); put32(b,8+12*16+4,20);
+ put16(b,edge_offset,0); put16(b,edge_offset+2,1);
+ put16(b,edge_offset+4,1); put16(b,edge_offset+6,2);
+ put16(b,edge_offset+8,2); put16(b,edge_offset+10,0);
+ put16(b,edge_offset+12,1); put16(b,edge_offset+14,3);
+ put16(b,edge_offset+16,3); put16(b,edge_offset+18,2);
+ put32(b,8+13*16,static_cast<std::uint32_t>(surfedge_offset)); put32(b,8+13*16+4,24);
  put32(b,surfedge_offset,0); put32(b,surfedge_offset+4,1); put32(b,surfedge_offset+8,2);
- put32(b,8+7*16,static_cast<std::uint32_t>(face_offset)); put32(b,8+7*16+4,56);
+ put32(b,surfedge_offset+12,1); put32(b,surfedge_offset+16,3); put32(b,surfedge_offset+20,4);
+ put32(b,8+7*16,static_cast<std::uint32_t>(face_offset)); put32(b,8+7*16+4,112);
  put32(b,face_offset+4,0); put16(b,face_offset+8,3);
+ put32(b,face_offset+56+4,3); put16(b,face_offset+56+8,3);
  const std::size_t plane_offset=1404, brushside_offset=1424, brush_offset=1432;
  put32(b,8+1*16,static_cast<std::uint32_t>(plane_offset)); put32(b,8+1*16+4,20);
  putfloat(b,plane_offset,1.0f); putfloat(b,plane_offset+4,0.0f); putfloat(b,plane_offset+8,0.0f); putfloat(b,plane_offset+12,5.0f); put32(b,plane_offset+16,0);
@@ -58,20 +65,23 @@ int main() {
  assert(!doc.model_triangle_range(1,world_range));
  sandbox::bsp::ModelMesh world_mesh;
  assert(doc.extract_model_mesh(0,world_mesh));
- assert(world_mesh.vertices.size()==3 && world_mesh.indices.size()==3);
+ assert(world_mesh.vertices.size()==4 && world_mesh.indices.size()==6);
  assert(world_mesh.indices[0]==0 && world_mesh.indices[1]==1 && world_mesh.indices[2]==2);
- assert(world_mesh.vertices[1].x==2.0f && world_mesh.mins.x==-100.0f);
+ assert(world_mesh.indices[3]==1 && world_mesh.indices[4]==3 && world_mesh.indices[5]==2);
+ assert(world_mesh.vertices[1].x==2.0f && world_mesh.vertices[3].y==2.0f && world_mesh.mins.x==-100.0f);
  assert(!doc.extract_model_mesh(1,world_mesh));
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
  assert(doc.point_inside_brush(0,sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
  assert(!doc.point_inside_brush(0,sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
- assert(doc.triangle_indices().size()==3);
- assert(doc.face_triangle_ranges().size()==1);
+ assert(doc.triangle_indices().size()==6);
+ assert(doc.face_triangle_ranges().size()==2);
  assert(doc.face_triangle_range(0)!=nullptr);
- assert(doc.face_triangle_range(0)->first_index==0);
- assert(doc.face_triangle_range(0)->index_count==3);
- assert(doc.face_triangle_range(1)==nullptr);
+ assert(doc.face_triangle_range(0)->first_index==0 && doc.face_triangle_range(0)->index_count==3);
+ assert(doc.face_triangle_range(1)!=nullptr);
+ assert(doc.face_triangle_range(1)->first_index==3 && doc.face_triangle_range(1)->index_count==3);
+ assert(doc.face_triangle_range(2)==nullptr);
  assert(doc.triangle_indices()[0]==0 && doc.triangle_indices()[1]==1 && doc.triangle_indices()[2]==2);
+ assert(doc.triangle_indices()[3]==1 && doc.triangle_indices()[4]==3 && doc.triangle_indices()[5]==2);
  assert(doc.vertices()[0].x==1.5f && doc.vertices()[0].y==-2.0f && doc.vertices()[0].z==9.25f);
  assert(doc.player_spawns()[0].origin[0]==12.0f && doc.player_spawns()[0].origin[1]==34.0f && doc.player_spawns()[0].origin[2]==56.0f);
  assert(doc.player_spawns()[0].has_angles && doc.player_spawns()[0].angles[1]==90.0f);
