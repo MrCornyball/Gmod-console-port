@@ -10,6 +10,33 @@ RUNNER_TEMP="${RUNNER_TEMP:-/tmp}"
 [[ -s "$PS4_ICON_PNG" ]] || { echo "Icon PNG not found: $PS4_ICON_PNG" >&2; exit 1; }
 [[ -s "$PS4_SHADER_TABLE_CPP" ]] || { echo "Shader table not found: $PS4_SHADER_TABLE_CPP" >&2; exit 1; }
 
+python3 - "$PS4_MAP_BSP" "$PS4_ICON_PNG" "$PS4_SHADER_TABLE_CPP" <<'PY'
+import pathlib
+import struct
+import sys
+
+map_path, icon_path, shader_path = map(pathlib.Path, sys.argv[1:])
+with map_path.open("rb") as stream:
+    header = stream.read(8)
+if len(header) != 8 or header[:4] != b"VBSP":
+    raise SystemExit("Map is not a Source BSP file (missing VBSP header)")
+version = struct.unpack_from("<i", header, 4)[0]
+if version != 20:
+    raise SystemExit(f"Expected Source BSP version 20, found {version}")
+with icon_path.open("rb") as stream:
+    png = stream.read(24)
+if len(png) != 24 or png[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or png[12:16] != b"IHDR":
+    raise SystemExit("Icon is not a valid PNG")
+width, height = struct.unpack_from(">II", png, 16)
+if (width, height) != (512, 512):
+    raise SystemExit(f"PS4 icon must be 512x512, got {width}x{height}")
+shader_source = shader_path.read_text(encoding="utf-8")
+for entry in ("world_solid/v_1.vert", "world_solid/f_1.frag"):
+    if entry not in shader_source:
+        raise SystemExit(f"Custom shader table is missing {entry}")
+print(f"Validated BSP v{version}, 512x512 icon, and custom shader entries.")
+PY
+
 # Re-link with the custom shader table so the named 3D shader binaries are
 # embedded in the executable before package creation.
 export PS4_SHADER_TABLE_CPP
