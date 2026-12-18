@@ -13,5 +13,8 @@ bash "$compiler" \
   "$out/world_solid.frag.bin"
 test -s "$out/world_solid.vert.bin"
 test -s "$out/world_solid.frag.bin"
-echo "Generated experimental Piglet binaries in $out"
-echo "These binaries still need to be registered in scePrecompiledShaderEntries for the PS4 application."
+python3 "$ROOT/scripts/generate-ps4-shader-table.py" \
+  "$out/world_solid.vert.bin" "$out/world_solid.frag.bin" \
+  "$out/ps4_custom_shader_table.cpp"
+echo "Generated experimental Piglet binaries and shader table in $out"
+echo "Compile ps4_custom_shader_table.cpp into the final executable before linking the PS4 shader libraries."
