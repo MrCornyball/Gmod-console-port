@@ -77,6 +77,9 @@ int main() {
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
  assert(doc.point_inside_brush(0,sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
  assert(!doc.point_inside_brush(0,sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
+ assert(doc.point_in_solid_brushes(sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
+ assert(!doc.point_in_solid_brushes(sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
+ assert(!doc.point_in_solid_brushes(sandbox::bsp::Vec3{4.0f,0.0f,0.0f},0.01f,0u));
  assert(doc.triangle_indices().size()==6);
  assert(doc.face_triangle_ranges().size()==2);
  assert(doc.face_triangle_range(0)!=nullptr);
