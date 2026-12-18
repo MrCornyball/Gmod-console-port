@@ -10,7 +10,8 @@ Implemented:
 - Validates edge and surfedge record ranges, reads 56-byte face records, and builds triangle-fan indices for polygon faces.
 - Stores a triangle-index offset/count range for every BSP face, preserving raw face numbering so model face ranges can select their geometry.
 - Reads collision planes, brush sides, and convex brush ranges, validating all plane and side references.
-- Provides point-in-convex-brush and point-in-solid-brushes queries using brush contents masks for basic static collision tests.
+- Provides point-in-convex-brush and point-in-solid-brushes queries using brush contents masks.
+- Sweeps an axis-aligned hull through convex brushes, reporting hit fraction, end position, plane normal, brush index, and start/all-solid states; useful groundwork for player movement collision.
 - Parses world and submodel bounds, head-node IDs, and face ranges from 48-byte model records.
 - Extracts a compact per-model triangle mesh, remapping source vertex indices and retaining model bounds.
 - Raycasts against model triangles and reports the nearest hit position, normal, distance, and source face index for player/tool/weapon targeting.
