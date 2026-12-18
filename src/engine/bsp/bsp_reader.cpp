@@ -68,7 +68,7 @@ bool extract_spawns(const std::string& text,std::vector<SpawnPoint>& out) {
 } // namespace
 bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* error) {
  const auto fail=[error](const char* m){ if(error)*error=m; return false; };
- version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); triangle_indices_.clear(); parsed_face_count_=0; planes_.clear(); brush_sides_.clear(); brushes_.clear(); models_.clear(); lumps_.fill(Lump{});
+ version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); triangle_indices_.clear(); face_triangle_ranges_.clear(); parsed_face_count_=0; planes_.clear(); brush_sides_.clear(); brushes_.clear(); models_.clear(); lumps_.fill(Lump{});
  if(!bytes) return fail("null BSP data");
  if(size<kHeaderSize) return fail("truncated BSP header");
  if(std::memcmp(bytes,"VBSP",4)!=0) return fail("invalid BSP identifier");
