@@ -18,7 +18,7 @@ extern "C" int sourcesdk_ps4_header_probe() {
     return origin.x == 0.0f ? 0 : 1;
 }
 CPP
-"$compiler" --target=x86_64-pc-freebsd12-elf -isysroot "$OO_PS4_TOOLCHAIN" \
+"$compiler" --target=x86_64-pc-freebsd12-elf -U__FreeBSD__ -isysroot "$OO_PS4_TOOLCHAIN" \
   -isystem "$OO_PS4_TOOLCHAIN/include" \
   -isystem /usr/lib/llvm-14/include/c++/v1 -fsyntax-only -std=c++14 \
   -DPLATFORM_PS4 -DPOSIX -DLINUX -DGNUC -D_LINUX -D__STDC_LIMIT_MACROS \
