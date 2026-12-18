@@ -77,6 +77,13 @@ The loop receives camera pose and semantic button states from its caller. It doe
 
 The camera controller is ready to be called by a platform input/game frame adapter, but the PS4 pad polling and final rendered camera/HUD are still not wired to a running executable.
 
+
+### Raw controller action adapter
+
+`src/game/sandbox_input_adapter.*` now combines left/right stick mapping with the camera controller and translates semantic pad actions into the spawn-menu and physics-gun frame inputs. It produces the movement input and camera pose consumed by the integrated game loop. Host tests cover movement, look, jump, menu actions, and physics-gun actions; CI cross-compiles the adapter for PS4.
+
+The raw button fields are intentionally semantic rather than hard-coded ScePad bit masks. A PS4-specific pad polling layer still needs to translate actual DualShock button states into these fields and call the adapter from the game loop.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
