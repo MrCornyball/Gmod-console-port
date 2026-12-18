@@ -44,7 +44,7 @@ bool is_valid_spawnable_id(const std::string& id) {
 }
 
 bool is_safe_asset_path(const std::string& path) {
-    if (path.empty() || path.size() > 240 || path[0] == '/' || path[0] == '\\')
+    if (path.empty() || path.size() > 240 || path.back() == '/' || path[0] == '/' || path[0] == '\\')
         return false;
     if (path.find('\\') != std::string::npos || path.find(':') != std::string::npos)
         return false;
