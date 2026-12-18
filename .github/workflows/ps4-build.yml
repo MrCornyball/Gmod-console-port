@@ -13,6 +13,8 @@ on:
       - "tests/**"
       - "scripts/build-bsp-reader-ps4.sh"
       - "scripts/test-bsp-reader.sh"
+      - "scripts/test-player-controller.sh"
+      - "scripts/build-player-controller-ps4.sh"
       - "scripts/build-ps4-*-test.sh"
       - "scripts/prepare-sourcesdk-minimal.sh"
       - "scripts/patch-sourcesdk-ps4.py"
