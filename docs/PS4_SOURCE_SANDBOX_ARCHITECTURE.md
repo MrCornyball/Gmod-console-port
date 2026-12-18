@@ -49,6 +49,13 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 The world also exposes a nearest-hit ray query against its current axis-aligned entity bounds. The physics-gun service can acquire the nearest spawned entity directly from an eye position and forward vector, rather than requiring the caller to supply an arbitrary handle. This is a simple selection proxy, not model-triangle picking or a full Source trace mask.
 
 
+
+### Controller-operated spawn menu logic
+
+`src/game/spawn_menu_controller.*` now turns semantic controller button states into menu actions: open/close, category cycling, wraparound item selection, favorites, and spawning the selected registry item through the existing spawn service. Button edge detection prevents a held button from repeatedly confirming or toggling favorites. Host tests verify navigation, state transitions, and successful dispatch to the world adapter; CI cross-compiles the controller layer for PS4.
+
+This is the menu interaction/controller layer only. It is not yet connected to the PS4 pad API, on-screen drawing, text entry/search UI, persistent favorites, or a complete game loop.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
