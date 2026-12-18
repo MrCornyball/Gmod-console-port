@@ -25,7 +25,7 @@ if version != 20:
     raise SystemExit(f"Expected Source BSP version 20, found {version}")
 with icon_path.open("rb") as stream:
     png = stream.read(24)
-if len(png) != 24 or png[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or png[12:16] != b"IHDR":
+if len(png) != 24 or png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR":
     raise SystemExit("Icon is not a valid PNG")
 width, height = struct.unpack_from(">II", png, 16)
 if (width, height) != (512, 512):
