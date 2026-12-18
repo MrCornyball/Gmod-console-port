@@ -52,6 +52,10 @@ int main() {
  assert(doc.has_world_model() && doc.models().size()==1);
  assert(doc.world_model()->mins.x==-100.0f && doc.world_model()->maxs.z==300.0f);
  assert(doc.world_model()->first_face==0 && doc.world_model()->face_count==1);
+ sandbox::bsp::IndexRange world_range;
+ assert(doc.model_triangle_range(0,world_range));
+ assert(world_range.first_index==0 && world_range.index_count==3);
+ assert(!doc.model_triangle_range(1,world_range));
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
  assert(doc.point_inside_brush(0,sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
  assert(!doc.point_inside_brush(0,sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
