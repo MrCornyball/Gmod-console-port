@@ -1,5 +1,7 @@
 #include "ps4_sandbox_game.hpp"
 
+#include <utility>
+
 namespace sandbox { namespace platform {
 
 Ps4SandboxGame::Ps4SandboxGame(std::string content_root)
