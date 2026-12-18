@@ -20,6 +20,7 @@ public:
     PlayerState& player() { return player_; }
     const PlayerState& player() const { return player_; }
     SandboxWorld& world() { return world_; }
+    const SandboxWorld& world() const { return world_; }
     const SandboxRegistry& registry() const { return registry_; }
     bool spawn_menu_open() const { return spawn_menu_.is_open(); }
 
