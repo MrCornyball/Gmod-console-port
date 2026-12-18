@@ -9,6 +9,8 @@ std::uint32_t read_u32(const std::uint8_t* p) {
  (static_cast<std::uint32_t>(p[2])<<16) | (static_cast<std::uint32_t>(p[3])<<24);
 }
 std::int32_t read_i32(const std::uint8_t* p) { return static_cast<std::int32_t>(read_u32(p)); }
+std::uint16_t read_u16(const std::uint8_t* p) { return static_cast<std::uint16_t>(p[0]) | (static_cast<std::uint16_t>(p[1])<<8); }
+std::int16_t read_i16(const std::uint8_t* p) { return static_cast<std::int16_t>(read_u16(p)); }
 float read_f32(const std::uint8_t* p) {
  const std::uint32_t bits=read_u32(p); float value=0.0f;
  std::memcpy(&value,&bits,sizeof(value)); return value;
@@ -66,7 +68,7 @@ bool extract_spawns(const std::string& text,std::vector<SpawnPoint>& out) {
 } // namespace
 bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* error) {
  const auto fail=[error](const char* m){ if(error)*error=m; return false; };
- version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); lumps_.fill(Lump{});
+ version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); triangle_indices_.clear(); parsed_face_count_=0; lumps_.fill(Lump{});
  if(!bytes) return fail("null BSP data");
  if(size<kHeaderSize) return fail("truncated BSP header");
  if(std::memcmp(bytes,"VBSP",4)!=0) return fail("invalid BSP identifier");
@@ -90,6 +92,44 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
   Vec3 point{read_f32(v),read_f32(v+4),read_f32(v+8)};
   if(!std::isfinite(point.x)||!std::isfinite(point.y)||!std::isfinite(point.z)) return fail("vertex lump contains non-finite coordinate");
   vertices_.push_back(point);
+ }
+
+ // Source BSP v20 geometry: edge records and 56-byte face records.
+ const Lump& edge_lump=lumps_[12];
+ const Lump& surfedge_lump=lumps_[13];
+ const Lump& face_lump=lumps_[7];
+ if(edge_lump.length%4!=0) return fail("edge lump length is not a multiple of 4");
+ if(surfedge_lump.length%4!=0) return fail("surfedge lump length is not a multiple of 4");
+ if(face_lump.length%56!=0) return fail("face lump length is not a multiple of 56");
+ const std::size_t edge_count=static_cast<std::size_t>(edge_lump.length)/4;
+ const std::size_t surfedge_count=static_cast<std::size_t>(surfedge_lump.length)/4;
+ const std::size_t face_count=static_cast<std::size_t>(face_lump.length)/56;
+ for(std::size_t face_index=0;face_index<face_count;++face_index) {
+  const std::uint8_t* face=bytes+face_lump.offset+face_index*56;
+  const std::int32_t first_edge=read_i32(face+4);
+  const std::int16_t edge_total=read_i16(face+8);
+  if(edge_total<3) continue;
+  if(first_edge<0 || static_cast<std::size_t>(first_edge)>surfedge_count ||
+     static_cast<std::size_t>(edge_total)>surfedge_count-static_cast<std::size_t>(first_edge))
+   return fail("face references surfedges outside lump");
+  std::vector<std::uint32_t> polygon;
+  polygon.reserve(static_cast<std::size_t>(edge_total));
+  for(std::int16_t n=0;n<edge_total;++n) {
+   const std::size_t se_index=static_cast<std::size_t>(first_edge)+static_cast<std::size_t>(n);
+   const std::int32_t signed_edge=read_i32(bytes+surfedge_lump.offset+se_index*4);
+   const std::int64_t edge_index=signed_edge<0 ? -static_cast<std::int64_t>(signed_edge) : signed_edge;
+   if(static_cast<std::uint64_t>(edge_index)>=edge_count) return fail("surfedge references edge outside lump");
+   const std::uint8_t* edge=bytes+edge_lump.offset+static_cast<std::size_t>(edge_index)*4;
+   const std::uint16_t vertex_index=read_u16(edge+(signed_edge<0 ? 2 : 0));
+   if(static_cast<std::size_t>(vertex_index)>=vertices_.size()) return fail("edge references vertex outside lump");
+   polygon.push_back(vertex_index);
+  }
+  for(std::size_t n=1;n+1<polygon.size();++n) {
+   triangle_indices_.push_back(polygon[0]);
+   triangle_indices_.push_back(polygon[n]);
+   triangle_indices_.push_back(polygon[n+1]);
+  }
+  ++parsed_face_count_;
  }
  const Lump& ent=lumps_[0];
  if(ent.length) {
