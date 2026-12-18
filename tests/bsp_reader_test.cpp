@@ -14,7 +14,15 @@ static void putfloat(std::vector<std::uint8_t>& b,std::size_t p,float v) { std::
 int main() {
  std::vector<std::uint8_t> b(sandbox::bsp::kHeaderSize+1024,0);
  std::memcpy(b.data(),"VBSP",4); put32(b,4,20);
- const std::string e="{\n\"classname\" \"worldspawn\"\n}\n{\n\"classname\" \"info_player_start\"\n\"origin\" \"12 34 56\"\n\"angles\" \"0 90 0\"\n}\n";
+ const std::string e="{
+\"classname\" \"worldspawn\"
+}
+{
+\"classname\" \"info_player_start\"
+\"origin\" \"12 34 56\"
+\"angles\" \"0 90 0\"
+}
+";
  const std::size_t off=sandbox::bsp::kHeaderSize;
  std::memcpy(b.data()+off,e.c_str(),e.size()+1);
  put32(b,8,static_cast<std::uint32_t>(off)); put32(b,12,static_cast<std::uint32_t>(e.size()+1));
@@ -67,7 +75,11 @@ int main() {
  assert(doc.extract_model_mesh(0,world_mesh));
  assert(world_mesh.vertices.size()==4 && world_mesh.indices.size()==6);
  assert(world_mesh.indices[0]==0 && world_mesh.indices[1]==1 && world_mesh.indices[2]==2);
- assert(world_mesh.indices[3]<4 && world_mesh.indices[4]<4 && world_mesh.indices[5]<4);\n assert(world_mesh.indices[3]!=world_mesh.indices[4] && world_mesh.indices[4]!=world_mesh.indices[5] && world_mesh.indices[3]!=world_mesh.indices[5]);\n assert((world_mesh.indices[3]==1 || world_mesh.indices[4]==1 || world_mesh.indices[5]==1));\n assert((world_mesh.indices[3]==2 || world_mesh.indices[4]==2 || world_mesh.indices[5]==2));\n assert((world_mesh.indices[3]==3 || world_mesh.indices[4]==3 || world_mesh.indices[5]==3));
+ assert(world_mesh.indices[3]<4 && world_mesh.indices[4]<4 && world_mesh.indices[5]<4);
+ assert(world_mesh.indices[3]!=world_mesh.indices[4] && world_mesh.indices[4]!=world_mesh.indices[5] && world_mesh.indices[3]!=world_mesh.indices[5]);
+ assert((world_mesh.indices[3]==1 || world_mesh.indices[4]==1 || world_mesh.indices[5]==1));
+ assert((world_mesh.indices[3]==2 || world_mesh.indices[4]==2 || world_mesh.indices[5]==2));
+ assert((world_mesh.indices[3]==3 || world_mesh.indices[4]==3 || world_mesh.indices[5]==3));
  assert(world_mesh.vertices[1].x==2.0f && world_mesh.vertices[3].y==2.0f && world_mesh.mins.x==-100.0f);
  assert(!doc.extract_model_mesh(1,world_mesh));
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
