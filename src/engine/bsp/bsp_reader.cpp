@@ -68,7 +68,7 @@ bool extract_spawns(const std::string& text,std::vector<SpawnPoint>& out) {
 } // namespace
 bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* error) {
  const auto fail=[error](const char* m){ if(error)*error=m; return false; };
- version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); triangle_indices_.clear(); parsed_face_count_=0; planes_.clear(); brush_sides_.clear(); brushes_.clear(); lumps_.fill(Lump{});
+ version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); triangle_indices_.clear(); parsed_face_count_=0; planes_.clear(); brush_sides_.clear(); brushes_.clear(); models_.clear(); lumps_.fill(Lump{});
  if(!bytes) return fail("null BSP data");
  if(size<kHeaderSize) return fail("truncated BSP header");
  if(std::memcmp(bytes,"VBSP",4)!=0) return fail("invalid BSP identifier");
@@ -130,6 +130,29 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
    triangle_indices_.push_back(polygon[n+1]);
   }
   ++parsed_face_count_;
+ }
+ const Lump& model_lump=lumps_[14];
+ if(model_lump.length%48!=0) return fail("model lump length is not a multiple of 48");
+ const std::size_t model_count=static_cast<std::size_t>(model_lump.length)/48;
+ models_.reserve(model_count);
+ for(std::size_t i=0;i<model_count;++i) {
+  const std::uint8_t* m=bytes+model_lump.offset+i*48;
+  Model model;
+  model.mins={read_f32(m),read_f32(m+4),read_f32(m+8)};
+  model.maxs={read_f32(m+12),read_f32(m+16),read_f32(m+20)};
+  model.origin={read_f32(m+24),read_f32(m+28),read_f32(m+32)};
+  model.head_node=read_i32(m+36);
+  model.first_face=read_i32(m+40);
+  model.face_count=read_i32(m+44);
+  const float values[]={model.mins.x,model.mins.y,model.mins.z,model.maxs.x,model.maxs.y,model.maxs.z,model.origin.x,model.origin.y,model.origin.z};
+  for(float value:values) if(!std::isfinite(value)) return fail("model contains non-finite bounds or origin");
+  if(model.mins.x>model.maxs.x||model.mins.y>model.maxs.y||model.mins.z>model.maxs.z)
+   return fail("model bounds are inverted");
+  if(model.first_face<0||model.face_count<0||
+     static_cast<std::size_t>(model.first_face)>face_count||
+     static_cast<std::size_t>(model.face_count)>face_count-static_cast<std::size_t>(model.first_face))
+   return fail("model references faces outside face lump");
+  models_.push_back(model);
  }
  const Lump& plane_lump=lumps_[1];
  const Lump& brush_lump=lumps_[18];
