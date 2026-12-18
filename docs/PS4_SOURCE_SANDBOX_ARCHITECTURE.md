@@ -27,6 +27,12 @@ The game should have a GMod-inspired spawn menu, opened with a controller-friend
 
 The game should also have an in-game Workshop-style browser, but it will be our own PS4-compatible addon service rather than assuming Steam Workshop works on PS4. It should list curated community addons with title, author, version, screenshots, compatibility, size, and changelog; support download, install, update, disable, uninstall, and favorites; and verify package hashes before installation. Downloaded addons are stored under the game's user-data directory and loaded only through the restricted addon API. The browser must show clear warnings and reject executable/native payloads. Offline play remains available: installed addons and the built-in spawn menu work without an internet connection. Actual hosting, moderation, and download endpoints will need to be built separately; the browser itself is not implemented yet.
 
+## Spawn menu implementation status
+
+The first data layer is now implemented in `src/game/sandbox_registry.*`. It stores stable spawnable IDs, display names, category, optional model path, description, spawn offset, and enabled state. Registration rejects duplicate or malformed IDs, invalid categories, non-finite spawn offsets, and unsafe relative asset paths (including traversal, absolute paths, and backslashes).
+
+`src/game/spawn_menu_model.*` is the first controller/UI-independent menu model. It filters registry entries by Props, NPCs, Weapons, Tools, or Addons; supports case-insensitive search across names, IDs, and descriptions; and tracks favorites. Host unit tests and PS4-target cross-compilation are wired into CI. This is the menu's data/model layer only: visible UI rendering, controller navigation, persistence of favorites, and actual world spawning are still pending.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
