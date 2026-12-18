@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${OO_PS4_TOOLCHAIN:?OpenOrbis toolchain is required}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+RUNNER_TEMP="${RUNNER_TEMP:-/tmp}"
+clangxx="$(command -v clang++ || true)"
+ld="$(command -v ld.lld || true)"
+[[ -n "$clangxx" && -n "$ld" ]] || { echo "clang++ and ld.lld are required" >&2; exit 1; }
+
+out="$RUNNER_TEMP/ps4-sandbox-executable"
+mkdir -p "$out"
+flags=(--target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables
+  -U__FreeBSD__ -isysroot "$OO_PS4_TOOLCHAIN"
+  -isystem "$OO_PS4_TOOLCHAIN/include"
+  -isystem "$OO_PS4_TOOLCHAIN/include/c++/v1"
+  -include stdlib.h -include pthread.h
+  -std=c++14 -O2 -fexceptions -fcxx-exceptions -Wall -Wextra -Werror
+  -D_POSIX_C_SOURCE=200112L -D_LIBCPP_HAS_THREAD_API_PTHREAD
+  -DPLATFORM_PS4 -DPS4 -DPOSIX -DLINUX -DGNUC -D_LINUX)
+"$clangxx" "${flags[@]}" -c "$ROOT/src/platform/ps4/main.cpp" -o "$out/main.o"
+
+archives=(
+  "$RUNNER_TEMP/ps4-bsp-map-loader/libps4_bsp_map_loader.a"
+  "$RUNNER_TEMP/player-controller-ps4/libplayer_controller_ps4.a"
+  "$RUNNER_TEMP/sandbox-registry-ps4/libsandbox_registry_ps4.a"
+  "$RUNNER_TEMP/spawn-menu-model-ps4/libspawn_menu_model_ps4.a"
+  "$RUNNER_TEMP/addon-manifest-ps4/libaddon_manifest_ps4.a"
+  "$RUNNER_TEMP/spawn-service-ps4/libspawn_service_ps4.a"
+  "$RUNNER_TEMP/addon-installer-ps4/libaddon_installer_ps4.a"
+  "$RUNNER_TEMP/sandbox-world-ps4/libsandbox_world_ps4.a"
+  "$RUNNER_TEMP/physics-gun-ps4/libphysics_gun_ps4.a"
+  "$RUNNER_TEMP/spawn-menu-controller-ps4/libspawn_menu_controller_ps4.a"
+  "$RUNNER_TEMP/physics-gun-controller-ps4/libphysics_gun_controller_ps4.a"
+  "$RUNNER_TEMP/sandbox-game-loop-ps4/libsandbox_game_loop_ps4.a"
+  "$RUNNER_TEMP/sandbox-camera-controller-ps4/libsandbox_camera_controller_ps4.a"
+  "$RUNNER_TEMP/sandbox-input-adapter-ps4/libsandbox_input_adapter_ps4.a"
+  "$RUNNER_TEMP/ps4-pad-input/libps4_pad_input.a"
+  "$RUNNER_TEMP/sandbox-runtime-ps4/libsandbox_runtime_ps4.a"
+  "$RUNNER_TEMP/sandbox-session-ps4/libsandbox_session_ps4.a"
+  "$RUNNER_TEMP/sandbox-application-ps4/libsandbox_application_ps4.a"
+  "$RUNNER_TEMP/ps4-sandbox-bootstrap/libps4_sandbox_bootstrap.a"
+  "$RUNNER_TEMP/ps4-piglet-context/libps4_piglet_context.a"
+  "$RUNNER_TEMP/ps4-precompiled-shaders/libps4_precompiled_shaders.a"
+  "$RUNNER_TEMP/ps4-bsp-gpu-mesh/libps4_bsp_gpu_mesh.a"
+  "$RUNNER_TEMP/ps4-world-renderer/libps4_world_renderer.a"
+  "$RUNNER_TEMP/ps4-sandbox-graphics/libps4_sandbox_graphics.a"
+  "$RUNNER_TEMP/ps4-sandbox-game/libps4_sandbox_game.a"
+)
+for archive in "${archives[@]}"; do
+  [[ -s "$archive" ]] || { echo "Missing required archive: $archive" >&2; exit 1; }
+done
+[[ -s "$RUNNER_TEMP/ps4-bsp-reader/bsp_reader.o" ]] || {
+  echo "Missing BSP reader object" >&2; exit 1;
+}
+
+"$ld" -m elf_x86_64 --script "$OO_PS4_TOOLCHAIN/link.x" --eh-frame-hdr -pie \
+  -L"$OO_PS4_TOOLCHAIN/lib" \
+  "$out/main.o" "$RUNNER_TEMP/ps4-bsp-reader/bsp_reader.o" \
+  --start-group "${archives[@]}" --end-group \
+  -lc -lkernel -lc++ -lSceShellCoreUtil -lSceSysmodule \
+  -lSceSystemService -lScePigletv2VSH -lScePrecompiledShaders \
+  -lSceRtc -lScePad -lSceUserService "$OO_PS4_TOOLCHAIN/lib/crt1.o" \
+  -o "$out/sandbox.elf"
+
+create_fself="$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
+[[ -x "$create_fself" ]] || { echo "Missing OpenOrbis create-fself: $create_fself" >&2; exit 1; }
+"$create_fself" -in="$out/sandbox.elf" -out="$out/eboot.bin" \
+  --eboot "eboot.bin" --paid 0x3800000000000035 \
+  --authinfo "000000000000000000000000001C004000FF000000000080000000000000000000000000000000000000008000400040000000000000008000000000000000080040FFFF000000F000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+test -s "$out/eboot.bin"
+echo "Linked PS4 sandbox ELF and generated EBOOT.BIN in $out"
