@@ -1,5 +1,5 @@
 name: PS4 native test PKGs
-# Rebuild the pinned SDK after PS4 ABI compatibility changes.
+# Rebuild the pinned SDK after PS4 ABI compatibility changes (including CRC alignment).
 permissions:
   contents: write
 
