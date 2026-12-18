@@ -23,6 +23,9 @@ on:
       - "scripts/test-sandbox-world.sh"
       - "scripts/build-sandbox-world-ps4.sh"
       - "scripts/test-physics-gun.sh"
+      - "scripts/test-spawn-menu-controller.sh"
+      - "scripts/build-spawn-menu-controller-ps4.sh"
+      - "tests/spawn_menu_controller_test.cpp"
       - "scripts/build-physics-gun-ps4.sh"
       - "tests/physics_gun_test.cpp"
       - "tests/sandbox_world_test.cpp"
@@ -67,6 +70,8 @@ jobs:
         run: bash scripts/test-sandbox-world.sh
       - name: Run physics gun unit tests
         run: bash scripts/test-physics-gun.sh
+      - name: Run spawn menu controller unit tests
+        run: bash scripts/test-spawn-menu-controller.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
@@ -104,12 +109,20 @@ jobs:
         run: bash scripts/build-sandbox-world-ps4.sh
       - name: Compile physics gun for PS4
         run: bash scripts/build-physics-gun-ps4.sh
+      - name: Compile spawn menu controller for PS4
+        run: bash scripts/build-spawn-menu-controller-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload PS4 spawn menu controller archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpawnMenuController-PS4
+          path: ${{ runner.temp }}/spawn-menu-controller-ps4/libspawn_menu_controller_ps4.a
+          if-no-files-found: error
       - name: Upload PS4 physics gun archive
         uses: actions/upload-artifact@v4
         with:
