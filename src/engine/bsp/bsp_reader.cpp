@@ -108,7 +108,8 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
   const std::uint8_t* face=bytes+face_lump.offset+face_index*56;
   const std::int32_t first_edge=read_i32(face+4);
   const std::int16_t edge_total=read_i16(face+8);
-  if(edge_total<3) continue;
+  FaceTriangleRange range; range.first_index=triangle_indices_.size();
+  if(edge_total<3) { face_triangle_ranges_.push_back(range); continue; }
   if(first_edge<0 || static_cast<std::size_t>(first_edge)>surfedge_count ||
      static_cast<std::size_t>(edge_total)>surfedge_count-static_cast<std::size_t>(first_edge))
    return fail("face references surfedges outside lump");
@@ -129,6 +130,8 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
    triangle_indices_.push_back(polygon[n]);
    triangle_indices_.push_back(polygon[n+1]);
   }
+  range.index_count=triangle_indices_.size()-range.first_index;
+  face_triangle_ranges_.push_back(range);
   ++parsed_face_count_;
  }
  const Lump& model_lump=lumps_[14];
