@@ -56,6 +56,13 @@ The world also exposes a nearest-hit ray query against its current axis-aligned 
 
 This is the menu interaction/controller layer only. It is not yet connected to the PS4 pad API, on-screen drawing, text entry/search UI, persistent favorites, or a complete game loop.
 
+
+### Controller-driven physics-gun actions
+
+`src/game/physics_gun_controller.*` maps semantic controller actions onto the physics-gun service: hold to acquire and move the aimed-at prop, release to let go, adjust hold distance, rotate, freeze, and remove. Edge-triggered actions are debounced so a held button does not repeatedly rotate, freeze, or delete. The host test covers these actions and the PS4 build workflow compiles the controller layer.
+
+The input is currently a platform-neutral action state. The actual PS4 pad polling/button mapping, camera integration, and rendered crosshair/menu are still not wired into a running game.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
