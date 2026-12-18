@@ -194,3 +194,10 @@ This is context and presentation setup only: it does not draw the BSP mesh yet. 
 `src/platform/ps4/ps4_precompiled_shaders.*` adds an exact-name lookup over the `scePrecompiledShaderEntries` table exported by `libScePrecompiledShaders`. It returns a non-owning byte view and size for a matched binary, and rejects empty names, missing entries, and empty shader payloads. The module must be linked into the final executable with `-lScePrecompiledShaders`; the Piglet module and shader module must be loaded before lookup. CI cross-compiles the lookup object and archives it separately.
 
 This does not claim a usable world shader has been selected or that BSP geometry is rendered. The next integration must identify compatible vertex/fragment shader entry names and their vertex attribute/uniform contract from the installed precompiled table, then link the shader library and upload the map mesh.
+
+
+### Precompiled Piglet program creation
+
+The PS4 shader layer now has a program builder that looks up named PSSL blobs, calls Piglet `glShaderBinary`, attaches and links the pair, validates link status, and resolves the known texmap attribute/uniform contract. It owns cleanup on failed creation and exposes an explicit destroy operation. The final executable must link the precompiled-shader library and call this while the Piglet EGL context is current.
+
+Important shader limitation: OpenOrbis' sample names `texmap/v_2.vert` and `texmap/f_2.frag` and reports a single `a_vertex` vec4 attribute with model-view, projection, texture-space, sampler and opacity uniforms. The sample uses these for a textured screen-space quad with an orthographic projection. That pair is useful to prove PSSL program creation, but is not yet a suitable BSP world shader. The project must produce or identify a separate 3D vertex/fragment pair with a documented position/UV contract before claiming world rendering. A community custom-shader compiler PoC exists, but depends on Mesa3D and CLRX and is experimental; it is not yet integrated into this build.
