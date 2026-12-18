@@ -173,3 +173,10 @@ Host tests build a small valid BSP fixture and verify path traversal rejection, 
 `src/game/sandbox_application.*` now owns the startup sequence above the map loader and gameplay session. It loads a named BSP asset, creates the session only after parsing and world-mesh extraction succeed, and keeps the map document alive for the collision adapters that reference it. It exposes the extracted world mesh to the future renderer, forwards frame ticks to the session, rejects a second start while already running, and destroys the session before releasing map data on stop.
 
 The host integration test exercises map load, world geometry availability, player placement from the map's `info_player_start` entity, default spawn registry setup, a frame tick, duplicate-start rejection, and clean stop. CI also cross-compiles the application bootstrap for PS4. This is a map-to-gameplay startup coordinator, not yet the PS4 executable entry point: user initialization, pad open/close lifecycle, rendering, audio, title/menu UI, and PKG packaging still need platform integration.
+
+
+### PS4 startup ownership and controller lifecycle
+
+`src/platform/ps4/ps4_sandbox_bootstrap.*` now joins the PS4 pieces into one platform-owned startup object. The caller provides the active PS4 user ID and map path; the bootstrap opens the DualShock adapter, loads the BSP from the configured content root (default `/app0`), constructs the gameplay application/session, forwards frame ticks, and shuts down in safe ownership order. Failed map/session startup closes the pad and does not publish a running application. The object is cross-compiled in CI.
+
+The remaining executable work is now narrower but still essential: obtain the active user ID from PS4 user-service APIs, create the application entry point and frame/timing loop, initialize graphics/audio, render the loaded world mesh and UI, and package the app plus map/assets into a PKG. The bootstrap is not itself a bootable ELF or PKG.
