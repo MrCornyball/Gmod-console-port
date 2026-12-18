@@ -97,7 +97,7 @@ new_alignment = "nFront = ((uintptr_t)pb) & 3;"
 if old_alignment in crc_source:
     crc_source = crc_source.replace(old_alignment, new_alignment, 1)
     if "#include <stdint.h>" not in crc_source and "#include <cstdint>" not in crc_source:
-        crc_source = "#include <stdint.h>\\n" + crc_source
+        crc_source = "#include <stdint.h>\n" + crc_source
     crc.write_text(crc_source)
     print("Patched CRC pointer alignment calculation for 64-bit PS4")
 elif new_alignment in crc_source:
