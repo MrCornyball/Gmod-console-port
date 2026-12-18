@@ -63,6 +63,13 @@ This is the menu interaction/controller layer only. It is not yet connected to t
 
 The input is currently a platform-neutral action state. The actual PS4 pad polling/button mapping, camera integration, and rendered crosshair/menu are still not wired into a running game.
 
+
+### Integrated sandbox frame loop
+
+`src/game/sandbox_game_loop.*` now provides a fixed 60 Hz simulation loop that coordinates player movement, spawn-menu actions, physics-gun actions, and world updates. Opening the spawn menu suppresses player movement and physics-gun actions; selected items are dispatched through the spawn service, and spawned entities advance through the world simulation. Host tests cover the combined sequence and invalid frame times. CI cross-compiles this orchestration layer for PS4.
+
+The loop receives camera pose and semantic button states from its caller. It does not itself poll the DualShock, calculate a rendered camera, draw the HUD, load a map, or provide a complete game executable.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
