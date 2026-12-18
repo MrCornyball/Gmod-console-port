@@ -33,7 +33,7 @@ int main() {
  put16(b,edge_offset+16,3); put16(b,edge_offset+18,2);
  put32(b,8+13*16,static_cast<std::uint32_t>(surfedge_offset)); put32(b,8+13*16+4,24);
  put32(b,surfedge_offset,0); put32(b,surfedge_offset+4,1); put32(b,surfedge_offset+8,2);
- put32(b,surfedge_offset+12,1); put32(b,surfedge_offset+16,3); put32(b,surfedge_offset+20,4);
+ put32(b,surfedge_offset+12,3); put32(b,surfedge_offset+16,4); put32(b,surfedge_offset+20,0xfffffffeu);
  put32(b,8+7*16,static_cast<std::uint32_t>(face_offset)); put32(b,8+7*16+4,112);
  put32(b,face_offset+4,0); put16(b,face_offset+8,3);
  put32(b,face_offset+56+4,3); put16(b,face_offset+56+8,3);
