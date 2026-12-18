@@ -1,13 +1,13 @@
 #pragma once
 
-#include "sandbox_input_adapter.hpp"
+#include "raw_pad_input.hpp"
 
 #include <cstdint>
 #include <orbis/Pad.h>
 
 namespace sandbox { namespace game {
 
-class Ps4PadInput {
+class Ps4PadInput final : public IRawSandboxPad {
 public:
     Ps4PadInput() = default;
     ~Ps4PadInput();
@@ -17,7 +17,7 @@ public:
 
     bool open(std::int32_t user_id);
     void close();
-    bool poll(RawSandboxInput& out);
+    bool poll(RawSandboxInput& out) override;
 
     bool is_open() const { return handle_ >= 0; }
 
