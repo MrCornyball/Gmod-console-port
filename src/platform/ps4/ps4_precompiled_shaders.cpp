@@ -115,6 +115,99 @@ bool Ps4PrecompiledShaders::create_texmap_program(
     return true;
 }
 
+
+bool Ps4PrecompiledShaders::create_world_program(
+    const char* vertex_name, const char* fragment_name, Ps4WorldPsslProgram& out) {
+    destroy_world_program(out);
+    Ps4ShaderView vertex{};
+    Ps4ShaderView fragment{};
+    if (!find(vertex_name, vertex) || !find(fragment_name, fragment) ||
+        vertex.size > static_cast<uint64_t>(0x7fffffff) ||
+        fragment.size > static_cast<uint64_t>(0x7fffffff)) return false;
+
+    while (glGetError() != GL_NO_ERROR) {}
+    const GLuint vertex_id = glCreateShader(GL_VERTEX_SHADER);
+    if (!vertex_id) return false;
+    const GLuint fragment_id = glCreateShader(GL_FRAGMENT_SHADER);
+    if (!fragment_id) {
+        glDeleteShader(vertex_id);
+        return false;
+    }
+    const GLuint program = glCreateProgram();
+    if (!program) {
+        glDeleteShader(vertex_id);
+        glDeleteShader(fragment_id);
+        return false;
+    }
+
+    glShaderBinary(1, &vertex_id, 0, vertex.bytes,
+                   static_cast<GLsizei>(vertex.size));
+    bool ok = glGetError() == GL_NO_ERROR;
+    GLint compiled = GL_FALSE;
+    if (ok) {
+        glGetShaderiv(vertex_id, GL_COMPILE_STATUS, &compiled);
+        ok = glGetError() == GL_NO_ERROR && compiled == GL_TRUE;
+    }
+    if (ok) {
+        glShaderBinary(1, &fragment_id, 0, fragment.bytes,
+                       static_cast<GLsizei>(fragment.size));
+        ok = glGetError() == GL_NO_ERROR;
+    }
+    if (ok) {
+        glGetShaderiv(fragment_id, GL_COMPILE_STATUS, &compiled);
+        ok = glGetError() == GL_NO_ERROR && compiled == GL_TRUE;
+    }
+    if (ok) {
+        glAttachShader(program, vertex_id);
+        ok = glGetError() == GL_NO_ERROR;
+    }
+    if (ok) {
+        glAttachShader(program, fragment_id);
+        ok = glGetError() == GL_NO_ERROR;
+    }
+    if (ok) {
+        glLinkProgram(program);
+        ok = glGetError() == GL_NO_ERROR;
+    }
+    GLint linked = GL_FALSE;
+    if (ok) {
+        glGetProgramiv(program, GL_LINK_STATUS, &linked);
+        ok = glGetError() == GL_NO_ERROR && linked == GL_TRUE;
+    }
+
+    GLint position = -1;
+    GLint view = -1;
+    GLint projection = -1;
+    GLint color = -1;
+    if (ok) {
+        position = glGetAttribLocation(program, "a_position");
+        view = glGetUniformLocation(program, "u_view");
+        projection = glGetUniformLocation(program, "u_projection");
+        color = glGetUniformLocation(program, "u_color");
+        ok = glGetError() == GL_NO_ERROR && position >= 0 &&
+             view >= 0 && projection >= 0 && color >= 0;
+    }
+
+    glDeleteShader(vertex_id);
+    glDeleteShader(fragment_id);
+    if (!ok || glGetError() != GL_NO_ERROR) {
+        glDeleteProgram(program);
+        return false;
+    }
+
+    out.program = program;
+    out.position_attribute = position;
+    out.view_uniform = view;
+    out.projection_uniform = projection;
+    out.color_uniform = color;
+    return true;
+}
+
+void Ps4PrecompiledShaders::destroy_world_program(Ps4WorldPsslProgram& program) {
+    if (program.program) glDeleteProgram(program.program);
+    program = Ps4WorldPsslProgram{};
+}
+
 void Ps4PrecompiledShaders::destroy_program(Ps4PsslProgram& program) {
     if (program.program) glDeleteProgram(program.program);
     program = Ps4PsslProgram{};
