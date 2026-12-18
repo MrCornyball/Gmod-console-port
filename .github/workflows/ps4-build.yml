@@ -26,7 +26,7 @@ jobs:
       - name: Install OpenOrbis build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-12 lld-12 llvm-12 libc++-dev make curl tar libicu70 libssl3
+          sudo apt-get install -y clang-12 lld-12 llvm-12 libc++-14-dev make curl tar libicu70 libssl3
       - name: Install OpenOrbis PS4 toolchain
         shell: bash
         run: |
