@@ -17,7 +17,7 @@ struct Ps4ShaderView {
     uint64_t size = 0;
 };
 
-struct Ps4PsslProgram {
+struct Ps4WorldPsslProgram {\n    GLuint program = 0;\n    GLint position_attribute = -1;\n    GLint view_uniform = -1;\n    GLint projection_uniform = -1;\n    GLint color_uniform = -1;\n};\n\nstruct Ps4PsslProgram {
     GLuint program = 0;
     GLint position_attribute = -1;
     GLint model_view_uniform = -1;
@@ -38,7 +38,7 @@ public:
     static bool create_texmap_program(const char* vertex_name,
                                       const char* fragment_name,
                                       Ps4PsslProgram& out);
-    static void destroy_program(Ps4PsslProgram& program);
+    static bool create_world_program(const char* vertex_name,\n                                     const char* fragment_name,\n                                     Ps4WorldPsslProgram& out);\n    static void destroy_world_program(Ps4WorldPsslProgram& program);\n    static void destroy_program(Ps4PsslProgram& program);
 };
 
 } } // namespace sandbox::platform
