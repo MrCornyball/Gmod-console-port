@@ -7,7 +7,7 @@ namespace sandbox { namespace platform {
 
 Ps4BspGpuMesh::~Ps4BspGpuMesh() { destroy(); }
 
-bool Ps4BspGpuMesh::upload(const bsp::ModelMesh& mesh) {
+bool Ps4BspGpuMesh::upload(const bsp::ModelMesh& mesh, GLenum usage) {
     if (mesh.vertices.empty() || mesh.indices.empty() ||
         mesh.vertices.size() > 65535u ||
         mesh.indices.size() > static_cast<size_t>(std::numeric_limits<GLsizei>::max())) {
@@ -19,6 +19,25 @@ bool Ps4BspGpuMesh::upload(const bsp::ModelMesh& mesh) {
     for (uint32_t index : mesh.indices) {
         if (index >= mesh.vertices.size() || index > 65535u) return false;
         indices.push_back(static_cast<uint16_t>(index));
+    }
+
+    if (ready()) {
+        glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer_);
+        glBufferData(GL_ARRAY_BUFFER,
+                     static_cast<GLsizeiptr>(mesh.vertices.size() * sizeof(bsp::Vec3)),
+                     mesh.vertices.data(), usage);
+        bool ok = glGetError() == GL_NO_ERROR;
+        if (ok) {
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer_);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                         static_cast<GLsizeiptr>(indices.size() * sizeof(uint16_t)),
+                         indices.data(), usage);
+            ok = glGetError() == GL_NO_ERROR;
+        }
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+        if (ok) index_count_ = static_cast<GLsizei>(indices.size());
+        return ok;
     }
 
     GLuint new_vertex_buffer = 0;
@@ -34,14 +53,14 @@ bool Ps4BspGpuMesh::upload(const bsp::ModelMesh& mesh) {
     glBindBuffer(GL_ARRAY_BUFFER, new_vertex_buffer);
     glBufferData(GL_ARRAY_BUFFER,
                  static_cast<GLsizeiptr>(mesh.vertices.size() * sizeof(bsp::Vec3)),
-                 mesh.vertices.data(), GL_STATIC_DRAW);
+                 mesh.vertices.data(), usage);
     bool ok = glGetError() == GL_NO_ERROR;
 
     if (ok) {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, new_index_buffer);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER,
                      static_cast<GLsizeiptr>(indices.size() * sizeof(uint16_t)),
-                     indices.data(), GL_STATIC_DRAW);
+                     indices.data(), usage);
         ok = glGetError() == GL_NO_ERROR;
     }
 
