@@ -8,6 +8,8 @@ class PhysicsGun {
 public:
     explicit PhysicsGun(SandboxWorld& world) : world_(world) {}
 
+    bool grab_from_view(const SpawnVector3& eye_position, const SpawnVector3& forward,
+                        float trace_distance, float hold_distance);
     bool grab(SpawnedEntityHandle handle, const SpawnVector3& eye_position,
               const SpawnVector3& forward, float distance);
     bool update(const SpawnVector3& eye_position, const SpawnVector3& forward);
