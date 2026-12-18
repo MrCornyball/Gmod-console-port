@@ -220,3 +220,6 @@ A first solid-color GLSL ES 1.00 shader pair now exists under `assets/shaders/ps
 ### Top-level PS4 game lifecycle
 
 `Ps4SandboxGame` now joins the initial-user/pad bootstrap, BSP map loading, composed Piglet graphics, gameplay frame tick, and frame presentation. The executable can construct it, call `start("maps/gm_construct.bsp", vertex_shader_entry, fragment_shader_entry)`, then drive `frame(delta_seconds)` until it returns false; `stop()` releases graphics before gameplay/map resources. This is an integration class and build archive, not a `main()` entry point or PKG. It still requires shader binaries registered in the precompiled shader table, packaged map/assets, final link libraries, and on-console validation.
+
+
+The custom shader compilation helper now also emits `ps4_custom_shader_table.cpp`, defining the same `scePrecompiledShaderEntries` ABI used by the OpenOrbis Piglet sample, with names `world_solid/v_1.vert` and `world_solid/f_1.frag` and MD5 metadata for each blob. This generated translation unit must be included in the final executable's link so the custom names are discoverable. The OpenOrbis sample's precompiled shader library also defines this symbol; the final link must deliberately select the custom table rather than accidentally using only the stock table. This registration/link behavior has not yet been proven on hardware.
