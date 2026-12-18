@@ -46,36 +46,15 @@ jobs:
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
-      - name: Build controller-input test PKG
-        run: bash scripts/build-ps4-smoke-test.sh
-      - name: Build graphics and input test PKG
-        run: bash scripts/build-ps4-graphics-test.sh
-      - name: Build software 3D scene test PKG
-        run: bash scripts/build-ps4-scene-test.sh
-      - name: Upload software 3D scene test
+      - name: Upload PS4 Source SDK mathlib archive
         uses: actions/upload-artifact@v4
         with:
-          name: GMod-PS4-Software-3D-Scene-Test
-          path: artifacts/GMod-PS4-Software-3D-Scene-Test.pkg
+          name: SourceSDK-mathlib-PS4
+          path: ${{ runner.temp }}/sourcesdk-ps4-mathlib/libmathlib_ps4.a
           if-no-files-found: error
-      - name: Upload controller-input test
+      - name: Upload PS4 portable Tier1 archive
         uses: actions/upload-artifact@v4
         with:
-          name: GMod-PS4-Controller-Input-Test
-          path: artifacts/GMod-PS4-Controller-Input-Test.pkg
+          name: SourceSDK-tier1-portable-PS4
+          path: ${{ runner.temp }}/sourcesdk-ps4-tier1/libtier1_portable_ps4.a
           if-no-files-found: error
-      - name: Upload graphics and input test
-        uses: actions/upload-artifact@v4
-        with:
-          name: GMod-PS4-Graphics-Input-Test
-          path: artifacts/GMod-PS4-Graphics-Input-Test.pkg
-          if-no-files-found: error
-
-      - name: Publish diagnostic PKG release
-        if: startsWith(github.ref, 'refs/tags/diagnostic-v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" artifacts/*.pkg \
-            --title "PS4 diagnostic packages $GITHUB_REF_NAME" \
-            --generate-notes
