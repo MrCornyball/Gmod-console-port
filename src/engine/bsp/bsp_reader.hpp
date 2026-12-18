@@ -12,6 +12,7 @@ struct Vec3 { float x=0.0f, y=0.0f, z=0.0f; };
 struct Plane { Vec3 normal; float distance=0.0f; std::int32_t type=0; };
 struct BrushSide { std::uint16_t plane_index=0; std::int16_t texinfo=-1, dispinfo=-1; std::uint16_t bevel=0; };
 struct Brush { std::int32_t first_side=0, side_count=0, contents=0; };
+struct Model { Vec3 mins, maxs, origin; std::int32_t head_node=-1, first_face=0, face_count=0; };
 struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_angles=false; };
 class Document {
 public:
@@ -27,6 +28,9 @@ public:
  const std::vector<Plane>& planes() const { return planes_; }
  const std::vector<BrushSide>& brush_sides() const { return brush_sides_; }
  const std::vector<Brush>& brushes() const { return brushes_; }
+ const std::vector<Model>& models() const { return models_; }
+ bool has_world_model() const { return !models_.empty(); }
+ const Model* world_model() const { return models_.empty()?nullptr:&models_[0]; }
  std::size_t parsed_face_count() const { return parsed_face_count_; }
 private:
  std::int32_t version_=0, revision_=0;
@@ -39,5 +43,6 @@ private:
  std::vector<Plane> planes_;
  std::vector<BrushSide> brush_sides_;
  std::vector<Brush> brushes_;
+ std::vector<Model> models_;
 };
 } } // namespace sandbox::bsp
