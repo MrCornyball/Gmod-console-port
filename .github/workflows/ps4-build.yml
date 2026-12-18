@@ -48,6 +48,7 @@ on:
       - "scripts/build-ps4-sandbox-graphics.sh"
       - "scripts/build-ps4-sandbox-game.sh"
       - "scripts/build-ps4-sandbox-executable.sh"
+      - "scripts/package-ps4-sandbox.sh"
       - "src/game/raw_pad_input.hpp"
       - "src/game/ps4_pad_input.hpp"
       - "src/game/ps4_pad_input.cpp"
@@ -126,6 +127,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang-12 lld-12 llvm-12 libc++-14-dev make curl tar libicu70 libssl3
+      - name: Validate PS4 packaging scripts
+        run: bash -n scripts/build-ps4-sandbox-executable.sh scripts/package-ps4-sandbox.sh
       - name: Install OpenOrbis PS4 toolchain
         shell: bash
         run: |
