@@ -12,6 +12,9 @@ on:
       - "src/**"
       - "scripts/test-sandbox-registry.sh"
       - "scripts/build-sandbox-registry-ps4.sh"
+      - "scripts/test-spawn-menu-model.sh"
+      - "scripts/build-spawn-menu-model-ps4.sh"
+      - "tests/spawn_menu_model_test.cpp"
       - "tests/sandbox_registry_test.cpp"
       - "tests/**"
       - "scripts/build-bsp-reader-ps4.sh"
@@ -37,6 +40,8 @@ jobs:
         run: bash scripts/test-player-controller.sh
       - name: Run sandbox registry unit tests
         run: bash scripts/test-sandbox-registry.sh
+      - name: Run spawn menu model unit tests
+        run: bash scripts/test-spawn-menu-model.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
@@ -62,12 +67,20 @@ jobs:
         run: bash scripts/build-player-controller-ps4.sh
       - name: Compile sandbox registry for PS4
         run: bash scripts/build-sandbox-registry-ps4.sh
+      - name: Compile spawn menu model for PS4
+        run: bash scripts/build-spawn-menu-model-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload PS4 spawn menu model archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpawnMenuModel-PS4
+          path: ${{ runner.temp }}/spawn-menu-model-ps4/libspawn_menu_model_ps4.a
+          if-no-files-found: error
       - name: Upload PS4 sandbox registry archive
         uses: actions/upload-artifact@v4
         with:
