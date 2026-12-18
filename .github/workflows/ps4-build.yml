@@ -12,6 +12,7 @@ on:
       - "scripts/build-ps4-*-test.sh"
       - "scripts/prepare-sourcesdk-minimal.sh"
       - "scripts/build-sourcesdk-ps4-probe.sh"
+      - "scripts/build-sourcesdk-mathlib-ps4.sh"
       - ".github/workflows/ps4-build.yml"
 jobs:
   build-native-tests:
@@ -40,6 +41,8 @@ jobs:
           echo "/usr/lib/llvm-12/bin" >> "$GITHUB_PATH"
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
+      - name: Compile Source SDK mathlib for PS4
+        run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Build controller-input test PKG
         run: bash scripts/build-ps4-smoke-test.sh
       - name: Build graphics and input test PKG
