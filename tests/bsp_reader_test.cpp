@@ -44,6 +44,8 @@ int main() {
  assert(doc.parsed_face_count()==1);
  assert(doc.planes().size()==1 && doc.brush_sides().size()==1 && doc.brushes().size()==1);
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
+ assert(doc.point_inside_brush(0,sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
+ assert(!doc.point_inside_brush(0,sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
  assert(doc.triangle_indices().size()==3);
  assert(doc.triangle_indices()[0]==0 && doc.triangle_indices()[1]==1 && doc.triangle_indices()[2]==2);
  assert(doc.vertices()[0].x==1.5f && doc.vertices()[0].y==-2.0f && doc.vertices()[0].z==9.25f);
