@@ -223,3 +223,10 @@ A first solid-color GLSL ES 1.00 shader pair now exists under `assets/shaders/ps
 
 
 The custom shader compilation helper now also emits `ps4_custom_shader_table.cpp`, defining the same `scePrecompiledShaderEntries` ABI used by the OpenOrbis Piglet sample, with names `world_solid/v_1.vert` and `world_solid/f_1.frag` and MD5 metadata for each blob. This generated translation unit must be included in the final executable's link so the custom names are discoverable. The OpenOrbis sample's precompiled shader library also defines this symbol; the final link must deliberately select the custom table rather than accidentally using only the stock table. This registration/link behavior has not yet been proven on hardware.
+
+
+### PS4 executable entry point and link stage
+
+`src/platform/ps4/main.cpp` now provides a minimal process entry point: it constructs `Ps4SandboxGame`, requests `maps/gm_construct.bsp` and the custom `world_solid/v_1.vert` / `world_solid/f_1.frag` shader entries, then drives the game at a bounded 60 Hz frame delta while yielding with `sceKernelUsleep`. The executable build script compiles that entry point, collects the previously cross-compiled archives and BSP reader object, links with the OpenOrbis linker script and platform libraries, then invokes `create-fself` to emit an `EBOOT.BIN`.
+
+This is currently a link/package pipeline experiment, not a usable release: it still needs a valid custom shader table and compatible shader binaries, the `gm_construct.bsp` content file in the app package, metadata/icon assets, and a full on-console startup/rendering test. CI link success would prove symbol resolution and executable generation only; it would not prove that the game starts or renders correctly.
