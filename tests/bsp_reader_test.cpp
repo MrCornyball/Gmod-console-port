@@ -14,7 +14,7 @@ static void putfloat(std::vector<std::uint8_t>& b,std::size_t p,float v) { std::
 int main() {
  std::vector<std::uint8_t> b(sandbox::bsp::kHeaderSize+1024,0);
  std::memcpy(b.data(),"VBSP",4); put32(b,4,20);
- const std::string e="{\n\"classname\" \"worldspawn\"\n}\n{\n\"classname\" \"info_player_start\"\n\"origin\" \"12 34 56\"\n\"angles\" \"0 90 0\"\n}\n"
+ const std::string e="{\n\"classname\" \"worldspawn\"\n}\n{\n\"classname\" \"info_player_start\"\n\"origin\" \"12 34 56\"\n\"angles\" \"0 90 0\"\n}\n";
  const std::size_t off=sandbox::bsp::kHeaderSize;
  std::memcpy(b.data()+off,e.c_str(),e.size()+1);
  put32(b,8,static_cast<std::uint32_t>(off)); put32(b,12,static_cast<std::uint32_t>(e.size()+1));
