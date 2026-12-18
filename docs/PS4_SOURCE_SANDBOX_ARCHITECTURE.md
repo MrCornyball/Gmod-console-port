@@ -230,3 +230,8 @@ The custom shader compilation helper now also emits `ps4_custom_shader_table.cpp
 `src/platform/ps4/main.cpp` now provides a minimal process entry point: it constructs `Ps4SandboxGame`, requests `maps/gm_construct.bsp` and the custom `world_solid/v_1.vert` / `world_solid/f_1.frag` shader entries, then drives the game at a bounded 60 Hz frame delta while yielding with `sceKernelUsleep`. The executable build script compiles that entry point, collects the previously cross-compiled archives and BSP reader object, links with the OpenOrbis linker script and platform libraries, then invokes `create-fself` to emit an `EBOOT.BIN`.
 
 This is currently a link/package pipeline experiment, not a usable release: it still needs a valid custom shader table and compatible shader binaries, the `gm_construct.bsp` content file in the app package, metadata/icon assets, and a full on-console startup/rendering test. CI link success would prove symbol resolution and executable generation only; it would not prove that the game starts or renders correctly.
+
+
+### PS4 PKG packaging script
+
+`scripts/package-ps4-sandbox.sh` now creates the app directory layout, copies the BSP map and icon, generates `sce_sys/param.sfo`, rebuilds the executable with a supplied custom shader table, and invokes OpenOrbis `create-gp4` / `PkgTool.Core pkg_build`. It deliberately refuses to package without all three external assets: `PS4_MAP_BSP`, `PS4_ICON_PNG`, and `PS4_SHADER_TABLE_CPP`. The shader table must come from the experimental compiler pipeline and the icon must be a real 512x512 PNG. The user's uploaded BSP has not been inserted into the repository or CI runner, so no PKG is generated yet.
