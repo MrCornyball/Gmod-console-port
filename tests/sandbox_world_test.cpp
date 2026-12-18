@@ -50,6 +50,15 @@ int main() {
     assert(world.remove_entity(handle));
     assert(world.entity_count() == 0 && !world.find(handle));
 
+    SpawnedEntityHandle hit_handle = 0;
+    float hit_distance = 0.0f;
+    assert(world.spawn_model("models/props/target.mdl", {100,0,0}, hit_handle));
+    assert(world.raycast({0,0,0}, {2,0,0}, 200, handle, &hit_distance));
+    assert(handle == hit_handle);
+    assert(std::fabs(hit_distance-92.0f)<0.001f);
+    assert(!world.raycast({0,100,0}, {1,0,0}, 200, handle));
+    assert(!world.raycast({0,0,0}, {0,0,0}, 200, handle));
+
     FloorCollision floor;
     SandboxWorld collision_world(&floor);
     assert(collision_world.spawn_model("models/props/barrel.mdl", {0,0,9}, handle));
