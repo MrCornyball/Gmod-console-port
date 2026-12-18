@@ -70,10 +70,14 @@ done
   -lSceRtc -lScePad -lSceUserService "$OO_PS4_TOOLCHAIN/lib/crt1.o" \
   -o "$out/sandbox.elf"
 
-create_fself="$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
-[[ -x "$create_fself" ]] || { echo "Missing OpenOrbis create-fself: $create_fself" >&2; exit 1; }
-"$create_fself" -in="$out/sandbox.elf" -out="$out/eboot.bin" \
-  --eboot "eboot.bin" --paid 0x3800000000000035 \
-  --authinfo "000000000000000000000000001C004000FF000000000080000000000000000000000000000000000000008000400040000000000000008000000000000000080040FFFF000000F000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-test -s "$out/eboot.bin"
-echo "Linked PS4 sandbox ELF and generated EBOOT.BIN in $out"
+if [[ -n "${PS4_SHADER_TABLE_CPP:-}" ]]; then
+  create_fself="$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
+  [[ -x "$create_fself" ]] || { echo "Missing OpenOrbis create-fself: $create_fself" >&2; exit 1; }
+  "$create_fself" -in="$out/sandbox.elf" -out="$out/eboot.bin" \
+    --eboot "eboot.bin" --paid 0x3800000000000035 \
+    --authinfo "000000000000000000000000001C004000FF000000000080000000000000000000000000000000000000008000400040000000000000008000000000000000080040FFFF000000F000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  test -s "$out/eboot.bin"
+  echo "Linked PS4 sandbox ELF and generated EBOOT.BIN in $out"
+else
+  echo "Linked PS4 sandbox ELF in $out (link-only: no custom shader table, so no EBOOT was emitted)."
+fi
