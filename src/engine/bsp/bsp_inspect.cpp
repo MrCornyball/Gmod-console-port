@@ -19,7 +19,7 @@ int main(int argc,char** argv) {
  std::cout<<"File bytes: "<<bytes.size()<<"\n";
  std::cout<<"Populated lumps: "<<populated<<"/"<<sandbox::bsp::kLumpCount<<"\n";
  std::cout<<"Entity bytes: "<<doc.entities().size()<<"\n";
- std::cout<<"Player spawn points: "<<doc.player_spawns().size()<<"\n";
+ std::cout<<"Player spawn points: "<<doc.player_spawns().size()<<"\n";\n if(doc.has_world_model()) {\n  sandbox::bsp::ModelMesh world_mesh;\n  if(doc.extract_model_mesh(0,world_mesh)) {\n   std::cout<<"World model mesh vertices: "<<world_mesh.vertices.size()<<"\\n";\n   std::cout<<"World model mesh triangles: "<<world_mesh.indices.size()/3<<"\\n";\n   std::cout<<"World model bounds: ["<<world_mesh.mins.x<<", "<<world_mesh.mins.y<<", "<<world_mesh.mins.z<<"] to ["<<world_mesh.maxs.x<<", "<<world_mesh.maxs.y<<", "<<world_mesh.maxs.z<<"]\\n";\n  }\n }
  for(std::size_t i=0;i<doc.player_spawns().size();++i) {
   const auto& s=doc.player_spawns()[i];
   std::cout<<"spawn["<<i<<"] origin "<<s.origin[0]<<" "<<s.origin[1]<<" "<<s.origin[2];
