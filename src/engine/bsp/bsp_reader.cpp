@@ -2,12 +2,17 @@
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
 namespace sandbox { namespace bsp { namespace {
 std::uint32_t read_u32(const std::uint8_t* p) {
  return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1])<<8) |
  (static_cast<std::uint32_t>(p[2])<<16) | (static_cast<std::uint32_t>(p[3])<<24);
 }
 std::int32_t read_i32(const std::uint8_t* p) { return static_cast<std::int32_t>(read_u32(p)); }
+float read_f32(const std::uint8_t* p) {
+ const std::uint32_t bits=read_u32(p); float value=0.0f;
+ std::memcpy(&value,&bits,sizeof(value)); return value;
+}
 bool parse_vector(const std::string& s,float out[3]) {
  const char* p=s.c_str(); char* end=nullptr;
  for(int i=0;i<3;++i) {
@@ -61,7 +66,7 @@ bool extract_spawns(const std::string& text,std::vector<SpawnPoint>& out) {
 } // namespace
 bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* error) {
  const auto fail=[error](const char* m){ if(error)*error=m; return false; };
- version_=revision_=0; entities_.clear(); player_spawns_.clear(); lumps_.fill(Lump{});
+ version_=revision_=0; entities_.clear(); player_spawns_.clear(); vertices_.clear(); lumps_.fill(Lump{});
  if(!bytes) return fail("null BSP data");
  if(size<kHeaderSize) return fail("truncated BSP header");
  if(std::memcmp(bytes,"VBSP",4)!=0) return fail("invalid BSP identifier");
@@ -76,6 +81,16 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
   lumps_[i]=l;
  }
  revision_=read_i32(bytes+8+kLumpCount*16);
+ const Lump& vertex_lump=lumps_[3];
+ if(vertex_lump.length%12!=0) return fail("vertex lump length is not a multiple of 12");
+ const std::size_t vertex_count=static_cast<std::size_t>(vertex_lump.length)/12;
+ vertices_.reserve(vertex_count);
+ for(std::size_t i=0;i<vertex_count;++i) {
+  const std::uint8_t* v=bytes+vertex_lump.offset+i*12;
+  Vec3 point{read_f32(v),read_f32(v+4),read_f32(v+8)};
+  if(!std::isfinite(point.x)||!std::isfinite(point.y)||!std::isfinite(point.z)) return fail("vertex lump contains non-finite coordinate");
+  vertices_.push_back(point);
+ }
  const Lump& ent=lumps_[0];
  if(ent.length) {
   const char* data=reinterpret_cast<const char*>(bytes+ent.offset);
