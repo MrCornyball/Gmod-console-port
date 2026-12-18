@@ -19,11 +19,15 @@ public:
  const std::string& entities() const { return entities_; }
  const std::vector<SpawnPoint>& player_spawns() const { return player_spawns_; }
  const std::vector<Vec3>& vertices() const { return vertices_; }
+ const std::vector<std::uint32_t>& triangle_indices() const { return triangle_indices_; }
+ std::size_t parsed_face_count() const { return parsed_face_count_; }
 private:
  std::int32_t version_=0, revision_=0;
  std::array<Lump,kLumpCount> lumps_{};
  std::string entities_;
  std::vector<SpawnPoint> player_spawns_;
  std::vector<Vec3> vertices_;
+ std::vector<std::uint32_t> triangle_indices_;
+ std::size_t parsed_face_count_=0;
 };
 } } // namespace sandbox::bsp
