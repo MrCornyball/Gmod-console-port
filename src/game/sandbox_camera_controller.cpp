@@ -1,5 +1,6 @@
 #include "sandbox_camera_controller.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace sandbox { namespace game {
@@ -7,7 +8,7 @@ namespace sandbox { namespace game {
 SandboxCameraController::SandboxCameraController(SandboxCameraConfig config)
     : config_(config) {}
 
-bool SandboxCameraController::update(const PlayerState& player,
+bool SandboxCameraController::update(PlayerState& player,
                                      const MappedControllerInput& input,
                                      SandboxCamera& out_camera) {
     const float values[] = {player.position.x,player.position.y,player.position.z,
@@ -35,7 +36,7 @@ bool SandboxCameraController::update(const PlayerState& player,
         !std::isfinite(camera.forward.x) || !std::isfinite(camera.forward.y) ||
         !std::isfinite(camera.forward.z)) return false;
     // Commit orientation only after all output values pass validation.
-    const_cast<PlayerState&>(player).yaw_radians = yaw;
+    player.yaw_radians = yaw;
     pitch_radians_ = pitch;
     out_camera = camera;
     return true;
