@@ -77,3 +77,15 @@ elif "PLATFORM_PS4" in old:
 else:
     header.write_text(source[:start] + new + source[end:])
     print("Applied PS4-width-safe interlocked integer implementation")
+
+bitbuf = Path(__import__("os").environ["RUNNER_TEMP"]) / "sourcesdk-minimal/public/tier1/bitbuf.h"
+bitbuf_source = bitbuf.read_text()
+old_float_bits = """\tlong intVal;\n\n\tstatic_assert(sizeof(long) == sizeof(float));\n\tstatic_assert(sizeof(float) == 4);\n\n\tintVal = *((long*)&val);\n\tWriteUBitLong( intVal, 32 );"""
+new_float_bits = """\tint intVal;\n\n\tstatic_assert(sizeof(int) == sizeof(float));\n\tstatic_assert(sizeof(float) == 4);\n\n\tintVal = *((int*)&val);\n\tWriteUBitLong( intVal, 32 );"""
+if old_float_bits in bitbuf_source:
+    bitbuf.write_text(bitbuf_source.replace(old_float_bits, new_float_bits, 1))
+    print("Patched bitbuf float serialization to use 32-bit int on PS4")
+elif new_float_bits in bitbuf_source:
+    print("PS4 bitbuf float serialization patch already applied")
+else:
+    raise SystemExit("Could not locate expected bf_write::WriteBitFloat ABI assumption")
