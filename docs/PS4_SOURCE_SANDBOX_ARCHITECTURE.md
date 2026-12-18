@@ -70,6 +70,13 @@ The input is currently a platform-neutral action state. The actual PS4 pad polli
 
 The loop receives camera pose and semantic button states from its caller. It does not itself poll the DualShock, calculate a rendered camera, draw the HUD, load a map, or provide a complete game executable.
 
+
+### Camera orientation from controller look input
+
+`src/game/sandbox_camera_controller.*` consumes the existing mapped right-stick yaw/pitch deltas, updates player yaw, clamps vertical look, and computes a camera eye position and normalized forward direction from player position and orientation. This gives the menu and physics-gun systems a consistent camera pose. Host tests cover yaw wrapping, pitch limits, and invalid input; CI cross-compiles it for PS4.
+
+The camera controller is ready to be called by a platform input/game frame adapter, but the PS4 pad polling and final rendered camera/HUD are still not wired to a running executable.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
