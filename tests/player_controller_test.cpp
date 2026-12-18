@@ -1,4 +1,5 @@
 #include "../src/game/player_controller.hpp"
+#include "../src/game/controller_input.hpp"
 #include <cassert>
 #include <cmath>
 class EmptyWorld final:public sandbox::game::IPlayerCollision{public:bool trace(const sandbox::bsp::Vec3&,const sandbox::bsp::Vec3&,const sandbox::bsp::Vec3&,sandbox::bsp::TraceResult&)const override{return false;}};
@@ -29,5 +30,13 @@ int main(){
  assert(c.step(p,{1,0,false},world,1.0f/60));
  for(int frame=0;frame<120;++frame)assert(c.step(p,{1,0,false},world,1.0f/60));
  assert(p.position.x<=84.02f);assert(std::fabs(p.velocity.x)<0.001f);
+ sandbox::game::RawControllerState raw; sandbox::game::MappedControllerInput mapped;
+ raw.left_y=-1.0f;raw.right_x=1.0f;raw.right_y=1.0f;raw.jump=true;
+ assert(sandbox::game::map_controller_input(raw,{},1.0f/60.0f,1.40f,mapped));
+ assert(mapped.movement.forward>0.99f&&mapped.movement.jump);
+ assert(mapped.yaw_delta>0&&mapped.pitch_delta<0);
+ assert(std::fabs((1.40f+mapped.pitch_delta)-1.45f)<0.0001f);
+ raw={};raw.left_x=0.05f;assert(sandbox::game::map_controller_input(raw,{},1.0f/60.0f,0,mapped));assert(mapped.movement.right==0);
+ raw.left_x=std::nanf("");const auto prior=mapped;assert(!sandbox::game::map_controller_input(raw,{},1.0f/60.0f,0,mapped));assert(mapped.movement.right==prior.movement.right);
  return 0;
 }
