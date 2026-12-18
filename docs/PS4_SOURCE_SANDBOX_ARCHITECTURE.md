@@ -37,6 +37,12 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 
 `src/game/addon_manifest.*` now defines a versioned metadata structure and validates addon IDs, numeric semantic versions, game API compatibility, unique safe payload paths, lowercase SHA-256 fields, file-count limits, and package/file size limits. Payload extensions are allow-listed for scripts and content assets; native/executable formats are rejected. This is metadata validation only: archive extraction, actual SHA-256 computation, signature verification, atomic installation, network downloads, and the Workshop service are not implemented yet.
 
+### World-spawn and addon installation interfaces
+
+`src/game/spawn_service.*` now turns a selected registry ID into a world-adapter spawn request. It validates enabled definitions, spawnable categories, model paths, finite camera transforms, and a bounded spawn distance; it tracks the handles it created and only removes those owned handles. A fake-world test covers the request and removal behavior. The actual PS4 world/physics implementation is not connected yet, so this is the tested gameplay service boundary rather than proof of in-game spawning.
+
+`src/game/addon_installer.*` now checks that downloaded payloads exactly match the manifest file list and sizes, asks a platform-provided SHA-256 verifier to validate every file, and stages installation through a storage transaction interface. Any staging or commit failure triggers rollback. Host tests cover verification failures and rollback. PS4 filesystem transaction code, a real SHA-256 implementation, package archive parsing, digital signatures, network download, and Workshop hosting remain to be implemented.
+
 ## Runtime architecture
 
 Keep game logic behind narrow interfaces so the initial sandbox layer can be tested independently from the eventual engine backend.
