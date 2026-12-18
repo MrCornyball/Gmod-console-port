@@ -4,8 +4,10 @@ set -euo pipefail
 : "${OO_PS4_TOOLCHAIN:?OpenOrbis toolchain is required}"
 sdk_dir="$RUNNER_TEMP/sourcesdk-minimal"
 [[ -d "$sdk_dir/public/mathlib" ]] || { echo "Source SDK public math headers missing" >&2; exit 1; }
-compiler="$OO_PS4_TOOLCHAIN/bin/linux/clang++"
-[[ -x "$compiler" ]] || { echo "OpenOrbis clang++ missing: $compiler" >&2; exit 1; }
+# OpenOrbis ships the PS4 linker/SDK libraries, while its sample Makefiles use
+# the runner's clang/clang++ frontends with the PS4 target triple.
+compiler="$(command -v clang++ || true)"
+[[ -n "$compiler" ]] || { echo "clang++ compiler frontend missing from PATH" >&2; exit 1; }
 probe_dir="$RUNNER_TEMP/sourcesdk-ps4-probe"
 mkdir -p "$probe_dir"
 cat > "$probe_dir/sdk_header_probe.cpp" <<'CPP'
