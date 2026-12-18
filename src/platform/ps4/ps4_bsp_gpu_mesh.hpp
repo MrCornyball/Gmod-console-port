@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <orbis/Pigletv2VSH.h>
 
-#include "../../../engine/bsp/bsp_map_loader.hpp"
+#include "../../engine/bsp/bsp_map_loader.hpp"
 
 namespace sandbox { namespace platform {
 
