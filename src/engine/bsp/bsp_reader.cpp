@@ -18,7 +18,7 @@ bool parse_vector(const std::string& s,float out[3]) {
  for(int i=0;i<3;++i) {
   while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n') ++p;
   errno=0; float v=std::strtof(p,&end);
-  if(end==p||errno==ERANGE) return false;
+  if(end==p||errno==ERANGE||!std::isfinite(v)) return false;
   out[i]=v; p=end;
  }
  while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n') ++p;
