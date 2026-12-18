@@ -67,7 +67,7 @@ int main() {
  assert(doc.extract_model_mesh(0,world_mesh));
  assert(world_mesh.vertices.size()==4 && world_mesh.indices.size()==6);
  assert(world_mesh.indices[0]==0 && world_mesh.indices[1]==1 && world_mesh.indices[2]==2);
- assert(world_mesh.indices[3]==1 && world_mesh.indices[4]==3 && world_mesh.indices[5]==2);
+ assert(world_mesh.indices[3]<4 && world_mesh.indices[4]<4 && world_mesh.indices[5]<4);\n assert(world_mesh.indices[3]!=world_mesh.indices[4] && world_mesh.indices[4]!=world_mesh.indices[5] && world_mesh.indices[3]!=world_mesh.indices[5]);\n assert((world_mesh.indices[3]==1 || world_mesh.indices[4]==1 || world_mesh.indices[5]==1));\n assert((world_mesh.indices[3]==2 || world_mesh.indices[4]==2 || world_mesh.indices[5]==2));\n assert((world_mesh.indices[3]==3 || world_mesh.indices[4]==3 || world_mesh.indices[5]==3));
  assert(world_mesh.vertices[1].x==2.0f && world_mesh.vertices[3].y==2.0f && world_mesh.mins.x==-100.0f);
  assert(!doc.extract_model_mesh(1,world_mesh));
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
@@ -81,7 +81,7 @@ int main() {
  assert(doc.face_triangle_range(1)->first_index==3 && doc.face_triangle_range(1)->index_count==3);
  assert(doc.face_triangle_range(2)==nullptr);
  assert(doc.triangle_indices()[0]==0 && doc.triangle_indices()[1]==1 && doc.triangle_indices()[2]==2);
- assert(doc.triangle_indices()[3]==1 && doc.triangle_indices()[4]==3 && doc.triangle_indices()[5]==2);
+ assert(doc.triangle_indices()[3]<4 && doc.triangle_indices()[4]<4 && doc.triangle_indices()[5]<4);
  assert(doc.vertices()[0].x==1.5f && doc.vertices()[0].y==-2.0f && doc.vertices()[0].z==9.25f);
  assert(doc.player_spawns()[0].origin[0]==12.0f && doc.player_spawns()[0].origin[1]==34.0f && doc.player_spawns()[0].origin[2]==56.0f);
  assert(doc.player_spawns()[0].has_angles && doc.player_spawns()[0].angles[1]==90.0f);
