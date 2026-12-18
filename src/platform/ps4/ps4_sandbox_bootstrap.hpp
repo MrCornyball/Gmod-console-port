@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ps4_bsp_file_source.hpp"
+#include <orbis/UserService.h>
 #include "../../game/ps4_pad_input.hpp"
 #include "../../game/sandbox_application.hpp"
 
@@ -22,6 +23,8 @@ public:
 
     bool start(std::int32_t user_id, const std::string& map_path,
                std::string* error = nullptr);
+    bool start_for_initial_user(const std::string& map_path,
+                                std::string* error = nullptr);
     void stop();
     bool tick(float frame_seconds, game::SandboxFrameResult& result,
               game::SandboxCamera& camera);
