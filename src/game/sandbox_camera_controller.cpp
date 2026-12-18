@@ -30,8 +30,11 @@ bool SandboxCameraController::update(PlayerState& player,
     SandboxCamera camera;
     camera.eye_position = {player.position.x,player.position.y,
                            player.position.z+config_.eye_height};
-    camera.forward = {cos_pitch*std::cos(yaw),cos_pitch*std::sin(yaw),
-                      std::sin(pitch)};
+    camera.forward = {
+        static_cast<float>(cos_pitch*std::cos(static_cast<double>(yaw))),
+        static_cast<float>(cos_pitch*std::sin(static_cast<double>(yaw))),
+        static_cast<float>(std::sin(static_cast<double>(pitch)))
+    };
     if (!std::isfinite(camera.eye_position.z) ||
         !std::isfinite(camera.forward.x) || !std::isfinite(camera.forward.y) ||
         !std::isfinite(camera.forward.z)) return false;
