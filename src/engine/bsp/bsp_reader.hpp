@@ -8,6 +8,7 @@ namespace sandbox { namespace bsp {
 constexpr std::size_t kLumpCount = 64;
 constexpr std::size_t kHeaderSize = 4 + 4 + kLumpCount * 16 + 4;
 struct Lump { std::int32_t offset=0, length=0, version=0; std::uint32_t four_cc=0; };
+struct Vec3 { float x=0.0f, y=0.0f, z=0.0f; };
 struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_angles=false; };
 class Document {
 public:
@@ -17,10 +18,12 @@ public:
  std::int32_t revision() const { return revision_; }
  const std::string& entities() const { return entities_; }
  const std::vector<SpawnPoint>& player_spawns() const { return player_spawns_; }
+ const std::vector<Vec3>& vertices() const { return vertices_; }
 private:
  std::int32_t version_=0, revision_=0;
  std::array<Lump,kLumpCount> lumps_{};
  std::string entities_;
  std::vector<SpawnPoint> player_spawns_;
+ std::vector<Vec3> vertices_;
 };
 } } // namespace sandbox::bsp
