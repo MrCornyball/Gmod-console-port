@@ -1,0 +1,38 @@
+#pragma once
+
+#include "ps4_bsp_file_source.hpp"
+#include "../../game/ps4_pad_input.hpp"
+#include "../../game/sandbox_application.hpp"
+
+#include <cstdint>
+#include <memory>
+#include <string>
+
+namespace sandbox { namespace platform {
+
+// Owns the PS4 map source, DualShock adapter, and gameplay application.
+// The executable entry point supplies the active PS4 user ID and drives tick().
+class Ps4SandboxBootstrap {
+public:
+    explicit Ps4SandboxBootstrap(std::string content_root = "/app0");
+    ~Ps4SandboxBootstrap();
+
+    Ps4SandboxBootstrap(const Ps4SandboxBootstrap&) = delete;
+    Ps4SandboxBootstrap& operator=(const Ps4SandboxBootstrap&) = delete;
+
+    bool start(std::int32_t user_id, const std::string& map_path,
+               std::string* error = nullptr);
+    void stop();
+    bool tick(float frame_seconds, game::SandboxFrameResult& result,
+              game::SandboxCamera& camera);
+
+    bool ready() const { return static_cast<bool>(application_); }
+    game::SandboxApplication* application() { return application_.get(); }
+
+private:
+    Ps4BspFileSource files_;
+    game::Ps4PadInput pad_;
+    std::unique_ptr<game::SandboxApplication> application_;
+};
+
+} } // namespace sandbox::platform
