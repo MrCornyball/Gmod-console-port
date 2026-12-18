@@ -40,6 +40,7 @@ on:
       - "scripts/build-sandbox-session-ps4.sh"
       - "scripts/test-sandbox-application.sh"
       - "scripts/build-sandbox-application-ps4.sh"
+      - "scripts/build-ps4-sandbox-bootstrap.sh"
       - "src/game/raw_pad_input.hpp"
       - "src/game/ps4_pad_input.hpp"
       - "src/game/ps4_pad_input.cpp"
@@ -169,6 +170,8 @@ jobs:
         run: bash scripts/build-sandbox-session-ps4.sh
       - name: Compile sandbox application bootstrap for PS4
         run: bash scripts/build-sandbox-application-ps4.sh
+      - name: Compile complete PS4 startup bootstrap
+        run: bash scripts/build-ps4-sandbox-bootstrap.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
@@ -186,6 +189,12 @@ jobs:
         with:
           name: SandboxRuntime-PS4
           path: ${{ runner.temp }}/sandbox-runtime-ps4/libsandbox_runtime_ps4.a
+          if-no-files-found: error
+      - name: Upload PS4 startup bootstrap archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ps4SandboxBootstrap
+          path: ${{ runner.temp }}/ps4-sandbox-bootstrap/libps4_sandbox_bootstrap.a
           if-no-files-found: error
       - name: Upload PS4 sandbox application archive
         uses: actions/upload-artifact@v4
