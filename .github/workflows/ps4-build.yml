@@ -1,4 +1,4 @@
-name: PS4 native test PKGs
+name: PS4 Source SDK cross-compile
 # Rebuild the pinned SDK after PS4 ABI compatibility changes (including CRC alignment).
 permissions:
   contents: write
@@ -18,7 +18,7 @@ on:
       - "scripts/build-sourcesdk-tier1-ps4.sh"
       - ".github/workflows/ps4-build.yml"
 jobs:
-  build-native-tests:
+  build-source-sdk:
     runs-on: ubuntu-22.04
     steps:
       - name: Check out project
