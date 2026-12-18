@@ -2,7 +2,7 @@
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
-namespace sandbox::bsp { namespace {
+namespace sandbox { namespace bsp { namespace {
 std::uint32_t read_u32(const std::uint8_t* p) {
  return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1])<<8) |
  (static_cast<std::uint32_t>(p[2])<<16) | (static_cast<std::uint32_t>(p[3])<<24);
@@ -87,4 +87,4 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
  }
  return true;
 }
-} // namespace sandbox::bsp
+} } // namespace sandbox::bsp
