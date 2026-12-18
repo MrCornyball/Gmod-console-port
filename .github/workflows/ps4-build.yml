@@ -202,6 +202,13 @@ jobs:
           name: Ps4PigletGraphicsContext
           path: ${{ runner.temp }}/ps4-piglet-context/libps4_piglet_context.a
           if-no-files-found: error
+      - name: Upload PS4 precompiled shader lookup archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ps4PrecompiledShaderLookup
+          path: ${{ runner.temp }}/ps4-precompiled-shaders/libps4_precompiled_shaders.a
+          if-no-files-found: error
+      - name: Upload PS4 startup bootstrap archive
         uses: actions/upload-artifact@v4
         with:
           name: Ps4SandboxBootstrap
