@@ -21,7 +21,7 @@ sources=(
   utlbufferutil.cpp utlstring.cpp utlsymbol.cpp
 )
 flags=(
-  --target=x86_64-pc-freebsd12-elf -isysroot "$OO_PS4_TOOLCHAIN"
+  --target=x86_64-pc-freebsd12-elf -U__FreeBSD__ -isysroot "$OO_PS4_TOOLCHAIN"
   -isystem "$OO_PS4_TOOLCHAIN/include"
   -isystem "$OO_PS4_TOOLCHAIN/include/c++/v1"
   -isystem /usr/lib/llvm-14/include/c++/v1
