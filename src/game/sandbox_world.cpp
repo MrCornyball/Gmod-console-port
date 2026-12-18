@@ -36,6 +36,17 @@ bool SandboxWorld::spawn_model(const std::string& model_path,
     entity.handle = next_handle_++;
     entity.model_path = model_path;
     entity.position = position;
+    // Temporary collision/render bounds for the built-in Source prop set.
+    // These are conservative approximations until MDL collision meshes load.
+    if (model_path.find("wood_crate") != std::string::npos ||
+        model_path.find("crate") != std::string::npos) {
+        entity.half_extents = {16.0f, 16.0f, 16.0f};
+    } else if (model_path.find("oildrum") != std::string::npos ||
+               model_path.find("barrel") != std::string::npos) {
+        entity.half_extents = {12.0f, 12.0f, 18.0f};
+    } else if (model_path.find("chair") != std::string::npos) {
+        entity.half_extents = {12.0f, 12.0f, 22.0f};
+    }
     entities_.push_back(entity);
     out_handle = entity.handle;
     return true;
