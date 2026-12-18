@@ -87,6 +87,15 @@ int main() {
  assert(doc.point_in_solid_brushes(sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
  assert(!doc.point_in_solid_brushes(sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
  assert(!doc.point_in_solid_brushes(sandbox::bsp::Vec3{4.0f,0.0f,0.0f},0.01f,0u));
+ sandbox::bsp::TraceResult trace;
+ assert(doc.trace_hull(sandbox::bsp::Vec3{10.0f,0.0f,0.0f},sandbox::bsp::Vec3{0.0f,0.0f,0.0f},sandbox::bsp::Vec3{0.5f,0.5f,0.5f},1u,trace));
+ assert(trace.hit && !trace.start_solid && std::fabs(trace.fraction-0.449f)<0.0001f);
+ assert(std::fabs(trace.end_position.x-5.51f)<0.001f && trace.normal.x==1.0f && trace.brush_index==0);
+ assert(doc.trace_hull(sandbox::bsp::Vec3{4.0f,0.0f,0.0f},sandbox::bsp::Vec3{3.0f,0.0f,0.0f},sandbox::bsp::Vec3{0.0f,0.0f,0.0f},1u,trace));
+ assert(trace.start_solid && trace.all_solid && trace.fraction==0.0f);
+ assert(doc.trace_hull(sandbox::bsp::Vec3{4.0f,0.0f,0.0f},sandbox::bsp::Vec3{6.0f,0.0f,0.0f},sandbox::bsp::Vec3{0.0f,0.0f,0.0f},1u,trace));
+ assert(trace.start_solid && !trace.all_solid);
+ assert(!doc.trace_hull(sandbox::bsp::Vec3{10.0f,0.0f,0.0f},sandbox::bsp::Vec3{8.0f,0.0f,0.0f},sandbox::bsp::Vec3{0.0f,0.0f,0.0f},1u,trace));
  assert(doc.triangle_indices().size()==6);
  assert(doc.face_triangle_ranges().size()==2);
  assert(doc.face_triangle_range(0)!=nullptr);
