@@ -107,9 +107,9 @@ bool Ps4PigletContext::initialize(int width, int height) {
         return false;
     }
 
-    const OrbisPglWindow window = {
+    OrbisPglWindow window = {
         0, static_cast<khronos_uint32_t>(width),
-        static_cast<khronos_uint32_t>(height)
+        static_cast<khronos_uint32_t>(height), 0
     };
     const EGLint surface_attributes[] = {
         EGL_RENDER_BUFFER, EGL_BACK_BUFFER, EGL_NONE
