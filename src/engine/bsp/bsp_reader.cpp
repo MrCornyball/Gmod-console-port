@@ -204,6 +204,25 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
  }
  return true;
 }
+bool Document::model_triangle_range(std::size_t model_index,IndexRange& out) const {
+ if(model_index>=models_.size()) return false;
+ const Model& model=models_[model_index];
+ const std::size_t first_face=static_cast<std::size_t>(model.first_face);
+ const std::size_t face_count=static_cast<std::size_t>(model.face_count);
+ if(first_face>face_triangle_ranges_.size()||
+    face_count>face_triangle_ranges_.size()-first_face) return false;
+ if(face_count==0) { out=IndexRange{}; return true; }
+ const FaceTriangleRange& first=face_triangle_ranges_[first_face];
+ const FaceTriangleRange& last=face_triangle_ranges_[first_face+face_count-1];
+ if(first.first_index>triangle_indices_.size()||
+    last.first_index>triangle_indices_.size()||
+    last.index_count>triangle_indices_.size()-last.first_index) return false;
+ const std::size_t end=last.first_index+last.index_count;
+ if(end<first.first_index) return false;
+ out.first_index=first.first_index;
+ out.index_count=end-first.first_index;
+ return true;
+}
 bool Document::point_inside_brush(std::size_t brush_index,const Vec3& point,float epsilon) const {
  if(brush_index>=brushes_.size()||!std::isfinite(point.x)||!std::isfinite(point.y)||
     !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
