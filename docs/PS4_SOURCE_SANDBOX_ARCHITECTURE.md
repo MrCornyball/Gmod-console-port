@@ -18,10 +18,14 @@ The first playable milestone is deliberately small: one map, a controllable play
 
 ### Explicitly deferred
 - Multiplayer and networking.
-- Workshop/downloaded content.
 - Large maps and complex scripted NPC behavior.
 - Full original Garry's Mod compatibility.
 - User-supplied binary addons and unrestricted native plugins.
+
+### Spawn menu and Workshop-style content browser
+The game should have a GMod-inspired spawn menu, opened with a controller-friendly menu button. It will use searchable/category tabs such as Props, NPCs, Weapons, Tools, and Addons. Selecting an entry spawns it into the world; context actions can include favorite, inspect, and remove. The menu is driven by the same registry used by gameplay, so addons can register new entries without hard-coding menu pages.
+
+The game should also have an in-game Workshop-style browser, but it will be our own PS4-compatible addon service rather than assuming Steam Workshop works on PS4. It should list curated community addons with title, author, version, screenshots, compatibility, size, and changelog; support download, install, update, disable, uninstall, and favorites; and verify package hashes before installation. Downloaded addons are stored under the game's user-data directory and loaded only through the restricted addon API. The browser must show clear warnings and reject executable/native payloads. Offline play remains available: installed addons and the built-in spawn menu work without an internet connection. Actual hosting, moderation, and download endpoints will need to be built separately; the browser itself is not implemented yet.
 
 ## Runtime architecture
 
@@ -62,7 +66,7 @@ NPC definitions should specify model, health, faction, movement profile, and a s
 Begin with one bundled test environment and a minimal map manifest. Map loading must validate required assets, establish collision/world geometry, and place the player at a spawn point. The current BSP reader extracts model meshes, player spawn entities, convex brush collision, swept hull traces, and model triangle raycasts; visual BSP rendering, node/leaf traversal, displacement support, and full map integration remain unfinished.
 
 ### Addons
-Start with a data-driven manifest and Lua scripts loaded from a controlled addon directory. Expose a documented, versioned API for registering props, tools, weapons, NPC definitions, and menu categories. Scripts must run with restricted filesystem and native access. Binary plugins and full Workshop compatibility are out of scope for the first release.
+Start with a data-driven manifest and Lua scripts loaded from a controlled addon directory. Expose a documented, versioned API for registering props, tools, weapons, NPC definitions, and menu categories. Scripts must run with restricted filesystem and native access. The long-term Workshop-style browser installs signed/hashed data-and-script addon packages into this controlled directory; binary plugins and unrestricted native code remain unsupported.
 
 ## Implemented movement groundwork
 
