@@ -63,6 +63,13 @@ int main() {
  assert(doc.model_triangle_range(0,world_range));
  assert(world_range.first_index==0 && world_range.index_count==6);
  assert(!doc.model_triangle_range(1,world_range));
+ sandbox::bsp::RayHit hit;
+ assert(doc.raycast_model(0,sandbox::bsp::Vec3{1.5f,1.0f,10.0f},sandbox::bsp::Vec3{0.0f,0.0f,-2.0f},20.0f,hit));
+ assert(hit.face_index==1 && std::fabs(hit.distance-10.0f)<0.0001f);
+ assert(std::fabs(hit.position.z)<0.0001f && std::fabs(hit.normal.z)>0.99f);
+ assert(!doc.raycast_model(0,sandbox::bsp::Vec3{0.0f,0.0f,10.0f},sandbox::bsp::Vec3{0.0f,0.0f,-1.0f},20.0f,hit));
+ assert(!doc.raycast_model(0,sandbox::bsp::Vec3{1.5f,1.0f,10.0f},sandbox::bsp::Vec3{0.0f,0.0f,-1.0f},9.0f,hit));
+ assert(!doc.raycast_model(0,sandbox::bsp::Vec3{1.5f,1.0f,10.0f},sandbox::bsp::Vec3{0.0f,0.0f,0.0f},20.0f,hit));
  sandbox::bsp::ModelMesh world_mesh;
  assert(doc.extract_model_mesh(0,world_mesh));
  assert(world_mesh.vertices.size()==4 && world_mesh.indices.size()==6);
