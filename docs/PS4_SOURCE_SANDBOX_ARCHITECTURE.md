@@ -166,3 +166,10 @@ The current CI compiles Source SDK header/mathlib/Tier1 components only. The aud
 `src/platform/ps4/ps4_bsp_file_source.*` supplies the PS4-side POSIX file reader. It reads regular files from a configured content root (default `/app0`), checks the file size before allocation, handles interrupted reads, and rejects paths outside the map namespace. The intended packaged map location is `/app0/maps/<map>.bsp`.
 
 Host tests build a small valid BSP fixture and verify path traversal rejection, bounded reads, spawn-entity parsing, world-model extraction, and malformed/missing map handling. CI cross-compiles the PS4 file source and loader. This is now a real map-file loading and geometry extraction path, but the extracted mesh is not yet submitted to a graphics backend; BSP visibility, materials, lightmaps, displacement surfaces, and the running PS4 application/PKG remain unfinished.
+
+
+### Map-to-session application bootstrap
+
+`src/game/sandbox_application.*` now owns the startup sequence above the map loader and gameplay session. It loads a named BSP asset, creates the session only after parsing and world-mesh extraction succeed, and keeps the map document alive for the collision adapters that reference it. It exposes the extracted world mesh to the future renderer, forwards frame ticks to the session, rejects a second start while already running, and destroys the session before releasing map data on stop.
+
+The host integration test exercises map load, world geometry availability, player placement from the map's `info_player_start` entity, default spawn registry setup, a frame tick, duplicate-start rejection, and clean stop. CI also cross-compiles the application bootstrap for PS4. This is a map-to-gameplay startup coordinator, not yet the PS4 executable entry point: user initialization, pad open/close lifecycle, rendering, audio, title/menu UI, and PKG packaging still need platform integration.
