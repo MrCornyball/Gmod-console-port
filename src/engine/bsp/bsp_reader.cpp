@@ -223,6 +223,29 @@ bool Document::model_triangle_range(std::size_t model_index,IndexRange& out) con
  out.index_count=end-first.first_index;
  return true;
 }
+bool Document::extract_model_mesh(std::size_t model_index,ModelMesh& out) const {
+ IndexRange range;
+ if(!model_triangle_range(model_index,range)) return false;
+ if(range.first_index>triangle_indices_.size()||
+    range.index_count>triangle_indices_.size()-range.first_index) return false;
+ ModelMesh mesh;
+ mesh.mins=models_[model_index].mins;
+ mesh.maxs=models_[model_index].maxs;
+ std::vector<std::uint32_t> remap(vertices_.size(),UINT32_MAX);
+ mesh.indices.reserve(range.index_count);
+ for(std::size_t i=0;i<range.index_count;++i) {
+  const std::uint32_t source=triangle_indices_[range.first_index+i];
+  if(static_cast<std::size_t>(source)>=vertices_.size()) return false;
+  if(remap[source]==UINT32_MAX) {
+   if(mesh.vertices.size()>=static_cast<std::size_t>(UINT32_MAX)) return false;
+   remap[source]=static_cast<std::uint32_t>(mesh.vertices.size());
+   mesh.vertices.push_back(vertices_[source]);
+  }
+  mesh.indices.push_back(remap[source]);
+ }
+ out=std::move(mesh);
+ return true;
+}
 bool Document::point_inside_brush(std::size_t brush_index,const Vec3& point,float epsilon) const {
  if(brush_index>=brushes_.size()||!std::isfinite(point.x)||!std::isfinite(point.y)||
     !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
