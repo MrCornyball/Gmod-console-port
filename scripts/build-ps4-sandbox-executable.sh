@@ -18,6 +18,14 @@ flags=(--target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables
   -D_POSIX_C_SOURCE=200112L -D_LIBCPP_HAS_THREAD_API_PTHREAD
   -DPLATFORM_PS4 -DPS4 -DPOSIX -DLINUX -DGNUC -D_LINUX)
 "$clangxx" "${flags[@]}" -c "$ROOT/src/platform/ps4/main.cpp" -o "$out/main.o"
+custom_shader_objects=()
+if [[ -n "${PS4_SHADER_TABLE_CPP:-}" ]]; then
+  [[ -s "$PS4_SHADER_TABLE_CPP" ]] || { echo "Custom shader table not found: $PS4_SHADER_TABLE_CPP" >&2; exit 1; }
+  "$clangxx" "${flags[@]}" -c "$PS4_SHADER_TABLE_CPP" -o "$out/ps4_custom_shader_table.o"
+  custom_shader_objects+=("$out/ps4_custom_shader_table.o")
+else
+  echo "WARNING: no custom shader table supplied; the generated EBOOT cannot find the world_solid shader entries." >&2
+fi
 
 archives=(
   "$RUNNER_TEMP/ps4-bsp-map-loader/libps4_bsp_map_loader.a"
