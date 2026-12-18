@@ -66,7 +66,9 @@ int main() {
     SandboxApplication app(files,pad);
     std::string error;
     assert(!app.ready());
-    assert(!app.tick(1.0f/60.0f,*new SandboxFrameResult(),*new SandboxCamera()));
+    SandboxFrameResult result;
+    SandboxCamera camera;
+    assert(!app.tick(1.0f/60.0f,result,camera));
     assert(app.start("maps/gm_construct.bsp",&error));
     assert(error.empty() && app.ready());
     assert(app.map_asset()!=nullptr);
@@ -77,8 +79,6 @@ int main() {
     assert(app.session()->player().position.z==92.0f);
     assert(app.session()->registry().size()==3);
 
-    SandboxFrameResult result;
-    SandboxCamera camera;
     assert(app.tick(1.0f/60.0f,result,camera));
     assert(!app.start("maps/another.bsp",&error));
     assert(error=="sandbox application is already running");
