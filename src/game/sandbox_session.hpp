@@ -1,6 +1,5 @@
 #pragma once
 
-#include "ps4_pad_input.hpp"
 #include "sandbox_runtime.hpp"
 #include "sandbox_world.hpp"
 
