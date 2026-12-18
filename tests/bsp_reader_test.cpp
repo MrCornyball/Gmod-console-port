@@ -56,6 +56,12 @@ int main() {
  assert(doc.model_triangle_range(0,world_range));
  assert(world_range.first_index==0 && world_range.index_count==3);
  assert(!doc.model_triangle_range(1,world_range));
+ sandbox::bsp::ModelMesh world_mesh;
+ assert(doc.extract_model_mesh(0,world_mesh));
+ assert(world_mesh.vertices.size()==3 && world_mesh.indices.size()==3);
+ assert(world_mesh.indices[0]==0 && world_mesh.indices[1]==1 && world_mesh.indices[2]==2);
+ assert(world_mesh.vertices[1].x==2.0f && world_mesh.mins.x==-100.0f);
+ assert(!doc.extract_model_mesh(1,world_mesh));
  assert(doc.brushes()[0].first_side==0 && doc.brushes()[0].side_count==1 && doc.brushes()[0].contents==1);
  assert(doc.point_inside_brush(0,sandbox::bsp::Vec3{4.0f,0.0f,0.0f}));
  assert(!doc.point_inside_brush(0,sandbox::bsp::Vec3{6.0f,0.0f,0.0f}));
