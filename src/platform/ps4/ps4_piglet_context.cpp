@@ -135,7 +135,11 @@ bool Ps4PigletContext::initialize(int width, int height) {
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
     glDisable(GL_CULL_FACE);
-    return glGetError() == GL_NO_ERROR;
+    if (glGetError() != GL_NO_ERROR) {
+        shutdown();
+        return false;
+    }
+    return true;
 }
 
 bool Ps4PigletContext::present() {
