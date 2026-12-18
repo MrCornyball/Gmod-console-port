@@ -28,6 +28,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Run BSP reader unit tests
         run: bash scripts/test-bsp-reader.sh
+      - name: Run player controller unit tests
+        run: bash scripts/test-player-controller.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
@@ -49,12 +51,20 @@ jobs:
           echo "/usr/lib/llvm-12/bin" >> "$GITHUB_PATH"
       - name: Compile BSP reader for PS4
         run: bash scripts/build-bsp-reader-ps4.sh
+      - name: Compile player controller for PS4
+        run: bash scripts/build-player-controller-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload PS4 player controller archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayerController-PS4
+          path: ${{ runner.temp }}/player-controller-ps4/libplayer_controller_ps4.a
+          if-no-files-found: error
       - name: Upload PS4 Source SDK mathlib archive
         uses: actions/upload-artifact@v4
         with:
