@@ -34,6 +34,9 @@ on:
       - "scripts/test-sandbox-input-adapter.sh"
       - "scripts/build-sandbox-input-adapter-ps4.sh"
       - "scripts/build-ps4-pad-input.sh"
+      - "scripts/test-sandbox-runtime.sh"
+      - "scripts/build-sandbox-runtime-ps4.sh"
+      - "src/game/raw_pad_input.hpp"
       - "src/game/ps4_pad_input.hpp"
       - "src/game/ps4_pad_input.cpp"
       - "tests/sandbox_input_adapter_test.cpp"
@@ -95,6 +98,8 @@ jobs:
         run: bash scripts/test-sandbox-camera-controller.sh
       - name: Run sandbox input adapter tests
         run: bash scripts/test-sandbox-input-adapter.sh
+      - name: Run integrated sandbox runtime tests
+        run: bash scripts/test-sandbox-runtime.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
@@ -144,12 +149,20 @@ jobs:
         run: bash scripts/build-sandbox-input-adapter-ps4.sh
       - name: Compile OpenOrbis PS4 pad input adapter
         run: bash scripts/build-ps4-pad-input.sh
+      - name: Compile integrated sandbox runtime for PS4
+        run: bash scripts/build-sandbox-runtime-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload integrated sandbox runtime archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: SandboxRuntime-PS4
+          path: ${{ runner.temp }}/sandbox-runtime-ps4/libsandbox_runtime_ps4.a
+          if-no-files-found: error
       - name: Upload PS4 DualShock input archive
         uses: actions/upload-artifact@v4
         with:
