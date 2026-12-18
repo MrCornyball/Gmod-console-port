@@ -13,6 +13,7 @@ on:
       - "scripts/prepare-sourcesdk-minimal.sh"
       - "scripts/build-sourcesdk-ps4-probe.sh"
       - "scripts/build-sourcesdk-mathlib-ps4.sh"
+      - "scripts/build-sourcesdk-tier1-ps4.sh"
       - ".github/workflows/ps4-build.yml"
 jobs:
   build-native-tests:
@@ -43,6 +44,8 @@ jobs:
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
+      - name: Compile portable Source SDK tier1 for PS4
+        run: bash scripts/build-sourcesdk-tier1-ps4.sh
       - name: Build controller-input test PKG
         run: bash scripts/build-ps4-smoke-test.sh
       - name: Build graphics and input test PKG
