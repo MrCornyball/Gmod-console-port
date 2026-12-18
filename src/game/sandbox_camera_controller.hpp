@@ -13,7 +13,7 @@ struct SandboxCameraConfig {
 class SandboxCameraController {
 public:
     explicit SandboxCameraController(SandboxCameraConfig config = SandboxCameraConfig{});
-    bool update(const PlayerState& player, const MappedControllerInput& input,
+    bool update(PlayerState& player, const MappedControllerInput& input,
                 SandboxCamera& out_camera);
     float pitch_radians() const { return pitch_radians_; }
 
