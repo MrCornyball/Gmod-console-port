@@ -17,12 +17,14 @@ struct FaceTriangleRange { std::size_t first_index=0, index_count=0; };
 struct IndexRange { std::size_t first_index=0, index_count=0; };
 struct ModelMesh { std::vector<Vec3> vertices; std::vector<std::uint32_t> indices; Vec3 mins, maxs; };
 struct RayHit { float distance=0.0f; Vec3 position, normal; std::size_t face_index=0; };
+struct TraceResult { float fraction=1.0f; Vec3 end_position, normal; std::size_t brush_index=static_cast<std::size_t>(-1); bool hit=false, start_solid=false, all_solid=false; };
 struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_angles=false; };
 class Document {
 public:
  bool parse(const std::uint8_t* bytes, std::size_t size, std::string* error=nullptr);
  bool point_inside_brush(std::size_t brush_index, const Vec3& point, float epsilon=0.01f) const;
  bool point_in_solid_brushes(const Vec3& point, float epsilon=0.01f, std::uint32_t contents_mask=1u) const;
+ bool trace_hull(const Vec3& start, const Vec3& end, const Vec3& half_extents, std::uint32_t contents_mask, TraceResult& out, float epsilon=0.01f) const;
  const Lump& lump(std::size_t index) const { return lumps_[index]; }
  std::int32_t version() const { return version_; }
  std::int32_t revision() const { return revision_; }
