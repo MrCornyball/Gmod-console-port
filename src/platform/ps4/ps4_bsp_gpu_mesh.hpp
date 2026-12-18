@@ -16,7 +16,7 @@ public:
 
     // Uploads the extracted world mesh. Source indices are narrowed only
     // after checking the vertex count and every index for GLES2 uint16 safety.
-    bool upload(const bsp::ModelMesh& mesh);
+    bool upload(const bsp::ModelMesh& mesh, GLenum usage = GL_STATIC_DRAW);
     void destroy();
 
     // Draws with an already-linked program whose position attribute accepts
