@@ -247,6 +247,60 @@ bool Document::extract_model_mesh(std::size_t model_index,ModelMesh& out) const 
  out=std::move(mesh);
  return true;
 }
+bool Document::raycast_model(std::size_t model_index,const Vec3& origin,const Vec3& direction,float max_distance,RayHit& out) const {
+ if(model_index>=models_.size()||!std::isfinite(origin.x)||!std::isfinite(origin.y)||
+    !std::isfinite(origin.z)||!std::isfinite(direction.x)||!std::isfinite(direction.y)||
+    !std::isfinite(direction.z)||!std::isfinite(max_distance)||max_distance<0.0f) return false;
+ const float direction_length=std::sqrt(direction.x*direction.x+direction.y*direction.y+direction.z*direction.z);
+ if(!std::isfinite(direction_length)||direction_length<=1.0e-8f) return false;
+ const Vec3 ray{direction.x/direction_length,direction.y/direction_length,direction.z/direction_length};
+ IndexRange model_range;
+ if(!model_triangle_range(model_index,model_range)) return false;
+ const Model& model=models_[model_index];
+ const std::size_t first_face=static_cast<std::size_t>(model.first_face);
+ const std::size_t face_count=static_cast<std::size_t>(model.face_count);
+ bool found=false;
+ RayHit nearest;
+ nearest.distance=max_distance;
+ for(std::size_t face_offset=0;face_offset<face_count;++face_offset) {
+  const std::size_t face_index=first_face+face_offset;
+  const FaceTriangleRange& face_range=face_triangle_ranges_[face_index];
+  if(face_range.first_index>triangle_indices_.size()||
+     face_range.index_count>triangle_indices_.size()-face_range.first_index) return false;
+  if(face_range.index_count%3!=0) return false;
+  for(std::size_t i=0;i<face_range.index_count;i+=3) {
+   const std::size_t base=face_range.first_index+i;
+   const std::uint32_t ia=triangle_indices_[base],ib=triangle_indices_[base+1],ic=triangle_indices_[base+2];
+   if(ia>=vertices_.size()||ib>=vertices_.size()||ic>=vertices_.size()) return false;
+   const Vec3& a=vertices_[ia]; const Vec3& b=vertices_[ib]; const Vec3& c=vertices_[ic];
+   const Vec3 e1{b.x-a.x,b.y-a.y,b.z-a.z};
+   const Vec3 e2{c.x-a.x,c.y-a.y,c.z-a.z};
+   const Vec3 p{ray.y*e2.z-ray.z*e2.y,ray.z*e2.x-ray.x*e2.z,ray.x*e2.y-ray.y*e2.x};
+   const float determinant=e1.x*p.x+e1.y*p.y+e1.z*p.z;
+   if(std::fabs(determinant)<1.0e-7f) continue;
+   const float inverse=1.0f/determinant;
+   const Vec3 tvec{origin.x-a.x,origin.y-a.y,origin.z-a.z};
+   const float u=(tvec.x*p.x+tvec.y*p.y+tvec.z*p.z)*inverse;
+   if(u<0.0f||u>1.0f) continue;
+   const Vec3 q{tvec.y*e1.z-tvec.z*e1.y,tvec.z*e1.x-tvec.x*e1.z,tvec.x*e1.y-tvec.y*e1.x};
+   const float v=(ray.x*q.x+ray.y*q.y+ray.z*q.z)*inverse;
+   if(v<0.0f||u+v>1.0f) continue;
+   const float distance=(e2.x*q.x+e2.y*q.y+e2.z*q.z)*inverse;
+   if(distance<0.0f||distance>nearest.distance) continue;
+   Vec3 normal{e1.y*e2.z-e1.z*e2.y,e1.z*e2.x-e1.x*e2.z,e1.x*e2.y-e1.y*e2.x};
+   const float normal_length=std::sqrt(normal.x*normal.x+normal.y*normal.y+normal.z*normal.z);
+   if(normal_length<=1.0e-8f) continue;
+   normal.x/=normal_length; normal.y/=normal_length; normal.z/=normal_length;
+   nearest.distance=distance;
+   nearest.position={origin.x+ray.x*distance,origin.y+ray.y*distance,origin.z+ray.z*distance};
+   nearest.normal=normal;
+   nearest.face_index=face_index;
+   found=true;
+  }
+ }
+ if(found) out=nearest;
+ return found;
+}
 bool Document::point_in_solid_brushes(const Vec3& point,float epsilon,std::uint32_t contents_mask) const {
  if(contents_mask==0u||!std::isfinite(point.x)||!std::isfinite(point.y)||
     !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
