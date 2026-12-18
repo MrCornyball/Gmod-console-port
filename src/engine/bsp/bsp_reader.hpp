@@ -1,0 +1,26 @@
+#pragma once
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+namespace sandbox::bsp {
+constexpr std::size_t kLumpCount = 64;
+constexpr std::size_t kHeaderSize = 4 + 4 + kLumpCount * 16 + 4;
+struct Lump { std::int32_t offset=0, length=0, version=0; std::uint32_t four_cc=0; };
+struct SpawnPoint { float origin[3]={0,0,0}; float angles[3]={0,0,0}; bool has_angles=false; };
+class Document {
+public:
+ bool parse(const std::uint8_t* bytes, std::size_t size, std::string* error=nullptr);
+ const Lump& lump(std::size_t index) const { return lumps_[index]; }
+ std::int32_t version() const { return version_; }
+ std::int32_t revision() const { return revision_; }
+ const std::string& entities() const { return entities_; }
+ const std::vector<SpawnPoint>& player_spawns() const { return player_spawns_; }
+private:
+ std::int32_t version_=0, revision_=0;
+ std::array<Lump,kLumpCount> lumps_{};
+ std::string entities_;
+ std::vector<SpawnPoint> player_spawns_;
+};
+} // namespace sandbox::bsp
