@@ -180,3 +180,10 @@ The host integration test exercises map load, world geometry availability, playe
 `src/platform/ps4/ps4_sandbox_bootstrap.*` now joins the PS4 pieces into one platform-owned startup object. The caller provides the active PS4 user ID and map path; the bootstrap opens the DualShock adapter, loads the BSP from the configured content root (default `/app0`), constructs the gameplay application/session, forwards frame ticks, and shuts down in safe ownership order. Failed map/session startup closes the pad and does not publish a running application. The object is cross-compiled in CI.
 
 The remaining executable work is now narrower but still essential: obtain the active user ID from PS4 user-service APIs, create the application entry point and frame/timing loop, initialize graphics/audio, render the loaded world mesh and UI, and package the app plus map/assets into a PKG. The bootstrap is not itself a bootable ELF or PKG.
+
+
+### PS4 graphics context foundation
+
+`src/platform/ps4/ps4_piglet_context.*` is the initial graphics backend foundation using the OpenOrbis Piglet EGL/OpenGL ES 2.0 runtime. It loads the Piglet and precompiled-shader modules, configures the PS4 graphics memory, creates an EGL window surface and ES 2.0 context with a depth/stencil buffer, enables depth testing, presents frames, and tears down partially initialized state safely. Its compile step is wired into CI.
+
+This is context and presentation setup only: it does not draw the BSP mesh yet. The next renderer step must load compatible PSSL shader binaries (the retail Piglet sample uses the precompiled shader library), upload the extracted world mesh, set the view/projection matrices, and submit depth-tested geometry. It must not assume runtime GLSL compilation is available on retail PS4.
