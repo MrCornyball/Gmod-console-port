@@ -38,6 +38,8 @@ on:
       - "scripts/build-sandbox-runtime-ps4.sh"
       - "scripts/test-sandbox-session.sh"
       - "scripts/build-sandbox-session-ps4.sh"
+      - "scripts/test-sandbox-application.sh"
+      - "scripts/build-sandbox-application-ps4.sh"
       - "src/game/raw_pad_input.hpp"
       - "src/game/ps4_pad_input.hpp"
       - "src/game/ps4_pad_input.cpp"
@@ -108,6 +110,8 @@ jobs:
         run: bash scripts/test-sandbox-runtime.sh
       - name: Run composed sandbox session tests
         run: bash scripts/test-sandbox-session.sh
+      - name: Run map-to-session application startup tests
+        run: bash scripts/test-sandbox-application.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
@@ -163,6 +167,8 @@ jobs:
         run: bash scripts/build-sandbox-runtime-ps4.sh
       - name: Compile composed sandbox session for PS4
         run: bash scripts/build-sandbox-session-ps4.sh
+      - name: Compile sandbox application bootstrap for PS4
+        run: bash scripts/build-sandbox-application-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
@@ -180,6 +186,12 @@ jobs:
         with:
           name: SandboxRuntime-PS4
           path: ${{ runner.temp }}/sandbox-runtime-ps4/libsandbox_runtime_ps4.a
+          if-no-files-found: error
+      - name: Upload PS4 sandbox application archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: SandboxApplication-PS4
+          path: ${{ runner.temp }}/sandbox-application-ps4/libsandbox_application_ps4.a
           if-no-files-found: error
       - name: Upload composed sandbox session archive
         uses: actions/upload-artifact@v4
