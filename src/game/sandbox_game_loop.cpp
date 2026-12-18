@@ -24,12 +24,12 @@ bool SandboxGameLoop::tick(PlayerState& player, const SandboxFrameInput& input,
 
     result.menu = spawn_menu_.update(input.spawn_menu, camera.eye_position,
                                      camera.forward);
-    if (!spawn_menu_.is_open()) {
-        result.physics_gun = physics_gun_.update(input.physics_gun,
-                                                 camera.eye_position,
-                                                 camera.forward,
-                                                 frame_seconds);
-    }
+    PhysicsGunInput physics_input = input.physics_gun;
+    if (spawn_menu_.is_open()) physics_input = PhysicsGunInput{};
+    result.physics_gun = physics_gun_.update(physics_input,
+                                             camera.eye_position,
+                                             camera.forward,
+                                             frame_seconds);
 
     accumulator_ += frame_seconds;
     if (!std::isfinite(accumulator_) || accumulator_ > 0.5f) return false;
