@@ -17,7 +17,6 @@ sources=(
   checksum_sha1.cpp diff.cpp generichash.cpp rangecheckedvar.cpp
   reliabletimer.cpp snappy.cpp snappy-sinksource.cpp
   snappy-stubs-internal.cpp sparsematrix.cpp splitstring.cpp
-  tokenreader.cpp uniqueid.cpp utlbinaryblock.cpp utlbuffer.cpp
   utlbufferutil.cpp utlstring.cpp utlsymbol.cpp
 )
 flags=(
