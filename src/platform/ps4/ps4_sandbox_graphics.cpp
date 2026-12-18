@@ -105,10 +105,10 @@ void Ps4SandboxGraphics::shutdown() {
         Ps4PrecompiledShaders::destroy_world_program(program_);
         mesh_.destroy();
         prop_mesh_.destroy();
-        prop_mesh_.destroy();
     } else {
         program_ = Ps4WorldPsslProgram{};
         mesh_.destroy();
+        prop_mesh_.destroy();
     }
     context_.shutdown();
 }
