@@ -33,6 +33,9 @@ on:
       - "scripts/build-sandbox-camera-controller-ps4.sh"
       - "scripts/test-sandbox-input-adapter.sh"
       - "scripts/build-sandbox-input-adapter-ps4.sh"
+      - "scripts/build-ps4-pad-input.sh"
+      - "src/game/ps4_pad_input.hpp"
+      - "src/game/ps4_pad_input.cpp"
       - "tests/sandbox_input_adapter_test.cpp"
       - "tests/sandbox_camera_controller_test.cpp"
       - "tests/sandbox_game_loop_test.cpp"
@@ -139,12 +142,20 @@ jobs:
         run: bash scripts/build-sandbox-camera-controller-ps4.sh
       - name: Compile sandbox input adapter for PS4
         run: bash scripts/build-sandbox-input-adapter-ps4.sh
+      - name: Compile OpenOrbis PS4 pad input adapter
+        run: bash scripts/build-ps4-pad-input.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload PS4 DualShock input archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ps4PadInput
+          path: ${{ runner.temp }}/ps4-pad-input/libps4_pad_input.a
+          if-no-files-found: error
       - name: Upload PS4 sandbox input adapter archive
         uses: actions/upload-artifact@v4
         with:
