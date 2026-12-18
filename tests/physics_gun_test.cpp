@@ -38,7 +38,17 @@ int main() {
     assert(world.find(handle)->frozen);
     assert(!gun.holding());
     assert(!world.apply_impulse(handle,{0,0,10}));
-    assert(world.set_frozen(handle,false));
+
+    // A frozen prop can be grabbed and released without accidentally unfreezing.
+    assert(gun.grab(handle,{0,0,0},{1,0,0},64));
+    assert(gun.release());
+    assert(world.find(handle)->frozen && !gun.holding());
+
+    // Throwing a frozen prop explicitly unfreezes it and applies the impulse.
+    assert(gun.grab(handle,{0,0,0},{1,0,0},64));
+    assert(gun.release({0,0,25}));
+    assert(!world.find(handle)->frozen);
+    assert(std::fabs(world.find(handle)->velocity.z-25.0f)<0.001f);
 
     assert(gun.grab(handle,{0,0,0},{1,0,0},64));
     assert(gun.remove_target());
