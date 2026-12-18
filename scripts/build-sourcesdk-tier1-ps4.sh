@@ -24,7 +24,7 @@ flags=(
   --target=x86_64-pc-freebsd12-elf -isysroot "$OO_PS4_TOOLCHAIN"
   -isystem "$OO_PS4_TOOLCHAIN/include"
   -isystem "$OO_PS4_TOOLCHAIN/include/c++/v1"
-  -isystem /usr/include/c++/v1
+  -isystem /usr/lib/llvm-14/include/c++/v1
   -std=c++14 -O2 -fPIC -c
   -DPS4 -DPLATFORM_PS4 -DPOSIX -D_POSIX -DLINUX -D_LINUX
   -DGNUC -DCOMPILER_GCC -DNO_MALLOC_OVERRIDE -DRAD_TELEMETRY_DISABLED
