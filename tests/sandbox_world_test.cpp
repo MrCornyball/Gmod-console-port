@@ -59,6 +59,15 @@ int main() {
     assert(!world.raycast({0,100,0}, {1,0,0}, 200, handle));
     assert(!world.raycast({0,0,0}, {0,0,0}, 200, handle));
 
+    SandboxWorld builtins;
+    SpawnedEntityHandle crate = 0, drum = 0, chair = 0;
+    assert(builtins.spawn_model("models/props_junk/wood_crate001a.mdl", {0,0,0}, crate));
+    assert(builtins.spawn_model("models/props_c17/oildrum001.mdl", {0,0,0}, drum));
+    assert(builtins.spawn_model("models/props_c17/furniturechair001a.mdl", {0,0,0}, chair));
+    assert(builtins.find(crate)->half_extents.x == 16.0f);
+    assert(builtins.find(drum)->half_extents.z == 18.0f);
+    assert(builtins.find(chair)->half_extents.z == 22.0f);
+
     FloorCollision floor;
     SandboxWorld collision_world(&floor);
     assert(collision_world.spawn_model("models/props/barrel.mdl", {0,0,9}, handle));
