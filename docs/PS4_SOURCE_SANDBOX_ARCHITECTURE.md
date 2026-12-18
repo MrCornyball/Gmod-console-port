@@ -248,3 +248,10 @@ The first full executable link exposed a relocation failure because the BSP read
 - The prop GPU mesh uses `GL_DYNAMIC_DRAW` and reuses its existing vertex/index buffers between frames rather than allocating new GL buffers every frame.
 - This is deliberately a temporary primitive renderer: it does not yet load Source MDL/VTX/VVD models, materials, textures, lighting, or rotated prop geometry. It makes the sandbox interaction visible while the Source model pipeline is still missing.
 - The controller spawn menu remains a gameplay model/controller, not yet a rendered text-and-icon interface.
+
+
+### Built-in prop proxy bounds
+
+- The three initial spawn-menu props now receive distinct conservative bounds: crate (16,16,16), oil drum (12,12,18), and chair (12,12,22) in Source-style world units.
+- Those bounds are shared by the kinematic collision sweep, physics-gun ray selection, and temporary box rendering, so the visible proxy and interaction volume agree.
+- They are not extracted from the Source model files; actual model collision hulls and rotated bounds remain future work.
