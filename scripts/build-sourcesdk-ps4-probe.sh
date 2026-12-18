@@ -21,7 +21,7 @@ CPP
 "$compiler" --target=x86_64-pc-freebsd12-elf -U__FreeBSD__ -isysroot "$OO_PS4_TOOLCHAIN" \
   -isystem "$OO_PS4_TOOLCHAIN/include" \
   -isystem /usr/lib/llvm-14/include/c++/v1 -include stdlib.h -include pthread.h -fsyntax-only -std=c++14 \
-  -D_LIBCPP_HAS_THREAD_API_PTHREAD -DPLATFORM_PS4 -DPOSIX -DLINUX -DGNUC -D_LINUX -D__STDC_LIMIT_MACROS \
+  -D_POSIX_C_SOURCE=200112L -D_LIBCPP_HAS_THREAD_API_PTHREAD -DPLATFORM_PS4 -DPOSIX -DLINUX -DGNUC -D_LINUX -D__STDC_LIMIT_MACROS \
   -I"$sdk_dir" -I"$sdk_dir/public" -I"$sdk_dir/public/mathlib" \
   -I"$sdk_dir/tier0" -I"$sdk_dir/tier1" -I"$sdk_dir/common" \
   "$probe_dir/sdk_header_probe.cpp"
