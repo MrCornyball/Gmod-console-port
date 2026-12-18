@@ -178,7 +178,7 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
  }
  return true;
 }
-} bool Document::point_inside_brush(std::size_t brush_index,const Vec3& point,float epsilon) const {
+bool Document::point_inside_brush(std::size_t brush_index,const Vec3& point,float epsilon) const {
  if(brush_index>=brushes_.size()||!std::isfinite(point.x)||!std::isfinite(point.y)||
     !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
  const Brush& brush=brushes_[brush_index];
@@ -192,4 +192,4 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
  }
  return true;
 }
-} // namespace sandbox::bsp
+} } // namespace sandbox::bsp
