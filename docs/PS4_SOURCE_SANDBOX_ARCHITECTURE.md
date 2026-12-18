@@ -66,7 +66,7 @@ Start with a data-driven manifest and Lua scripts loaded from a controlled addon
 
 ## Implemented movement groundwork
 
-`src/game/player_controller.*` provides a fixed-step, Source-style movement foundation with normalized directional input, ground friction, acceleration, air control, gravity, jumping, swept-hull collision through `BspPlayerCollision`, and a short ground probe. It is deliberately isolated behind `IPlayerCollision` so host tests can use a fake world and platform-specific collision can be replaced without rewriting movement. This is not yet connected to PS4 controller input, camera orientation, a game loop, or a rendered player.
+`src/game/player_controller.*` provides a fixed-step, Source-style movement foundation with normalized directional input, yaw-relative forward/right movement, ground friction, acceleration, air control, gravity, jumping, swept-hull collision through `BspPlayerCollision`, and a short ground probe. `PlayerState::yaw_radians` carries the view yaw supplied by the future camera/input layer. It is deliberately isolated behind `IPlayerCollision` so host tests can use a fake world and platform-specific collision can be replaced without rewriting movement. It is not yet connected to PS4 controller input, a camera/look system, a game loop, or a rendered player.
 
 ## Build and test gates
 
