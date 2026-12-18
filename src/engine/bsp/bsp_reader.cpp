@@ -178,4 +178,18 @@ bool Document::parse(const std::uint8_t* bytes,std::size_t size,std::string* err
  }
  return true;
 }
-} } // namespace sandbox::bsp
+} bool Document::point_inside_brush(std::size_t brush_index,const Vec3& point,float epsilon) const {
+ if(brush_index>=brushes_.size()||!std::isfinite(point.x)||!std::isfinite(point.y)||
+    !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
+ const Brush& brush=brushes_[brush_index];
+ if(brush.side_count<=0) return false;
+ for(std::int32_t i=0;i<brush.side_count;++i) {
+  const BrushSide& side=brush_sides_[static_cast<std::size_t>(brush.first_side+i)];
+  const Plane& plane=planes_[side.plane_index];
+  const float distance=plane.normal.x*point.x+plane.normal.y*point.y+
+                       plane.normal.z*point.z;
+  if(distance>plane.distance+epsilon) return false;
+ }
+ return true;
+}
+} // namespace sandbox::bsp
