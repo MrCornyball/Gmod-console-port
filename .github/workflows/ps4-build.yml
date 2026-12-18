@@ -22,6 +22,9 @@ on:
       - "scripts/build-addon-installer-ps4.sh"
       - "scripts/test-sandbox-world.sh"
       - "scripts/build-sandbox-world-ps4.sh"
+      - "scripts/test-physics-gun.sh"
+      - "scripts/build-physics-gun-ps4.sh"
+      - "tests/physics_gun_test.cpp"
       - "tests/sandbox_world_test.cpp"
       - "tests/addon_installer_test.cpp"
       - "tests/spawn_service_test.cpp"
@@ -62,6 +65,8 @@ jobs:
         run: bash scripts/test-addon-installer.sh
       - name: Run sandbox world unit tests
         run: bash scripts/test-sandbox-world.sh
+      - name: Run physics gun unit tests
+        run: bash scripts/test-physics-gun.sh
       - name: Fetch pinned GMod-compatible Source SDK
         run: bash scripts/prepare-sourcesdk-minimal.sh
       - name: Install OpenOrbis build dependencies
@@ -97,12 +102,20 @@ jobs:
         run: bash scripts/build-addon-installer-ps4.sh
       - name: Compile sandbox world for PS4
         run: bash scripts/build-sandbox-world-ps4.sh
+      - name: Compile physics gun for PS4
+        run: bash scripts/build-physics-gun-ps4.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload PS4 physics gun archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhysicsGun-PS4
+          path: ${{ runner.temp }}/physics-gun-ps4/libphysics_gun_ps4.a
+          if-no-files-found: error
       - name: Upload PS4 sandbox world archive
         uses: actions/upload-artifact@v4
         with:
