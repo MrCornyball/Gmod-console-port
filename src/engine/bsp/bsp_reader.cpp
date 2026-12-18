@@ -247,6 +247,15 @@ bool Document::extract_model_mesh(std::size_t model_index,ModelMesh& out) const 
  out=std::move(mesh);
  return true;
 }
+bool Document::point_in_solid_brushes(const Vec3& point,float epsilon,std::uint32_t contents_mask) const {
+ if(contents_mask==0u||!std::isfinite(point.x)||!std::isfinite(point.y)||
+    !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
+ for(std::size_t i=0;i<brushes_.size();++i) {
+  if((static_cast<std::uint32_t>(brushes_[i].contents)&contents_mask)==0u) continue;
+  if(point_inside_brush(i,point,epsilon)) return true;
+ }
+ return false;
+}
 bool Document::point_inside_brush(std::size_t brush_index,const Vec3& point,float epsilon) const {
  if(brush_index>=brushes_.size()||!std::isfinite(point.x)||!std::isfinite(point.y)||
     !std::isfinite(point.z)||!std::isfinite(epsilon)||epsilon<0.0f) return false;
