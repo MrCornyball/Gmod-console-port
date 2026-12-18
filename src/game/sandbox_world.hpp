@@ -47,6 +47,9 @@ public:
     WorldEntity* find_mutable(SpawnedEntityHandle handle);
     std::size_t entity_count() const { return entities_.size(); }
     const WorldEntity* entity_at(std::size_t index) const;
+    bool raycast(const SpawnVector3& origin, const SpawnVector3& direction,
+                 float max_distance, SpawnedEntityHandle& out_handle,
+                 float* out_distance = nullptr) const;
 
     bool set_position(SpawnedEntityHandle handle, const SpawnVector3& position);
     bool set_angles(SpawnedEntityHandle handle, const SpawnVector3& angles);
