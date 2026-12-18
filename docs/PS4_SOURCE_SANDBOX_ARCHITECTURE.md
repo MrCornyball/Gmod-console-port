@@ -187,3 +187,10 @@ The remaining executable work is now narrower but still essential: obtain the ac
 `src/platform/ps4/ps4_piglet_context.*` is the initial graphics backend foundation using the OpenOrbis Piglet EGL/OpenGL ES 2.0 runtime. It loads the Piglet and precompiled-shader modules, configures the PS4 graphics memory, creates an EGL window surface and ES 2.0 context with a depth/stencil buffer, enables depth testing, presents frames, and tears down partially initialized state safely. Its compile step is wired into CI.
 
 This is context and presentation setup only: it does not draw the BSP mesh yet. The next renderer step must load compatible PSSL shader binaries (the retail Piglet sample uses the precompiled shader library), upload the extracted world mesh, set the view/projection matrices, and submit depth-tested geometry. It must not assume runtime GLSL compilation is available on retail PS4.
+
+
+### PS4 precompiled PSSL shader lookup
+
+`src/platform/ps4/ps4_precompiled_shaders.*` adds an exact-name lookup over the `scePrecompiledShaderEntries` table exported by `libScePrecompiledShaders`. It returns a non-owning byte view and size for a matched binary, and rejects empty names, missing entries, and empty shader payloads. The module must be linked into the final executable with `-lScePrecompiledShaders`; the Piglet module and shader module must be loaded before lookup. CI cross-compiles the lookup object and archives it separately.
+
+This does not claim a usable world shader has been selected or that BSP geometry is rendered. The next integration must identify compatible vertex/fragment shader entry names and their vertex attribute/uniform contract from the installed precompiled table, then link the shader library and upload the map mesh.
