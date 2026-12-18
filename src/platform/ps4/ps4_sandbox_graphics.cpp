@@ -91,7 +91,7 @@ bool Ps4SandboxGraphics::render(const game::SandboxCamera& camera,
             proxy_mesh.indices.push_back(base + index);
     }
     if (!proxy_mesh.indices.empty()) {
-        if (!prop_mesh_.upload(proxy_mesh)) return false;
+        if (!prop_mesh_.upload(proxy_mesh, GL_DYNAMIC_DRAW)) return false;
         const float prop_color[4] = {0.78f, 0.58f, 0.30f, 1.0f};
         if (!renderer_.draw(prop_mesh_, shader, world_camera, prop_color)) return false;
     } else {
