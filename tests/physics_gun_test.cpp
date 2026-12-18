@@ -11,6 +11,7 @@ int main() {
     SpawnedEntityHandle handle=0;
     assert(world.spawn_model("models/props/crate.mdl",{0,0,0},handle));
     PhysicsGun gun(world);
+    assert(!gun.grab_from_view({0,0,0},{1,0,0},200,96));
     assert(!gun.grab(999,{0,0,0},{1,0,0},96));
     assert(!gun.grab(handle,{0,0,0},{0,0,0},96));
     assert(!gun.grab(handle,{0,0,0},{1,0,0},20));
