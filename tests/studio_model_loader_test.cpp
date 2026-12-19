@@ -110,6 +110,9 @@ int main() {
     StudioModelAsset asset;
     std::string error;
     assert(StudioModelLoader::is_safe_model_path("models/props/crate.mdl"));
+    assert(StudioModelLoader::is_safe_model_path("addons/sample.addon/models/custom.mdl"));
+    assert(!StudioModelLoader::is_safe_model_path("addons/../models/custom.mdl"));
+    assert(!StudioModelLoader::is_safe_model_path("addons/sample.addon/scripts/custom.mdl"));
     assert(!StudioModelLoader::is_safe_model_path("../crate.mdl"));
     assert(!StudioModelLoader::is_safe_model_path("models/../crate.mdl"));
     assert(!StudioModelLoader::is_safe_model_path("models\\props\\crate.mdl"));
