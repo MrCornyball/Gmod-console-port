@@ -18,6 +18,7 @@ OUT="${TMPDIR:-/tmp}/sandbox-application-test"
   "$ROOT/src/game/sandbox_world.cpp" "$ROOT/src/game/physics_gun.cpp" \
   "$ROOT/src/game/physics_gun_controller.cpp" "$ROOT/src/game/sandbox_game_loop.cpp" \
   "$ROOT/src/game/sandbox_runtime.cpp" "$ROOT/src/game/sandbox_session.cpp" \
+  "$ROOT/src/game/addon_registration_api.cpp" "$ROOT/src/game/addon_script_load_service.cpp" \
   "$ROOT/src/game/sandbox_application.cpp" "$ROOT/src/game/addon_discovery_service.cpp" \
   "$ROOT/tests/sandbox_application_test.cpp" -o "$OUT"
 "$OUT"
