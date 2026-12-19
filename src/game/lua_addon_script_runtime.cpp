@@ -217,11 +217,11 @@ bool LuaAddonScriptRuntime::execute(const std::string& addon_id,
     lua_settop(state, 0);
 
     const std::string chunk_name = addon_id + ":" + script_path;
-    const LuaScriptRequest request = {
+    LuaScriptRequest request = {
         source.data(), source.size(), chunk_name.c_str()
     };
     lua_rawgeti(state, LUA_REGISTRYINDEX, vm.execute_reference);
-    lua_pushlightuserdata(state, const_cast<LuaScriptRequest*>(&request));
+    lua_pushlightuserdata(state, &request);
     if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
         if (error) {
             const char* message = lua_tostring(state, -1);
