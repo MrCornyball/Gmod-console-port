@@ -4,8 +4,9 @@
 
 namespace sandbox { namespace game {
 
-SandboxApplication::SandboxApplication(bsp::IFileSource& files, IRawSandboxPad& pad)
-    : files_(files), pad_(pad) {}
+SandboxApplication::SandboxApplication(bsp::IFileSource& files, IRawSandboxPad& pad,
+                                       IInstalledAddonSource* installed_addons)
+    : files_(files), pad_(pad), installed_addons_(installed_addons) {}
 
 bool SandboxApplication::start(const std::string& map_path, std::string* error) {
     if (session_) {
