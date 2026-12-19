@@ -32,8 +32,21 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
             const SpawnVector3 maxs = {model.hull_maxs.x, model.hull_maxs.y,
                                        model.hull_maxs.z};
             world_.register_model_bounds(definition->model_path, mins, maxs);
+            // Geometry is cached only when all three Source model files parse.
+            // Missing or unsupported models retain the visible box fallback.
+            if (loader.load_vertex_data(*model_files, model) &&
+                loader.load_optimized_mesh(*model_files, model) &&
+                !model.vertices.empty() && !model.indices.empty())
+                model_assets_.push_back(std::move(model));
         }
     }
+}
+
+const studio::StudioModelAsset* SandboxSession::model_asset(
+    const std::string& path) const {
+    for (const studio::StudioModelAsset& asset : model_assets_)
+        if (asset.source_path == path) return &asset;
+    return nullptr;
 }
 
 bool SandboxSession::register_builtin_props() {
