@@ -332,3 +332,19 @@ The first full executable link exposed a relocation failure because the BSP read
 `SandboxSession::install_addon(id)` now connects the catalog to the existing validated download/install pipeline. The session accepts injected package-source, SHA-256 verifier, and transactional-storage interfaces; it refuses installation if any dependency is absent. The download service checks that the received manifest exactly matches the selected catalog version, and the installer validates payload paths, sizes, hashes, and rollback behavior before the catalog is marked installed. Successful installs also persist the addon enabled/favorite state.
 
 Host session tests use a fake package source, verifier, and storage transaction to exercise the full session call path. The PS4 session archive now includes the download and installer services. This is an integration seam only: the PS4 bootstrap does not yet provide a real HTTPS package source, a production SHA-256 verifier, or a concrete transactional addon storage implementation, so the console cannot download/install community packages yet.
+
+
+### PS4 addon integrity and filesystem installation
+
+The PS4 bootstrap now owns a portable SHA-256 verifier and a filesystem transaction
+adapter rooted at `/data/ps4_sandbox_addons`, and injects both into the application
+session's addon installation path. Payload hashes are checked before storage begins.
+The storage adapter writes into a per-addon staging directory, rejects traversal and
+symlinked path components, syncs written files, and atomically renames the completed
+directory into place. Existing addon directories are moved aside during replacement
+and restored if the new directory cannot be committed. The host tests cover first
+install, replacement, invalid paths, and rollback.
+
+This completes the local integrity and storage side of the install pipeline. It does
+not provide a network package source, archive parser, or catalog endpoint; no remote
+download is available until a real trusted HTTPS provider is configured.
