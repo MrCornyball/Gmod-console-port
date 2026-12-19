@@ -112,7 +112,7 @@ void open_safe_libraries(lua_State* state) {
 
     const char* blocked[] = {
         "dofile", "loadfile", "load", "collectgarbage", "rawset",
-        "setmetatable", "getmetatable", "print", "warn", nullptr
+        "setmetatable", "getmetatable", "pcall", "xpcall", "print", "warn", nullptr
     };
     for (const char** name = blocked; *name; ++name)
         remove_global(state, *name);
