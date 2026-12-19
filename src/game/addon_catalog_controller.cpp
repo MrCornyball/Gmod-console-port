@@ -11,6 +11,14 @@ bool AddonCatalogController::rising_edge(bool down, bool& previous) {
     return pressed;
 }
 
+std::size_t AddonCatalogController::visible_start(std::size_t visible_count) const {
+    const std::size_t count = catalog_.result_count();
+    if (visible_count == 0 || count <= visible_count || selected_index_ < visible_count)
+        return 0;
+    const std::size_t start = selected_index_ - visible_count + 1;
+    return start > count - visible_count ? count - visible_count : start;
+}
+
 const AddonCatalogItem* AddonCatalogController::selected() const {
     return catalog_.result_at(selected_index_);
 }
