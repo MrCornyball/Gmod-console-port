@@ -15,14 +15,15 @@ class LuaAddonScriptRuntime final : public IAddonScriptRuntime {
 public:
     static constexpr std::size_t kMemoryLimitBytes = 8u * 1024u * 1024u;
     static constexpr std::size_t kInstructionLimit = 2u * 1024u * 1024u;
-    static constexpr std::size_t kMaxAddonVms = 8;
 
     LuaAddonScriptRuntime();
     ~LuaAddonScriptRuntime() override;
     LuaAddonScriptRuntime(const LuaAddonScriptRuntime&) = delete;
     LuaAddonScriptRuntime& operator=(const LuaAddonScriptRuntime&) = delete;
 
-    void finish_addon(const std::string& addon_id) override;\n\n    bool execute(const std::string& addon_id,
+    void finish_addon(const std::string& addon_id) override;
+
+    bool execute(const std::string& addon_id,
                  const std::string& script_path,
                  const std::string& source,
                  AddonRegistrationApi& api,
@@ -30,7 +31,8 @@ public:
 
 private:
     struct Vm;
-    std::unique_ptr<Vm> vm_;\n    std::string active_addon_id_;
+    std::unique_ptr<Vm> vm_;
+    std::string active_addon_id_;
 };
 
 } } // namespace sandbox::game
