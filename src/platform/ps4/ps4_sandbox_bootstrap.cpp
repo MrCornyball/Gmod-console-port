@@ -101,7 +101,20 @@ void Ps4SandboxBootstrap::stop() {
 bool Ps4SandboxBootstrap::tick(float frame_seconds,
                                game::SandboxFrameResult& result,
                                game::SandboxCamera& camera) {
-    return application_ && application_->tick(frame_seconds, result, camera);
+    if (!application_ || !application_->tick(frame_seconds, result, camera))
+        return false;
+    if (result.menu.addon_import_requested) {
+        game::SandboxSession* session = application_->session();
+        const game::AddonCatalogItem* selected = session
+            ? session->spawn_menu_controller().selected_addon() : nullptr;
+        if (selected) {
+            const std::string addon_id = selected->manifest.id;
+            const std::string version = selected->manifest.version;
+            std::string ignored_error;
+            install_local_addon(addon_id, version, &ignored_error);
+        }
+    }
+    return true;
 }
 
 } } // namespace sandbox::platform
