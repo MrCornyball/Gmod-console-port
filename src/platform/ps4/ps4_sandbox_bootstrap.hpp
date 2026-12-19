@@ -34,6 +34,7 @@ public:
 
 private:
     Ps4BspFileSource files_;
+    Ps4InstalledAddonSource installed_addons_;
     game::Ps4PadInput pad_;
     std::unique_ptr<game::SandboxApplication> application_;
 };
