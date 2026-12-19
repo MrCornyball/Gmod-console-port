@@ -40,6 +40,8 @@ public:
     game::SandboxApplication* application() { return application_.get(); }
 
 private:
+    void discover_local_packages();
+
     Ps4BspFileSource files_;
     Ps4InstalledAddonSource installed_addons_;
     Ps4AddonStateStore addon_state_store_;
