@@ -16,9 +16,21 @@ struct StudioVertex {
     float v = 0.0f;
 };
 
+struct StudioMeshDefinition {
+    std::uint32_t vertex_count = 0;
+    std::uint32_t vertex_offset = 0;
+};
+
+struct StudioModelDefinition {
+    std::string name;
+    std::uint32_t vertex_count = 0;
+    std::vector<StudioMeshDefinition> meshes;
+};
+
 struct StudioBodyPart {
     std::string name;
     std::uint32_t model_count = 0;
+    std::vector<StudioModelDefinition> models;
 };
 
 struct StudioModelAsset {
