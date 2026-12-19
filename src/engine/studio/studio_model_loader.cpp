@@ -1,0 +1,203 @@
+#include "studio_model_loader.hpp"
+
+#include <cmath>
+#include <cstring>
+#include <limits>
+
+namespace sandbox { namespace studio {
+namespace {
+
+constexpr std::uint32_t kStudioId = 0x54534449u; // "IDST" little-endian
+constexpr std::uint32_t kStudioVersion = 48u;
+constexpr std::size_t kStudioHeaderMinimum = 240u;
+constexpr std::size_t kMaximumBodyParts = 256u;
+constexpr std::size_t kBodyPartBytes = 16u;
+
+void set_error(std::string* error, const char* message) {
+    if (error) *error = message;
+}
+
+bool read_u32(const std::vector<std::uint8_t>& bytes, std::size_t offset,
+              std::uint32_t& value) {
+    if (offset > bytes.size() || bytes.size() - offset < 4) return false;
+    value = static_cast<std::uint32_t>(bytes[offset]) |
+            (static_cast<std::uint32_t>(bytes[offset + 1]) << 8) |
+            (static_cast<std::uint32_t>(bytes[offset + 2]) << 16) |
+            (static_cast<std::uint32_t>(bytes[offset + 3]) << 24);
+    return true;
+}
+
+bool read_float(const std::vector<std::uint8_t>& bytes, std::size_t offset,
+                float& value) {
+    std::uint32_t bits = 0;
+    if (!read_u32(bytes, offset, bits)) return false;
+    std::memcpy(&value, &bits, sizeof(value));
+    return std::isfinite(value);
+}
+
+bool checked_range(std::size_t size, std::uint32_t offset,
+                   std::size_t count, std::size_t stride) {
+    if (count && stride > std::numeric_limits<std::size_t>::max() / count)
+        return false;
+    const std::size_t bytes = count * stride;
+    return offset <= size && bytes <= size - offset;
+}
+
+bool read_relative_string(const std::vector<std::uint8_t>& bytes,
+                          std::size_t record, std::uint32_t relative,
+                          std::string& out) {
+    if (relative == 0 || relative > bytes.size() - record) return false;
+    const std::size_t start = record + relative;
+    std::size_t end = start;
+    while (end < bytes.size() && bytes[end] != 0 && end - start < 128) ++end;
+    if (end == bytes.size() || end - start == 0 || end - start >= 128)
+        return false;
+    out.assign(reinterpret_cast<const char*>(bytes.data() + start), end - start);
+    return true;
+}
+
+bool read_fixed_string(const std::vector<std::uint8_t>& bytes,
+                       std::size_t offset, std::size_t width,
+                       std::string& out) {
+    if (offset > bytes.size() || width > bytes.size() - offset) return false;
+    std::size_t length = 0;
+    while (length < width && bytes[offset + length] != 0) ++length;
+    if (length == 0 || length == width) return false;
+    out.assign(reinterpret_cast<const char*>(bytes.data() + offset), length);
+    return true;
+}
+
+bool valid_bounds(const bsp::Vec3& mins, const bsp::Vec3& maxs) {
+    const float values[] = {mins.x, mins.y, mins.z, maxs.x, maxs.y, maxs.z};
+    for (float value : values)
+        if (!std::isfinite(value) || std::fabs(value) > 1000000.0f)
+            return false;
+    return mins.x <= maxs.x && mins.y <= maxs.y && mins.z <= maxs.z;
+}
+
+bool companion_path(const std::string& path, const char* suffix,
+                    std::string& out) {
+    const std::size_t dot = path.size() - 4;
+    if (path.size() < 4 || path.compare(dot, 4, ".mdl") != 0) return false;
+    out = path.substr(0, dot) + suffix;
+    return true;
+}
+
+} // namespace
+
+bool StudioModelLoader::is_safe_model_path(const std::string& path) {
+    if (path.size() < 11 || path.size() > 240 ||
+        path.compare(0, 7, "models/") != 0 ||
+        path.compare(path.size() - 4, 4, ".mdl") != 0 ||
+        path.find("..") != std::string::npos ||
+        path.find('\\') != std::string::npos ||
+        path.find(':') != std::string::npos)
+        return false;
+    for (unsigned char c : path)
+        if (c < 32 || c == 127) return false;
+    return true;
+}
+
+bool StudioModelLoader::load(bsp::IFileSource& files,
+                             const std::string& relative_path,
+                             StudioModelAsset& out,
+                             std::string* error) const {
+    if (error) error->clear();
+    if (!is_safe_model_path(relative_path)) {
+        set_error(error, "unsafe Source model path");
+        return false;
+    }
+
+    std::vector<std::uint8_t> bytes;
+    if (!files.read_file(relative_path, maximum_model_bytes(), bytes)) {
+        set_error(error, "MDL file could not be read");
+        return false;
+    }
+    if (bytes.size() < kStudioHeaderMinimum) {
+        set_error(error, "truncated Source MDL header");
+        return false;
+    }
+
+    std::uint32_t id = 0, version = 0, checksum = 0, declared_length = 0;
+    if (!read_u32(bytes, 0, id) || !read_u32(bytes, 4, version) ||
+        !read_u32(bytes, 8, checksum) || !read_u32(bytes, 76, declared_length)) {
+        set_error(error, "truncated Source MDL header");
+        return false;
+    }
+    if (id != kStudioId || version != kStudioVersion) {
+        set_error(error, "unsupported Source MDL signature or version");
+        return false;
+    }
+    if (declared_length < kStudioHeaderMinimum ||
+        declared_length > bytes.size()) {
+        set_error(error, "invalid Source MDL declared length");
+        return false;
+    }
+
+    StudioModelAsset candidate;
+    candidate.source_path = relative_path;
+    candidate.version = version;
+    candidate.checksum = checksum;
+    if (!read_fixed_string(bytes, 12, 64, candidate.model_name)) {
+        set_error(error, "invalid Source MDL model name");
+        return false;
+    }
+
+    float bounds[6] = {};
+    for (std::size_t i = 0; i < 6; ++i) {
+        if (!read_float(bytes, 104 + i * 4, bounds[i])) {
+            set_error(error, "invalid Source MDL hull bounds");
+            return false;
+        }
+    }
+    candidate.hull_mins = {bounds[0], bounds[1], bounds[2]};
+    candidate.hull_maxs = {bounds[3], bounds[4], bounds[5]};
+    if (!valid_bounds(candidate.hull_mins, candidate.hull_maxs)) {
+        set_error(error, "invalid Source MDL hull bounds");
+        return false;
+    }
+
+    std::uint32_t body_part_count = 0, body_part_offset = 0;
+    std::uint32_t texture_count = 0, bone_count = 0;
+    if (!read_u32(bytes, 232, body_part_count) ||
+        !read_u32(bytes, 236, body_part_offset) ||
+        !read_u32(bytes, 156, bone_count) ||
+        !read_u32(bytes, 204, texture_count) ||
+        body_part_count > kMaximumBodyParts || bone_count > 128 ||
+        texture_count > 4096 ||
+        !checked_range(declared_length, body_part_offset,
+                       body_part_count, kBodyPartBytes)) {
+        set_error(error, "invalid Source MDL table ranges");
+        return false;
+    }
+
+    for (std::uint32_t i = 0; i < body_part_count; ++i) {
+        const std::size_t record = body_part_offset +
+                                   static_cast<std::size_t>(i) * kBodyPartBytes;
+        std::uint32_t name_offset = 0, model_count = 0;
+        if (!read_u32(bytes, record, name_offset) ||
+            !read_u32(bytes, record + 4, model_count) ||
+            model_count > 256) {
+            set_error(error, "invalid Source MDL body-part record");
+            return false;
+        }
+        StudioBodyPart part;
+        if (!read_relative_string(bytes, record, name_offset, part.name)) {
+            set_error(error, "invalid Source MDL body-part name");
+            return false;
+        }
+        part.model_count = model_count;
+        candidate.body_parts.push_back(part);
+    }
+
+    if (!companion_path(relative_path, ".vvd", candidate.vertex_data_path) ||
+        !companion_path(relative_path, ".dx90.vtx", candidate.optimized_mesh_path)) {
+        set_error(error, "could not derive Source model companion paths");
+        return false;
+    }
+
+    out = std::move(candidate);
+    return true;
+}
+
+} } // namespace sandbox::studio
