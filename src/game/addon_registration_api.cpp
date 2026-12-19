@@ -35,6 +35,10 @@ bool AddonRegistrationApi::register_prop(const std::string& local_id,
                                          const std::string& relative_model_path,
                                          const std::string& description,
                                          std::string* error) {
+    if (committed_) {
+        set_error(error, "addon registration transaction is already committed");
+        return false;
+    }
     if (!is_valid_spawnable_id(addon_id_)) {
         set_error(error, "addon ID is invalid");
         return false;
@@ -72,10 +76,46 @@ bool AddonRegistrationApi::register_prop(const std::string& local_id,
         set_error(error, "resolved addon model path is unsafe");
         return false;
     }
-    if (!registry_.add(definition, error)) return false;
-    registered_ids_.push_back(definition.id);
+    if (registry_.find(definition.id)) {
+        set_error(error, "spawnable ID is already registered");
+        return false;
+    }
+    for (const SpawnableDefinition& pending : staged_) {
+        if (pending.id == definition.id) {
+            set_error(error, "spawnable ID is already staged by this addon");
+            return false;
+        }
+    }
+    staged_.push_back(definition);
     if (error) error->clear();
     return true;
+}
+
+bool AddonRegistrationApi::commit(std::string* error) {
+    if (committed_) {
+        set_error(error, "addon registration transaction is already committed");
+        return false;
+    }
+    // Preflight every global ID before changing the shared registry. This makes
+    // script load failure and ID collisions leave no partially registered props.
+    for (const SpawnableDefinition& definition : staged_) {
+        if (registry_.find(definition.id)) {
+            set_error(error, "spawnable ID became registered before addon commit");
+            return false;
+        }
+    }
+    for (const SpawnableDefinition& definition : staged_) {
+        if (!registry_.add(definition, error)) return false;
+        registered_ids_.push_back(definition.id);
+    }
+    staged_.clear();
+    committed_ = true;
+    if (error) error->clear();
+    return true;
+}
+
+void AddonRegistrationApi::discard() {
+    staged_.clear();
 }
 
 } }
