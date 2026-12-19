@@ -144,10 +144,12 @@ bool StudioModelLoader::is_safe_model_path(const std::string& path) {
         segment_start = i + 1;
         ++segment_index;
     }
-    if (addon && (segment_index < 4 || path.compare(0, 14, "addons/") != 0))
-        return false;
-    if (addon && path.compare(path.find('/', 7) + 1, 7, "models/") != 0)
-        return false;
+    if (addon) {
+        const std::size_t addon_id_end = path.find('/', 7);
+        if (segment_index < 4 || addon_id_end == std::string::npos ||
+            path.compare(addon_id_end + 1, 7, "models/") != 0)
+            return false;
+    }
     return true;
 }
 
