@@ -28,6 +28,11 @@ static std::vector<std::uint8_t> make_mdl() {
     put32(b, 76, static_cast<std::uint32_t>(b.size()));
     putfloat(b, 104, -16); putfloat(b, 108, -16); putfloat(b, 112, -16);
     putfloat(b, 116, 16); putfloat(b, 120, 16); putfloat(b, 124, 16);
+    put32(b, 232, 1);  // one body part
+    put32(b, 236, 240); // body-part table follows the 240-byte header
+    put32(b, 240, 16); // body-part name is relative to this record
+    put32(b, 244, 1);  // one model in the body part
+    std::memcpy(b.data() + 256, "crate_body", 11);
     return b;
 }
 
@@ -68,6 +73,9 @@ int main() {
     assert(asset.hull_mins.x == -16 && asset.hull_maxs.z == 16);
     assert(asset.vertex_data_path == "models/props/crate.vvd");
     assert(asset.optimized_mesh_path == "models/props/crate.dx90.vtx");
+    assert(asset.body_parts.size() == 1);
+    assert(asset.body_parts[0].name == "crate_body");
+    assert(asset.body_parts[0].model_count == 1);
 
     files.available = false;
     assert(!loader.load(files, "models/props/crate.mdl", asset, &error));
@@ -82,6 +90,12 @@ int main() {
     put32(files.bytes, 4, 49);
     assert(!loader.load(files, "models/props/crate.mdl", asset, &error));
     assert(error == "unsupported Source MDL signature or version");
+
+    files.bytes = make_mdl();
+    put32(files.bytes, 76, 260); // body part name lies beyond declared image
+    put32(files.bytes, 240, 32);
+    assert(!loader.load(files, "models/props/crate.mdl", asset, &error));
+    assert(error == "invalid Source MDL body-part name");
 
     files.bytes = make_mdl();
     put32(files.bytes, 76, 9999);
