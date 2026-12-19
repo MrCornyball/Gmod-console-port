@@ -25,6 +25,8 @@ public:
     explicit AddonCatalogModel(std::uint32_t supported_api_version);
 
     bool add(AddonCatalogItem item, std::string* error = nullptr);
+    // Replace catalog metadata while retaining user-owned installation settings.
+    bool upsert_remote(AddonCatalogItem item, std::string* error = nullptr);
     bool remove(const std::string& addon_id);
     bool set_installed(const std::string& addon_id, bool installed);
     bool set_enabled(const std::string& addon_id, bool enabled);
