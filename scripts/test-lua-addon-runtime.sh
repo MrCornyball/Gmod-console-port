@@ -23,4 +23,15 @@ done
   "$ROOT/tests/lua_addon_script_runtime_test.cpp" \
   "${objects[@]}" -lm -o "$OUT/test"
 "$OUT/test"
-echo "Restricted Lua addon runtime tests passed."
+
+"$cxx" -std=c++14 -O2 -Wall -Wextra -Werror -I"$SOURCE" -I"$ROOT/src" \
+  "$ROOT/src/game/sandbox_registry.cpp" \
+  "$ROOT/src/game/addon_registration_api.cpp" \
+  "$ROOT/src/game/addon_catalog_model.cpp" \
+  "$ROOT/src/game/addon_script_load_service.cpp" \
+  "$ROOT/src/game/lua_addon_script_runtime.cpp" \
+  "$ROOT/src/game/spawn_service.cpp" \
+  "$ROOT/tests/lua_addon_registration_integration_test.cpp" \
+  "${objects[@]}" -lm -o "$OUT/integration"
+"$OUT/integration"
+echo "Restricted Lua runtime and Lua-to-prop-spawn integration tests passed."
