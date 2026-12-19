@@ -28,6 +28,8 @@ int main() {
     assert(catalog.add(installed));
     assert(catalog.add(make_item("props.remote", "Remote")));
     assert(catalog.add(make_item("props.old", "Old API", 2)));
+    assert(catalog.add(make_item("props.four", "Fourth")));
+    assert(catalog.add(make_item("props.five", "Fifth")));
 
     AddonCatalogController controller(catalog);
     assert(controller.selected());
@@ -72,6 +74,18 @@ int main() {
     update = controller.update(input);
     assert(update.action_rejected);
     assert(!catalog.find("props.old")->enabled);
+
+    input.toggle_enabled = false;
+    input.down = true;
+    controller.update(input);
+    assert(controller.selected_index() == 3);
+    assert(controller.visible_start(3) == 1);
+    input.down = false;
+    controller.update(input);
+    input.down = true;
+    controller.update(input);
+    assert(controller.selected_index() == 4);
+    assert(controller.visible_start(3) == 2);
 
     catalog.set_search("no results");
     controller.reset_selection();
