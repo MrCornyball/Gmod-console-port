@@ -487,12 +487,15 @@ bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
                     vertex_map.reserve(vertex_count);
                     for (std::uint32_t vi=0; vi<vertex_count; ++vi) {
                         std::uint16_t original=0;
+                        if (!read_u16(bytes,vertices+static_cast<std::size_t>(vi)*kVertexBytes+4,original)) {
+                            set_error(error, "invalid Source VTX original mesh vertex index");
+                            return false;
+                        }
                         const StudioMeshDefinition& source_mesh =
                             asset.body_parts[bp].models[mi].meshes[me];
                         const std::uint32_t model_vertex =
-                            static_cast<std::uint32_t>(source_mesh.vertex_offset) + original;
-                        if (!read_u16(bytes,vertices+static_cast<std::size_t>(vi)*kVertexBytes+4,original) ||
-                            original >= source_mesh.vertex_count ||
+                            source_mesh.vertex_offset + static_cast<std::uint32_t>(original);
+                        if (original >= source_mesh.vertex_count ||
                             model_vertex >= asset.body_parts[bp].models[mi].vertex_count ||
                             model_vertex >= asset.vertices.size()) {
                             set_error(error, "Source VTX vertex references missing MDL/VVD mesh vertex");
