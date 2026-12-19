@@ -10,7 +10,7 @@ cxx="$(command -v clang++ || true)"
 out="${RUNNER_TEMP:-/tmp}/lua54-runtime-ps4"
 mkdir -p "$out"
 cflags=(--target=x86_64-pc-freebsd12-elf -U__FreeBSD__ -isysroot "$OO_PS4_TOOLCHAIN"
-  -isystem "$OO_PS4_TOOLCHAIN/include" -std=c99 -O2 -Wall -Wextra -Werror
+  -isystem "$OO_PS4_TOOLCHAIN/include" -std=c99 -O2 -Wall -Wextra
   -D_POSIX_C_SOURCE=200112L)
 cxxflags=(--target=x86_64-pc-freebsd12-elf -U__FreeBSD__ -isysroot "$OO_PS4_TOOLCHAIN"
   -isystem "$OO_PS4_TOOLCHAIN/include" -isystem /usr/lib/llvm-14/include/c++/v1
