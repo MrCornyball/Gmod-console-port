@@ -11,6 +11,7 @@ c++ -std=c++14 -Wall -Wextra -Werror -I"$ROOT/src" \
   "$ROOT/src/game/physics_gun.cpp" "$ROOT/src/game/physics_gun_controller.cpp" \
   "$ROOT/src/game/sandbox_game_loop.cpp" "$ROOT/src/game/sandbox_runtime.cpp" \
   "$ROOT/src/game/sandbox_session.cpp" "$ROOT/src/game/addon_manifest.cpp" \
+  "$ROOT/src/game/addon_discovery_service.cpp" \
   "$ROOT/src/game/addon_catalog_model.cpp" "$ROOT/src/game/addon_catalog_controller.cpp" \
   "$ROOT/tests/sandbox_session_test.cpp" -o "$OUT"
 "$OUT"
