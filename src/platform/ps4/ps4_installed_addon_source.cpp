@@ -65,7 +65,7 @@ bool parse_manifest(const std::string& path, game::AddonManifest& out) {
         ::close(fd);
         return false;
     }
-    std::string contents(static_cast<std::size_t>(info.st_size), '\\0');
+    std::string contents(static_cast<std::size_t>(info.st_size), '\0');
     std::size_t offset = 0;
     while (offset < contents.size()) {
         const ssize_t count = ::read(fd, &contents[0] + offset,
@@ -87,7 +87,7 @@ bool parse_manifest(const std::string& path, game::AddonManifest& out) {
         const std::size_t line_end = newline == std::string::npos
             ? contents.size() : newline;
         std::string line = contents.substr(line_start, line_end - line_start);
-        if (!line.empty() && line.back() == '\\r') line.pop_back();
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         line_start = newline == std::string::npos ? contents.size() : newline + 1;
         if (line.empty() || line[0] == '#') continue;
         const std::size_t split = line.find('=');
