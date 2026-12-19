@@ -51,6 +51,12 @@ The controller is a tested gameplay-layer component but is not yet connected to 
 
 This is catalog state and filtering only. It does not fetch a remote catalog, display screenshots, download or update packages, persist favorites, or provide a visible Workshop screen. Installation still goes through the separate validated addon installer.
 
+### Remote Workshop catalog refresh service
+
+`src/game/addon_catalog_refresh_service.*` now defines the catalog-source boundary and refresh orchestration. A platform/network adapter supplies parsed catalog entries through `IAddonCatalogSource`; the service validates the complete response, rejects duplicate IDs, and only then merges metadata into the live catalog. Existing installed, enabled, and favorite state is preserved when a remote entry updates its title, description, changelog, version, or manifest. A failed fetch or invalid response leaves the live catalog unchanged. Host tests cover metadata updates, state preservation, duplicate rejection, and source failures; CI runs the host tests and PS4-target compilation.
+
+This is not yet a live Workshop connection: there is no configured catalog URL, HTTPS transport, response parser, screenshot CDN, package hosting, or server. The adapter must enforce HTTPS certificate validation, response-size bounds, and timeouts. No endpoint is hard-coded or invented in the game.
+
 ### Addon package validation groundwork
 
 `src/game/addon_manifest.*` now defines a versioned metadata structure and validates addon IDs, numeric semantic versions, game API compatibility, unique safe payload paths, lowercase SHA-256 fields, file-count limits, and package/file size limits. Payload extensions are allow-listed for scripts and content assets; native/executable formats are rejected. This is metadata validation only: archive extraction, actual SHA-256 computation, signature verification, atomic installation, network downloads, and the Workshop service are not implemented yet.
