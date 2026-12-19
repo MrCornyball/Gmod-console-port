@@ -24,7 +24,7 @@ bool safe_component(const std::string& value) {
 bool split_safe_path(const std::string& path,
                      std::vector<std::string>& parts) {
     if (path.empty() || path.size() > 240 || path[0] == '/' ||
-        path.back() == '/' || path.find('\\\\') != std::string::npos ||
+        path.back() == '/' || path.find('\\') != std::string::npos ||
         path.find(':') != std::string::npos)
         return false;
     std::size_t start = 0;
