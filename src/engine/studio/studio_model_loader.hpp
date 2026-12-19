@@ -24,6 +24,8 @@ struct StudioMeshDefinition {
 struct StudioModelDefinition {
     std::string name;
     std::uint32_t vertex_count = 0;
+    // Vertex base in the shared VVD array (MDL vertexindex / vertex size).
+    std::uint32_t vertex_data_offset = 0;
     std::vector<StudioMeshDefinition> meshes;
 };
 
