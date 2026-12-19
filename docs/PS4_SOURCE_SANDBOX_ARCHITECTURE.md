@@ -311,4 +311,5 @@ The first full executable link exposed a relocation failure because the BSP read
   game_api_version=1
   file=lua/autorun/example.lua|0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef|128
   ```
+- `Ps4SandboxBootstrap` now owns the scanner at `/data/ps4_sandbox_addons` and passes it through `SandboxApplication` into `SandboxSession`. Session startup refreshes the Workshop catalog from local manifests, so locally installed addons can appear in the Addons category without a network connection. Failure to read addon storage does not prevent the offline game from starting. The folder is created on first scan if absent.
 - The scanner currently discovers and parses manifests; it does not yet validate that every declared payload exists on disk, persist favorites/enabled state, load addon scripts, or install downloaded files. HTTPS package transport and the hosted catalog remain unimplemented.
