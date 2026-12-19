@@ -99,7 +99,7 @@ bool AddonPackageArchive::parse(const std::string& bytes,
                                 std::vector<AddonPayload>& payloads,
                                 std::string* error) {
     if (error) error->clear();
-    if (bytes.size() < kHeaderBytes || bytes.size() > kAddonMaxPackageBytes + kMaxManifestBytes + 1024u) {
+    if (bytes.size() < kHeaderBytes || bytes.size() > kAddonMaxPackageBytes + kMaxManifestBytes +\n        kAddonMaxFileCount * 246u + kHeaderBytes + 4u) {
         set_error(error, "addon package archive size is invalid");
         return false;
     }
