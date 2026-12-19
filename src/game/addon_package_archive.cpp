@@ -1,7 +1,9 @@
 #include "addon_package_archive.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <set>
+#include <utility>
 
 namespace sandbox { namespace game {
 namespace {
@@ -147,6 +149,15 @@ bool AddonPackageArchive::parse(const std::string& bytes,
             data_size > kAddonMaxFileBytes || offset > bytes.size() ||
             bytes.size() - offset < data_size) {
             set_error(error, "addon package payload entry is invalid");
+            return false;
+        }
+        const auto declared = std::find_if(parsed_manifest.files.begin(),
+            parsed_manifest.files.end(), [&](const AddonFileEntry& file) {
+                return file.path == payload.path;
+            });
+        if (declared == parsed_manifest.files.end() ||
+            declared->size_bytes != data_size) {
+            set_error(error, "addon package payload size does not match manifest");
             return false;
         }
         payload.bytes.assign(bytes.data() + offset, data_size);
