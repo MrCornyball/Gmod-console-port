@@ -35,6 +35,8 @@ public:
     bool install_addon(const std::string& addon_id, std::string* error = nullptr);
     bool import_local_addon_package(const std::string& archive_bytes,
                                     std::string* error = nullptr);
+    void set_addon_import_status(const std::string& status) { addon_import_status_ = status; }
+    const std::string& addon_import_status() const { return addon_import_status_; }
 
     PlayerState& player() { return player_; }
     const PlayerState& player() const { return player_; }
@@ -76,6 +78,7 @@ private:
     IAddonPackageSource* addon_package_source_ = nullptr;
     IAddonHashVerifier* addon_hash_verifier_ = nullptr;
     IAddonStorageTransaction* addon_storage_ = nullptr;
+    std::string addon_import_status_;
     bool ready_ = false;
 };
 
