@@ -69,7 +69,7 @@ int main() {
     input.next_category=false;
     menu.update(input,{0,0,0},{1,0,0});
 
-    input.cancel=true;
+    // Addons category uses the catalog rather than spawning a world entity.\n    input.next_category=true;\n    update=menu.update(input,{0,0,0},{1,0,0});\n    assert(update.category_changed && model.category()==SpawnCategory::Weapons);\n    input.next_category=false;\n    menu.update(input,{0,0,0},{1,0,0});\n    input.next_category=true;\n    update=menu.update(input,{0,0,0},{1,0,0});\n    assert(update.category_changed && model.category()==SpawnCategory::Tools);\n    input.next_category=false;\n    menu.update(input,{0,0,0},{1,0,0});\n    input.next_category=true;\n    update=menu.update(input,{0,0,0},{1,0,0});\n    assert(update.category_changed && model.category()==SpawnCategory::Addons);\n    input.next_category=false;\n    menu.update(input,{0,0,0},{1,0,0});\n\n    input.cancel=true;
     update=menu.update(input,{0,0,0},{1,0,0});
     assert(update.closed && !menu.is_open());
     input.cancel=false;
