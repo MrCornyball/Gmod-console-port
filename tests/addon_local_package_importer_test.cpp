@@ -47,7 +47,7 @@ public:
     }
     bool write_file(const std::string& path, const std::string& bytes) override {
         if (!active) return false;
-        if (path == "addon.manifest") return bytes.find("id=local.props\\n") == 0;
+        if (path == "addon.manifest") return bytes.find("id=local.props\n") == 0;
         return path == "lua/autorun/local.lua" && bytes == "data";
     }
     bool commit() override {
