@@ -11,6 +11,10 @@ extern "C" {
 
 namespace sandbox { namespace game {
 namespace {
+struct LuaRuntimeContext {
+    AddonRegistrationApi* api = nullptr;
+};
+
 struct LuaAllocator {
     std::size_t used = 0;
     std::size_t limit = LuaAddonScriptRuntime::kMemoryLimitBytes;
@@ -55,9 +59,10 @@ void instruction_hook(lua_State* state, lua_Debug*) {
 }
 
 int register_prop(lua_State* state) {
-    AddonRegistrationApi* api = static_cast<AddonRegistrationApi*>(
+    LuaRuntimeContext* context = static_cast<LuaRuntimeContext*>(
         lua_touserdata(state, lua_upvalueindex(1)));
-    if (!api) return luaL_error(state, "sandbox registration API unavailable");
+    AddonRegistrationApi* api = context ? context->api : nullptr;
+    if (!api) return luaL_error(state, "sandbox registration API is outside its script load");
     const char* id = luaL_checkstring(state, 1);
     const char* name = luaL_checkstring(state, 2);
     const char* model = luaL_checkstring(state, 3);
@@ -106,6 +111,7 @@ void open_safe_libraries(lua_State* state) {
 
 struct LuaAddonScriptRuntime::Vm {
     LuaAllocator allocator;
+    LuaRuntimeContext context;
     lua_State* state = nullptr;
 
     Vm() : state(lua_newstate(bounded_allocator, &allocator)) {
@@ -140,11 +146,11 @@ bool LuaAddonScriptRuntime::execute(const std::string& addon_id,
             if (error) *error = "could not create bounded Lua VM";
             return false;
         }
-        found = vms_.insert(std::make_pair(addon_id, std::move(created))).first;
+        if (vms_.size() >= 8) {\n            if (error) *error = "maximum number of active addon Lua VMs reached";\n            return false;\n        }\n        found = vms_.insert(std::make_pair(addon_id, std::move(created))).first;
     }
 
     Vm& vm = *found->second;
-    vm.allocator.instructions_left = kInstructionLimit;
+    vm.allocator.instructions_left = kInstructionLimit;\n    vm.context.api = &api;
     lua_State* state = vm.state;
     lua_settop(state, 0);
 
@@ -161,19 +167,12 @@ bool LuaAddonScriptRuntime::execute(const std::string& addon_id,
             const char* message = lua_tostring(state, -1);
             *error = message ? message : "Lua source compilation failed";
         }
-        lua_settop(state, 0);
-        return false;
-    }
-    if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
+        lua_settop(state, 0);\n        vm.context.api = nullptr;\n        return false;\n    }\n    if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
         if (error) {
             const char* message = lua_tostring(state, -1);
             *error = message ? message : "Lua addon script failed";
         }
-        lua_settop(state, 0);
-        return false;
-    }
-    lua_settop(state, 0);
-    return true;
+        lua_settop(state, 0);\n        vm.context.api = nullptr;\n        return false;\n    }\n    lua_settop(state, 0);\n    vm.context.api = nullptr;\n    return true;
 }
 
 } } // namespace sandbox::game
