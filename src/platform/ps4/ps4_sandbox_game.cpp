@@ -9,7 +9,6 @@ void set_error(std::string* error, const char* message) {
 }
 } // namespace
 
-
 Ps4SandboxGame::Ps4SandboxGame(std::string content_root)
     : bootstrap_(std::move(content_root)) {}
 
@@ -57,7 +56,7 @@ bool Ps4SandboxGame::frame(float delta_seconds) {
     game::SandboxApplication* application = bootstrap_.application();
     game::SandboxSession* session = application ? application->session() : nullptr;
     if (!session) return false;
-    return graphics_.render(camera_, session->world());
+    return graphics_.render(camera_, *session);
 }
 
 void Ps4SandboxGame::stop() {
