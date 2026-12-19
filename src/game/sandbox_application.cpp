@@ -7,10 +7,15 @@ namespace sandbox { namespace game {
 SandboxApplication::SandboxApplication(bsp::IFileSource& files, IRawSandboxPad& pad,
                                        IInstalledAddonSource* installed_addons,
                                        IAddonStateStore* addon_state_store,
-                                       IAddonCatalogSource* addon_catalog_source)
+                                       IAddonCatalogSource* addon_catalog_source,
+                                       IAddonPackageSource* addon_package_source,
+                                       IAddonHashVerifier* addon_hash_verifier,
+                                       IAddonStorageTransaction* addon_storage)
     : files_(files), pad_(pad), installed_addons_(installed_addons),
       addon_state_store_(addon_state_store),
-      addon_catalog_source_(addon_catalog_source) {}
+      addon_catalog_source_(addon_catalog_source),
+      addon_package_source_(addon_package_source), addon_hash_verifier_(addon_hash_verifier),
+      addon_storage_(addon_storage) {}
 
 bool SandboxApplication::start(const std::string& map_path, std::string* error) {
     if (session_) {
@@ -21,7 +26,8 @@ bool SandboxApplication::start(const std::string& map_path, std::string* error) 
 
     std::unique_ptr<SandboxSession> candidate(
         new SandboxSession(map_asset_.document, pad_, &files_, installed_addons_,
-                           addon_state_store_, addon_catalog_source_));
+                           addon_state_store_, addon_catalog_source_, addon_package_source_,
+                           addon_hash_verifier_, addon_storage_));
     if (!candidate->ready()) {
         if (error) *error = "sandbox session initialization failed";
         return false;
