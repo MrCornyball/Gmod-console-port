@@ -19,7 +19,7 @@ bool valid_local_id(const std::string& id) {
 bool valid_text(const std::string& value, std::size_t maximum) {
     if (value.empty() || value.size() > maximum) return false;
     for (unsigned char c : value) {
-        if (c < 0x20 && c != '\t') return false;
+        if (c < 0x20) return false;
         if (c == 0x7f) return false;
     }
     return true;
