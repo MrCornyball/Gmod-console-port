@@ -3,6 +3,8 @@
 #include "addon_download_service.hpp"
 #include "addon_package_archive.hpp"
 
+#include <cstddef>
+
 namespace sandbox { namespace game {
 
 // Raw transport boundary. A real implementation must enforce HTTPS,
@@ -12,6 +14,7 @@ public:
     virtual ~IAddonArchiveTransport() = default;
     virtual bool fetch_archive(const std::string& addon_id,
                                const std::string& version,
+                               std::size_t max_response_bytes,
                                std::string& archive_bytes,
                                std::string* error) = 0;
 };
