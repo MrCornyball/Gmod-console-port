@@ -109,11 +109,17 @@ void build_spawn_menu(const game::SandboxCamera& camera,
                        camera.eye_position.y + forward[1]*88.0f - right[1]*28.0f,
                        camera.eye_position.z + forward[2]*88.0f - right[2]*28.0f};
     add_panel_quad(panel, origin, right, up, -52.0f, -54.0f, 52.0f, 54.0f);
+    float selection_origin[3] = {origin[0] + forward[0]*0.20f,
+                                 origin[1] + forward[1]*0.20f,
+                                 origin[2] + forward[2]*0.20f};
+    float text_origin[3] = {origin[0] + forward[0]*0.40f,
+                            origin[1] + forward[1]*0.40f,
+                            origin[2] + forward[2]*0.40f};
     const game::SpawnMenuModel& model = session.spawn_menu_model();
     const game::SpawnMenuController& controller = session.spawn_menu_controller();
-    add_panel_quad(selection, origin, right, up, -49.0f, 27.0f, 49.0f, 45.0f);
-    add_text(text, "SPAWN MENU", origin, right, up, -46.0f, 42.0f, 1.35f);
-    add_text(text, category_label(model.category()), origin, right, up,
+    add_panel_quad(selection, selection_origin, right, up, -49.0f, 27.0f, 49.0f, 45.0f);
+    add_text(text, "SPAWN MENU", text_origin, right, up, -46.0f, 42.0f, 1.35f);
+    add_text(text, category_label(model.category()), text_origin, right, up,
              -46.0f, 29.0f, 1.25f);
     const std::size_t count = std::min<std::size_t>(model.result_count(), 5);
     for (std::size_t i = 0; i < count; ++i) {
@@ -121,15 +127,15 @@ void build_spawn_menu(const game::SandboxCamera& camera,
         const game::SpawnableDefinition* item = model.result_at(i);
         if (!item) continue;
         if (i == controller.selected_index())
-            add_panel_quad(selection, origin, right, up,
+            add_panel_quad(selection, selection_origin, right, up,
                            -49.0f, top - 11.0f, 49.0f, top + 2.0f);
         char label[48] = {};
         std::size_t n = std::min<std::size_t>(item->name.size(), sizeof(label)-1);
         for (std::size_t j = 0; j < n; ++j) label[j] = item->name[j];
-        add_text(text, label, origin, right, up, -45.0f, top - 8.0f, 1.0f);
+        add_text(text, label, text_origin, right, up, -45.0f, top - 8.0f, 1.0f);
     }
-    add_text(text, "UP DOWN SELECT", origin, right, up, -46.0f, -43.0f, 0.85f);
-    add_text(text, "L1 R1 CATEGORY", origin, right, up, -46.0f, -50.0f, 0.85f);
+    add_text(text, "UP DOWN SELECT", text_origin, right, up, -46.0f, -43.0f, 0.85f);
+    add_text(text, "L1 R1 CATEGORY", text_origin, right, up, -46.0f, -50.0f, 0.85f);
 }
 
 } // namespace
