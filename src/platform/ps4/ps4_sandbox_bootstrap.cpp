@@ -89,7 +89,8 @@ void Ps4SandboxBootstrap::discover_local_packages() {
                 game::kAddonMaxArchiveBytes, archive, nullptr)) continue;
         game::AddonManifest manifest;
         std::vector<game::AddonPayload> payloads;
-        if (!game::AddonPackageArchive::parse(archive, 1, manifest, payloads, nullptr))
+        if (!game::AddonPackageArchive::parse(archive, 1, manifest, payloads, nullptr) ||
+            manifest.id != package.first || manifest.version != package.second)
             continue;
         game::AddonCatalogItem item;
         item.manifest = std::move(manifest);
@@ -110,6 +111,14 @@ bool Ps4SandboxBootstrap::install_local_addon(
     if (!local_addon_packages_.fetch_archive(
             addon_id, version, game::kAddonMaxArchiveBytes, archive, error))
         return false;
+    game::AddonManifest manifest;
+    std::vector<game::AddonPayload> payloads;
+    if (!game::AddonPackageArchive::parse(archive, 1, manifest, payloads, error))
+        return false;
+    if (manifest.id != addon_id || manifest.version != version) {
+        if (error) *error = "local addon package identity does not match its filename";
+        return false;
+    }
     return application_->session()->import_local_addon_package(archive, error);
 }
 
