@@ -111,7 +111,7 @@ bool companion_path(const std::string& path, const char* suffix,
 bool StudioModelLoader::is_safe_model_path(const std::string& path) {
     if (path.size() < 11 || path.size() > 240 ||
         path.compare(path.size() - 4, 4, ".mdl") != 0 ||
-        path.find('\\\\') != std::string::npos ||
+        path.find('\\') != std::string::npos ||
         path.find(':') != std::string::npos)
         return false;
 
