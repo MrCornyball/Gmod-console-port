@@ -70,6 +70,7 @@ int main() {
     menu.update(input,{0,0,0},{1,0,0});
 
     // Addons category uses the catalog rather than spawning a world entity.
+    model.set_category(SpawnCategory::Props);
     AddonCatalogModel catalog(1);
     AddonCatalogItem addon;
     addon.manifest.id = "props.community_pack";
