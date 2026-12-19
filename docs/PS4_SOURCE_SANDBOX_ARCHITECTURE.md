@@ -339,9 +339,11 @@ Host session tests use a fake package source, verifier, and storage transaction 
 The PS4 bootstrap now owns a portable SHA-256 verifier and a filesystem transaction
 adapter rooted at `/data/ps4_sandbox_addons`, and injects both into the application
 session's addon installation path. Payload hashes are checked before storage begins.
-The storage adapter writes into a per-addon staging directory, rejects traversal and
-symlinked path components, syncs written files, and atomically renames the completed
-directory into place. Existing addon directories are moved aside during replacement
+The storage adapter writes into a per-addon staging directory using descriptor-relative
+`openat`/`mkdirat` operations with no-follow flags, rejects traversal and symlinked path
+components, syncs written files, and atomically renames the completed directory into place.
+It also recovers interrupted staging/backup renames on the next install attempt, restoring
+the previous addon if a crash happened before the replacement was committed. Existing addon directories are moved aside during replacement
 and restored if the new directory cannot be committed. The host tests cover first
 install, replacement, invalid paths, and rollback.
 
