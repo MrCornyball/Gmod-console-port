@@ -32,6 +32,7 @@ struct StudioModelAsset {
     bsp::Vec3 hull_maxs;
     std::vector<StudioBodyPart> body_parts;
     std::vector<StudioVertex> vertices;
+    std::vector<std::uint32_t> indices;
 };
 
 class StudioModelLoader {
@@ -46,6 +47,8 @@ public:
     static bool is_safe_model_path(const std::string& path);
     bool load_vertex_data(bsp::IFileSource& files, StudioModelAsset& asset,
                           std::string* error = nullptr) const;
+    bool load_optimized_mesh(bsp::IFileSource& files, StudioModelAsset& asset,
+                             std::string* error = nullptr) const;
 };
 
 } } // namespace sandbox::studio
