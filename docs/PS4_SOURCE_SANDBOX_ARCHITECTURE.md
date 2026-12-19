@@ -346,6 +346,12 @@ The first full executable link exposed a relocation failure because the BSP read
 - The PS4 graphics frame now builds a bounded combined mesh for spawned entities with cached model assets, applies each entity's current Euler rotation and world translation on the CPU, and uploads it through a reusable dynamic GPU mesh. Entities without a loaded model still use the box proxy. This first rendering path omits Source materials, textures, lighting, bone skinning, flexes, and animation; it also rebuilds transformed vertices each frame and is a prototype rather than optimized production rendering.
 - VVD/VTX extraction is still limited to LOD0 triangle lists/strips and the cached geometry path has not yet been validated with real game content on a PS4. The loader now explicitly rejects VTX strip groups with flex/skinning flags or strips that require bone transforms, so unsupported deformation is not silently rendered as incorrect static geometry. Skeletal skinning, tangents, flexes, VMT/VTF materials, and animated models remain unsupported. Real prop model files must also be present in the app content directory; the BSP map alone does not provide those external models.
 
+### Restricted addon registration API groundwork
+
+`src/game/addon_registration_api.*` introduces the narrow C++ registration boundary intended for a future embedded Lua runtime. It currently exposes only `register_prop`: addon-local IDs are namespaced under the addon ID, model paths are confined beneath `addons/<addon-id>/`, text and path inputs are validated, duplicate global IDs are rejected, and each addon is limited to 64 registered props. It has no filesystem, network, process, native-code, or unrestricted engine access.
+
+This is **not a Lua interpreter or Lua script loader**. The existing package format can carry allow-listed Lua source files, but those files are not executed and this API is not yet called by scripts. The API has host tests and a PS4 cross-compile step in CI. The next step is to embed a compatible Lua runtime and expose only these validated registration calls through a restricted binding layer; tools, weapons, and NPC registration are not exposed yet.
+
 ### Workshop package and installed-addon services
 
 - `AddonDownloadService` coordinates a catalog selection with an `IAddonPackageSource`, checks the fetched manifest against the exact catalog ID/version/API/file list, then delegates payload size/hash verification and transactional installation to `AddonInstaller`. Catalog installed-state changes only after a successful install.
