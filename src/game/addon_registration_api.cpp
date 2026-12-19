@@ -59,7 +59,7 @@ bool AddonRegistrationApi::register_prop(const std::string& local_id,
         set_error(error, "prop model path must be a safe relative asset path");
         return false;
     }
-    if (registered_ids_.size() >= kMaxPropsPerAddon) {
+    if (registered_ids_.size() + staged_.size() >= kMaxPropsPerAddon) {
         set_error(error, "addon prop registration limit reached");
         return false;
     }
