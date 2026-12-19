@@ -149,6 +149,9 @@ void build_spawn_menu(const game::SandboxCamera& camera,
                 (item->installed ? (item->enabled ? "ENABLED" : "INSTALLED") :
                                    "NOT INSTALLED");
             add_text(text, state, text_origin, right, up, 14.0f, top - 5.0f, 0.65f);
+            if (item->favorite)
+                add_text(text, "FAV", text_origin, right, up,
+                         37.0f, top - 5.0f, 0.55f);
         }
         add_text(text, "CROSS ENABLE DISABLE", text_origin, right, up,
                  -46.0f, -43.0f, 0.7f);
