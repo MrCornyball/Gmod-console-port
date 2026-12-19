@@ -62,6 +62,15 @@ int main() {
     }
     {
         Ps4AddonStorageTransaction tx(root);
+        assert(tx.begin("test.addon", "1.2.1"));
+        assert(::symlink("/tmp", (root + "/.test.addon.staging/lua").c_str()) == 0);
+        assert(!tx.write_file("lua/autorun/escape.lua", "bad"));
+        tx.rollback();
+        assert(access((root + "/.test.addon.staging").c_str(), F_OK) != 0);
+        assert(read_file(root + "/test.addon/lua/autorun/init.lua") == "second");
+    }
+    {
+        Ps4AddonStorageTransaction tx(root);
         assert(tx.begin("test.addon", "1.3.0"));
         assert(tx.write_file("lua/autorun/init.lua", "third"));
         tx.rollback();
