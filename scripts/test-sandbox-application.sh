@@ -10,6 +10,8 @@ OUT="${TMPDIR:-/tmp}/sandbox-application-test"
   "$ROOT/src/game/sandbox_registry.cpp" "$ROOT/src/game/addon_manifest.cpp" \
   "$ROOT/src/game/addon_catalog_model.cpp" "$ROOT/src/game/addon_catalog_controller.cpp" \
   "$ROOT/src/game/addon_catalog_refresh_service.cpp" \
+  "$ROOT/src/game/addon_package_archive.cpp" \
+  "$ROOT/src/game/addon_local_package_importer.cpp" \
   "$ROOT/src/game/addon_installer.cpp" "$ROOT/src/game/addon_download_service.cpp" \
   "$ROOT/src/game/spawn_service.cpp" \
   "$ROOT/src/game/spawn_menu_model.cpp" "$ROOT/src/game/spawn_menu_controller.cpp" \
