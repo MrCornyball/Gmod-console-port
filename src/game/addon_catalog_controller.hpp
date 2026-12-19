@@ -27,6 +27,7 @@ public:
     AddonCatalogUpdate update(const AddonCatalogInput& input);
     void reset_selection() { selected_index_ = 0; }
     std::size_t selected_index() const { return selected_index_; }
+    std::size_t visible_start(std::size_t visible_count) const;
     const AddonCatalogItem* selected() const;
 
 private:
