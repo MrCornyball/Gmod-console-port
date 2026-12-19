@@ -5,6 +5,7 @@
 #include "ps4_addon_state_store.hpp"
 #include "ps4_addon_sha256.hpp"
 #include "ps4_addon_storage.hpp"
+#include "ps4_local_addon_archive_transport.hpp"
 #include "../../game/ps4_pad_input.hpp"
 #include "../../game/sandbox_application.hpp"
 
@@ -28,6 +29,9 @@ public:
                std::string* error = nullptr);
     bool start_for_initial_user(const std::string& map_path,
                                 std::string* error = nullptr);
+    bool install_local_addon(const std::string& addon_id,
+                             const std::string& version,
+                             std::string* error = nullptr);
     void stop();
     bool tick(float frame_seconds, game::SandboxFrameResult& result,
               game::SandboxCamera& camera);
@@ -41,6 +45,7 @@ private:
     Ps4AddonStateStore addon_state_store_;
     Ps4AddonSha256Verifier addon_hash_verifier_;
     Ps4AddonStorageTransaction addon_storage_;
+    Ps4LocalAddonArchiveTransport local_addon_packages_;
     game::Ps4PadInput pad_;
     std::unique_ptr<game::SandboxApplication> application_;
 };
