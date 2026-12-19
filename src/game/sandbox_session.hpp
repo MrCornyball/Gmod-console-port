@@ -7,6 +7,7 @@
 #include "addon_state_store.hpp"
 #include "addon_catalog_refresh_service.hpp"
 #include "addon_download_service.hpp"
+#include "addon_script_load_service.hpp"
 #include "addon_local_package_importer.hpp"
 #include "sandbox_world.hpp"
 #include "../engine/studio/studio_model_loader.hpp"
@@ -26,7 +27,9 @@ public:
                    IAddonCatalogSource* addon_catalog_source = nullptr,
                    IAddonPackageSource* addon_package_source = nullptr,
                    IAddonHashVerifier* addon_hash_verifier = nullptr,
-                   IAddonStorageTransaction* addon_storage = nullptr);
+                   IAddonStorageTransaction* addon_storage = nullptr,
+                   IAddonScriptSource* addon_script_source = nullptr,
+                   IAddonScriptRuntime* addon_script_runtime = nullptr);
 
     bool tick(float frame_seconds, SandboxFrameResult& result,
               SandboxCamera& camera);
@@ -78,6 +81,8 @@ private:
     IAddonPackageSource* addon_package_source_ = nullptr;
     IAddonHashVerifier* addon_hash_verifier_ = nullptr;
     IAddonStorageTransaction* addon_storage_ = nullptr;
+    IAddonScriptSource* addon_script_source_ = nullptr;
+    IAddonScriptRuntime* addon_script_runtime_ = nullptr;
     std::string addon_import_status_;
     bool ready_ = false;
 };
