@@ -14,6 +14,10 @@ static void put32(std::vector<std::uint8_t>& b, std::size_t p, std::uint32_t v) 
     b[p+2] = static_cast<std::uint8_t>(v >> 16);
     b[p+3] = static_cast<std::uint8_t>(v >> 24);
 }
+static void put16(std::vector<std::uint8_t>& b, std::size_t p, std::uint16_t v) {
+    b[p] = static_cast<std::uint8_t>(v);
+    b[p+1] = static_cast<std::uint8_t>(v >> 8);
+}
 static void putfloat(std::vector<std::uint8_t>& b, std::size_t p, float v) {
     std::uint32_t bits = 0;
     std::memcpy(&bits, &v, sizeof(v));
@@ -48,6 +52,20 @@ static std::vector<std::uint8_t> make_vvd() {
     return b;
 }
 
+
+static std::vector<std::uint8_t> make_vtx() {
+    std::vector<std::uint8_t> b(158, 0);
+    put32(b,0,7); put32(b,16,0x12345678u); put32(b,20,1);
+    put32(b,28,1); put32(b,32,36); put32(b,36,1); put32(b,40,8);
+    put32(b,44,1); put32(b,48,8); put32(b,52,1); put32(b,56,12);
+    put32(b,64,1); put32(b,68,9); put32(b,73,3); put32(b,77,25);
+    put32(b,81,3); put32(b,85,52); put32(b,89,1); put32(b,93,58);
+    for (std::uint16_t i=0; i<3; ++i) put16(b,98+i*9+4,i);
+    put16(b,125,0); put16(b,127,1); put16(b,129,2);
+    put32(b,131,3); put32(b,135,0); put32(b,139,3); put32(b,143,0);
+    b[149]=1;
+    return b;
+}
 class MemoryFiles final : public sandbox::bsp::IFileSource {
 public:
     std::vector<std::uint8_t> bytes = make_mdl();
