@@ -15,7 +15,7 @@ sandbox.register_prop(
 )
 ```
 
-The prop ID is namespaced automatically as `<addon-id>.wood_crate`. The model path is resolved beneath `addons/<addon-id>/`; absolute paths, traversal, and unsafe components are rejected. Props are staged during script execution and committed only after all Lua scripts for that addon succeed. If any script fails, that addon's staged registrations are discarded. On PS4, the model loader accepts the `addons/<addon-id>/models/...` form and the platform file source reads it from `/data/ps4_sandbox_addons/<addon-id>/` using no-follow, descriptor-relative file access. Built-in `models/...` assets continue to come from the game content directory.
+The prop ID is namespaced automatically as `<addon-id>.wood_crate`. The model path must be a safe relative `models/*.mdl` path and is resolved beneath `addons/<addon-id>/`; absolute paths, traversal, other directories, and non-MDL files are rejected. Props are staged during script execution and committed only after all Lua scripts for that addon succeed. If any script fails, that addon's staged registrations are discarded. On PS4, the model loader accepts the `addons/<addon-id>/models/...` form and the platform file source reads it from `/data/ps4_sandbox_addons/<addon-id>/` using no-follow, descriptor-relative file access. Built-in `models/...` assets continue to come from the game content directory.
 
 ## Available environment
 
