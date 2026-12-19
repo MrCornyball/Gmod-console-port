@@ -56,7 +56,7 @@ bool Ps4AddonScriptSource::read_script(const std::string& addon_id,
                                        std::string* error) {
     source.clear();
     if (error) error->clear();
-    if (!safe_component(addon_id)) {
+    if (!game::is_valid_spawnable_id(addon_id)) {
         set_error(error, "invalid addon ID");
         return false;
     }
