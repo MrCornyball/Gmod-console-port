@@ -6,6 +6,7 @@
 #include "addon_discovery_service.hpp"
 #include "addon_state_store.hpp"
 #include "addon_catalog_refresh_service.hpp"
+#include "addon_download_service.hpp"
 #include "sandbox_world.hpp"
 #include "../engine/studio/studio_model_loader.hpp"
 
@@ -21,12 +22,16 @@ public:
                    bsp::IFileSource* model_files = nullptr,
                    IInstalledAddonSource* installed_addons = nullptr,
                    IAddonStateStore* addon_state_store = nullptr,
-                   IAddonCatalogSource* addon_catalog_source = nullptr);
+                   IAddonCatalogSource* addon_catalog_source = nullptr,
+                   IAddonPackageSource* addon_package_source = nullptr,
+                   IAddonHashVerifier* addon_hash_verifier = nullptr,
+                   IAddonStorageTransaction* addon_storage = nullptr);
 
     bool tick(float frame_seconds, SandboxFrameResult& result,
               SandboxCamera& camera);
     bool ready() const { return ready_; }
     bool refresh_addon_catalog(std::string* error = nullptr);
+    bool install_addon(const std::string& addon_id, std::string* error = nullptr);
 
     PlayerState& player() { return player_; }
     const PlayerState& player() const { return player_; }
@@ -65,6 +70,9 @@ private:
     std::vector<studio::StudioModelAsset> model_assets_;
     IAddonStateStore* addon_state_store_ = nullptr;
     IAddonCatalogSource* addon_catalog_source_ = nullptr;
+    IAddonPackageSource* addon_package_source_ = nullptr;
+    IAddonHashVerifier* addon_hash_verifier_ = nullptr;
+    IAddonStorageTransaction* addon_storage_ = nullptr;
     bool ready_ = false;
 };
 
