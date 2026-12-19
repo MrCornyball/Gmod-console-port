@@ -325,3 +325,10 @@ The first full executable link exposed a relocation failure because the BSP read
 - Installed addon discovery now verifies every declared payload exists as a regular file with the exact declared size. It rejects symlinks and unsafe path components while walking each relative path. Hash verification remains part of the installer transaction, not the startup scanner.
 - Addon enabled/favorite settings are persisted by `Ps4AddonStateStore` in `/data/ps4_sandbox_addons_state.txt`. The bounded line format is `addon.id|enabled(0-or-1)|favorite(0-or-1)`. Writes use a temporary file, `fsync`, and atomic rename. Session startup restores settings only after installed-addon discovery; menu changes save the catalog state. Malformed or oversized state files are rejected without partially applying entries.
 - The scanner currently discovers and parses manifests; it does not yet validate that every declared payload exists on disk, persist favorites/enabled state, load addon scripts, or install downloaded files. HTTPS package transport and the hosted catalog remain unimplemented.
+
+
+### Workshop package installation session integration
+
+`SandboxSession::install_addon(id)` now connects the catalog to the existing validated download/install pipeline. The session accepts injected package-source, SHA-256 verifier, and transactional-storage interfaces; it refuses installation if any dependency is absent. The download service checks that the received manifest exactly matches the selected catalog version, and the installer validates payload paths, sizes, hashes, and rollback behavior before the catalog is marked installed. Successful installs also persist the addon enabled/favorite state.
+
+Host session tests use a fake package source, verifier, and storage transaction to exercise the full session call path. The PS4 session archive now includes the download and installer services. This is an integration seam only: the PS4 bootstrap does not yet provide a real HTTPS package source, a production SHA-256 verifier, or a concrete transactional addon storage implementation, so the console cannot download/install community packages yet.
