@@ -128,7 +128,7 @@ void build_spawn_menu(const game::SandboxCamera& camera,
         const game::AddonCatalogModel& catalog = session.addon_catalog();
         const std::size_t total = catalog.result_count();
         const std::size_t selected_index = controller.addon_selected_index();
-        const std::size_t visible_start = session.addon_catalog_controller().visible_start(3);
+        const std::size_t visible_start = controller.addon_visible_start(3);
         const std::size_t count = std::min<std::size_t>(3,
             total > visible_start ? total - visible_start : 0);
         if (total == 0) {
