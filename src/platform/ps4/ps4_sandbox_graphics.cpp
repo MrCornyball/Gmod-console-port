@@ -1,6 +1,7 @@
 #include "ps4_sandbox_graphics.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 
