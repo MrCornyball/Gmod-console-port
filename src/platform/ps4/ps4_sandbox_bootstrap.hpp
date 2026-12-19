@@ -6,8 +6,10 @@
 #include "ps4_addon_sha256.hpp"
 #include "ps4_addon_storage.hpp"
 #include "ps4_local_addon_archive_transport.hpp"
+#include "ps4_addon_script_source.hpp"
 #include "../../game/ps4_pad_input.hpp"
 #include "../../game/sandbox_application.hpp"
+#include "../../game/lua_addon_script_runtime.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -48,6 +50,8 @@ private:
     Ps4AddonSha256Verifier addon_hash_verifier_;
     Ps4AddonStorageTransaction addon_storage_;
     Ps4LocalAddonArchiveTransport local_addon_packages_;
+    Ps4AddonScriptSource addon_scripts_;
+    game::LuaAddonScriptRuntime lua_runtime_;
     game::Ps4PadInput pad_;
     std::unique_ptr<game::SandboxApplication> application_;
 };
