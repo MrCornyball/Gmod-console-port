@@ -35,7 +35,7 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 
 ### Workshop category UI integration
 
-The Spawn Menu's existing **Addons** category now reads from the session's addon catalog instead of treating entries as spawnable world entities. The PS4 panel displays up to four catalog entries with compatibility and installed/enabled state; an empty catalog is explicitly labeled as offline or empty. Up/down selects entries, Cross toggles enabled state for installed compatible addons, and Triangle toggles favorites. The spawn-menu controller routes those actions through the catalog controller, and host tests cover navigation, enable, favorite, and the fact that confirming an addon does not spawn a prop.
+The Spawn Menu's existing **Addons** category now reads from the session's addon catalog instead of treating entries as spawnable world entities. The PS4 panel displays up to three catalog entries with compatibility and installed/enabled state; an empty catalog is explicitly labeled as offline or empty. Up/down selects entries, Cross toggles enabled state for installed compatible addons, and Triangle toggles favorites. The spawn-menu controller routes those actions through the catalog controller, and host tests cover navigation, enable, favorite, and the fact that confirming an addon does not spawn a prop.
 
 The catalog can be populated from locally installed addon manifests and restores persisted favorites/enabled state. It remains empty when no addons are installed and no remote catalog source is configured. Remote catalog hosting and network package transfer are not yet available.
 
