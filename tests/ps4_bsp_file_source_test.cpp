@@ -1,6 +1,7 @@
 #include "../src/platform/ps4/ps4_bsp_file_source.hpp"
 
 #include <cassert>
+#include <cstdlib>
 #include <fstream>
 #include <string>
 #include <sys/stat.h>
@@ -27,20 +28,22 @@ int main() {
     const std::string content = base + "/app0";
     const std::string addons = base + "/addons";
     make_dir(content);
+    make_dir(content + "/models");
+    make_dir(content + "/maps");
     make_dir(addons);
     make_dir(addons + "/sample.addon");
     make_dir(addons + "/sample.addon/models");
-    write_file(content + "/models_builtin.mdl", "builtin");
-    write_file(content + "/maps_test.bsp", "map");
+    write_file(content + "/models/builtin.mdl", "builtin");
+    write_file(content + "/maps/test.bsp", "map");
     write_file(addons + "/sample.addon/models/custom.mdl", "addon-model");
 
     Ps4BspFileSource source(content, addons);
     std::vector<std::uint8_t> bytes;
-    assert(source.read_file("models_builtin.mdl", 64, bytes));
+    assert(source.read_file("models/builtin.mdl", 64, bytes));
     assert(std::string(bytes.begin(), bytes.end()) == "builtin");
     assert(source.read_file("addons/sample.addon/models/custom.mdl", 64, bytes));
     assert(std::string(bytes.begin(), bytes.end()) == "addon-model");
-    assert(source.read_file("maps_test.bsp", 64, bytes));
+    assert(source.read_file("maps/test.bsp", 64, bytes));
     assert(std::string(bytes.begin(), bytes.end()) == "map");
     assert(!source.read_file("addons/../outside/models/custom.mdl", 64, bytes));
     assert(!source.read_file("/addons/sample.addon/models/custom.mdl", 64, bytes));
