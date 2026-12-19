@@ -17,7 +17,7 @@ bool AddonArchivePackageSource::fetch(
     std::string* error) {
     if (error) error->clear();
     std::string archive;
-    if (!transport_.fetch_archive(addon_id, version, archive, error))
+    if (!transport_.fetch_archive(addon_id, version, kAddonMaxArchiveBytes, archive, error))
         return false;
     AddonManifest parsed_manifest;
     std::vector<AddonPayload> parsed_payloads;
