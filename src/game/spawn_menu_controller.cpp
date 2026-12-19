@@ -81,6 +81,7 @@ SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
         const AddonCatalogUpdate addon_update = addon_catalog_->update(addon_input);
         result.selection_changed = result.selection_changed || addon_update.selection_changed;
         result.favorite_changed = addon_update.favorite_changed;
+        result.addon_enabled_changed = addon_update.enabled_changed;
         return result;
     }
     if (addon_catalog_) addon_catalog_->update(AddonCatalogInput{});
