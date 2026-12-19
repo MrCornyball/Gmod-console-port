@@ -51,6 +51,36 @@ bool parse_u64(const std::string& value, uint64_t& out) {
     return true;
 }
 
+bool validate_payload_files(const std::string& addon_folder,
+                            const game::AddonManifest& manifest) {
+    for (const game::AddonFileEntry& file : manifest.files) {
+        if (file.path.empty() || file.path[0] == '/') return false;
+        std::string current = addon_folder;
+        std::size_t start = 0;
+        while (start < file.path.size()) {
+            const std::size_t slash = file.path.find('/', start);
+            const std::size_t end = slash == std::string::npos
+                ? file.path.size() : slash;
+            const std::string component = file.path.substr(start, end - start);
+            if (!safe_component(component)) return false;
+            current += "/" + component;
+            struct stat info {};
+            if (::lstat(current.c_str(), &info) != 0 || S_ISLNK(info.st_mode))
+                return false;
+            const bool final_component = slash == std::string::npos;
+            if (final_component) {
+                if (!S_ISREG(info.st_mode) || info.st_size < 0 ||
+                    static_cast<unsigned long long>(info.st_size) != file.size_bytes)
+                    return false;
+            } else if (!S_ISDIR(info.st_mode)) {
+                return false;
+            }
+            start = final_component ? file.path.size() : slash + 1;
+        }
+    }
+    return true;
+}
+
 bool parse_manifest(const std::string& path, game::AddonManifest& out) {
     const int fd = ::open(path.c_str(), O_RDONLY
 #ifdef O_NOFOLLOW
@@ -185,6 +215,11 @@ bool Ps4InstalledAddonSource::list_installed(
         }
         if (manifest.id != name) {
             set_error(error, "addon directory name does not match manifest ID");
+            ok = false;
+            break;
+        }
+        if (!validate_payload_files(folder, manifest)) {
+            set_error(error, "an installed addon is missing a payload or has a payload size mismatch");
             ok = false;
             break;
         }
