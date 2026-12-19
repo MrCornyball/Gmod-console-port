@@ -84,7 +84,8 @@ bool sync_directory(const std::string& path) {
     return ok;
 }
 
-bool recover_interrupted_transaction(const std::string& staging,
+bool recover_interrupted_transaction(const std::string& root,
+                                     const std::string& staging,
                                      const std::string& destination,
                                      const std::string& backup) {
     struct stat staging_info {}, destination_info {}, backup_info {};
@@ -108,7 +109,7 @@ bool recover_interrupted_transaction(const std::string& staging,
         if (!remove_tree(backup)) return false;
     }
     if (has_staging && !remove_tree(staging)) return false;
-    return sync_directory(std::string(destination).substr(0, destination.find_last_of('/')));
+    return sync_directory(root);
 }
 } // namespace
 
@@ -129,7 +130,7 @@ bool Ps4AddonStorageTransaction::begin(const std::string& addon_id,
     destination_ = root_ + "/" + addon_id;
     staging_ = root_ + "/." + addon_id + ".staging";
     backup_ = root_ + "/." + addon_id + ".backup";
-    if (!recover_interrupted_transaction(staging_, destination_, backup_))
+    if (!recover_interrupted_transaction(root_, staging_, destination_, backup_))
         return false;
     struct stat st {};
     had_destination_ = false;
