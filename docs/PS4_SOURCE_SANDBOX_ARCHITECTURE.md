@@ -358,6 +358,15 @@ manifest entries, truncation, and trailing bytes. The parser deliberately perfor
 decompression and accepts no executable/native file extensions. Payload hashes are
 still checked by `AddonInstaller` before storage.
 
+`AddonArchivePackageSource` now bridges a raw `IAddonArchiveTransport` response into
+that parser and the existing `IAddonPackageSource` contract. It verifies the returned
+archive identity matches the requested addon ID and version before exposing manifest or
+payload data to `AddonDownloadService`. This keeps transport-specific HTTPS/network code
+separate from package validation. A fake-transport host test covers valid data, malformed
+archives, identity mismatch, and transport failure. The adapter itself is not a network
+implementation: a future transport must enforce HTTPS certificate validation, bounded
+streaming (reject responses over the package cap before buffering), and timeouts.
+
 Host parser tests and a PS4-target compile step are now part of CI. This completes the
 local package parsing, integrity, and storage layers, but not the network transport:
 there is still no configured trusted HTTPS package source, remote catalog endpoint,
