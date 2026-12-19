@@ -38,7 +38,7 @@ public:
 static AddonManifest make_manifest() {
     AddonManifest m;
     m.id = "community.props"; m.name = "Props"; m.author = "Tester";
-    m.version = "1.0"; m.game_api_version = 1;
+    m.version = "1.0.0"; m.game_api_version = 1;
     AddonFileEntry f; f.path = "lua/autorun/init.lua";
     f.sha256 = std::string(64, 'a'); f.size_bytes = 4;
     m.files.push_back(f);
