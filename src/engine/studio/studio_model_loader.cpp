@@ -134,6 +134,9 @@ bool StudioModelLoader::load(bsp::IFileSource& files,
         set_error(error, "invalid Source MDL declared length");
         return false;
     }
+    // All embedded offsets are relative to the declared MDL image, not any
+    // trailing bytes a file source may return after it.
+    bytes.resize(declared_length);
 
     StudioModelAsset candidate;
     candidate.source_path = relative_path;
