@@ -32,6 +32,10 @@ archives=(
   "$RUNNER_TEMP/studio-model-loader-ps4/libstudio_model_loader_ps4.a"
   "$RUNNER_TEMP/player-controller-ps4/libplayer_controller_ps4.a"
   "$RUNNER_TEMP/sandbox-registry-ps4/libsandbox_registry_ps4.a"
+  "$RUNNER_TEMP/addon-registration-api-ps4/libaddon_registration_api_ps4.a"
+  "$RUNNER_TEMP/ps4-addon-script-load-service/libaddon_script_load_service_ps4.a"
+  "$RUNNER_TEMP/ps4-addon-script-source/libps4_addon_script_source.a"
+  "$RUNNER_TEMP/lua54-runtime-ps4/liblua54_sandbox.a"
   "$RUNNER_TEMP/spawn-menu-model-ps4/libspawn_menu_model_ps4.a"
   "$RUNNER_TEMP/addon-manifest-ps4/libaddon_manifest_ps4.a"
   "$RUNNER_TEMP/spawn-service-ps4/libspawn_service_ps4.a"
@@ -75,7 +79,7 @@ done
   "$out/main.o" "$RUNNER_TEMP/ps4-bsp-reader/bsp_reader.o" \
   --start-group "${archives[@]}" --end-group \
   -lc -lkernel -lc++ -lSceShellCoreUtil -lSceSysmodule \
-  -lSceSystemService -lScePigletv2VSH -lScePrecompiledShaders \
+  -lSceSystemService -lScePigletv2VSH -lScePrecompiledShaders -lm \
   -lSceRtc -lScePad -lSceUserService "$OO_PS4_TOOLCHAIN/lib/crt1.o" \
   -o "$out/sandbox.elf"
 
