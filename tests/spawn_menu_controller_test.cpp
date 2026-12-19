@@ -117,6 +117,13 @@ int main() {
     assert(catalog.find("props.community_pack")->favorite);
     input.favorite = false;
     addon_menu.update(input, {0,0,0}, {1,0,0});
+    input.import_local = true;
+    update = addon_menu.update(input, {0,0,0}, {1,0,0});
+    assert(update.addon_import_requested);
+    update = addon_menu.update(input, {0,0,0}, {1,0,0});
+    assert(!update.addon_import_requested); // held Square does not repeat
+    input.import_local = false;
+    addon_menu.update(input, {0,0,0}, {1,0,0});
 
     input.cancel=true;
     update=menu.update(input,{0,0,0},{1,0,0});
