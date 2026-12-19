@@ -24,7 +24,8 @@ namespace sandbox { namespace platform {
 
 Ps4SandboxBootstrap::Ps4SandboxBootstrap(std::string content_root)
     : files_(std::move(content_root)),
-      installed_addons_("/data/ps4_sandbox_addons"),\n      addon_state_store_("/data/ps4_sandbox_addons_state.txt") {}
+      installed_addons_("/data/ps4_sandbox_addons"),
+      addon_state_store_("/data/ps4_sandbox_addons_state.txt") {}
 
 Ps4SandboxBootstrap::~Ps4SandboxBootstrap() {
     stop();
@@ -59,7 +60,8 @@ bool Ps4SandboxBootstrap::start(std::int32_t user_id,
     }
 
     std::unique_ptr<game::SandboxApplication> candidate(
-        new game::SandboxApplication(files_, pad_, &installed_addons_,\n                                      &addon_state_store_));
+        new game::SandboxApplication(files_, pad_, &installed_addons_,
+                                      &addon_state_store_));
     if (!candidate->start(map_path, error)) {
         candidate->stop();
         pad_.close();
