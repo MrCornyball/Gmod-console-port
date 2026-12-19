@@ -69,6 +69,25 @@ bool read_fixed_string(const std::vector<std::uint8_t>& bytes,
     return true;
 }
 
+
+bool read_relative_offset(const std::vector<std::uint8_t>& bytes,
+                          std::size_t record, std::uint32_t relative,
+                          std::size_t count, std::size_t stride,
+                          std::size_t& target) {
+    if (!relative || record > bytes.size() || relative > bytes.size() - record)
+        return false;
+    target = record + relative;
+    return checked_range(bytes.size(), static_cast<std::uint32_t>(target), count, stride);
+}
+
+bool read_u16(const std::vector<std::uint8_t>& bytes, std::size_t offset,
+              std::uint16_t& value) {
+    if (offset > bytes.size() || bytes.size() - offset < 2) return false;
+    value = static_cast<std::uint16_t>(bytes[offset]) |
+            static_cast<std::uint16_t>(static_cast<std::uint16_t>(bytes[offset + 1]) << 8);
+    return true;
+}
+
 bool valid_bounds(const bsp::Vec3& mins, const bsp::Vec3& maxs) {
     const float values[] = {mins.x, mins.y, mins.z, maxs.x, maxs.y, maxs.z};
     for (float value : values)
@@ -303,5 +322,203 @@ bool StudioModelLoader::load_vertex_data(bsp::IFileSource& files,
     asset.vertices=std::move(decoded);
     return true;
 }
+
+
+bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
+                                             StudioModelAsset& asset,
+                                             std::string* error) const {
+    if (error) error->clear();
+    const std::string expected = asset.source_path.substr(0, asset.source_path.size() - 4) + ".dx90.vtx";
+    if (!is_safe_model_path(asset.source_path) || asset.optimized_mesh_path != expected ||
+        asset.vertices.empty()) {
+        set_error(error, "invalid Source VTX asset or missing VVD vertices");
+        return false;
+    }
+
+    std::vector<std::uint8_t> bytes;
+    if (!files.read_file(asset.optimized_mesh_path, maximum_model_bytes(), bytes)) {
+        set_error(error, "Source VTX file could not be read");
+        return false;
+    }
+
+    constexpr std::size_t kHeaderBytes = 36;
+    constexpr std::size_t kBodyPartBytes = 8;
+    constexpr std::size_t kModelBytes = 8;
+    constexpr std::size_t kLodBytes = 12;
+    constexpr std::size_t kMeshBytes = 9;
+    constexpr std::size_t kGroupBytes = 25;
+    constexpr std::size_t kVertexBytes = 9;
+    constexpr std::size_t kStripBytes = 27;
+    constexpr std::uint32_t kVersion = 7;
+    constexpr std::uint8_t kTriList = 0x01;
+    constexpr std::uint8_t kTriStrip = 0x02;
+
+    std::uint32_t version=0, checksum=0, lod_count=0;
+    std::uint32_t body_part_count=0, body_part_offset=0;
+    if (bytes.size() < kHeaderBytes ||
+        !read_u32(bytes,0,version) || !read_u32(bytes,16,checksum) ||
+        !read_u32(bytes,20,lod_count) || !read_u32(bytes,28,body_part_count) ||
+        !read_u32(bytes,32,body_part_offset) || version != kVersion ||
+        checksum != asset.checksum || lod_count == 0 || lod_count > 8 ||
+        body_part_count != asset.body_parts.size() || body_part_count > kMaximumBodyParts ||
+        !checked_range(bytes.size(),body_part_offset,body_part_count,kBodyPartBytes)) {
+        set_error(error, "invalid or mismatched Source VTX header");
+        return false;
+    }
+
+    std::vector<std::uint32_t> decoded_indices;
+    for (std::uint32_t bp=0; bp<body_part_count; ++bp) {
+        const std::size_t bp_record=static_cast<std::size_t>(body_part_offset)+bp*kBodyPartBytes;
+        std::uint32_t model_count=0, model_offset=0;
+        if (!read_u32(bytes,bp_record,model_count) ||
+            !read_u32(bytes,bp_record+4,model_offset) ||
+            model_count != asset.body_parts[bp].model_count || model_count > 256) {
+            set_error(error, "Source VTX body-part model count mismatch");
+            return false;
+        }
+        std::size_t models=0;
+        if (!read_relative_offset(bytes,bp_record,model_offset,model_count,kModelBytes,models)) {
+            set_error(error, "invalid Source VTX model table");
+            return false;
+        }
+        for (std::uint32_t mi=0; mi<model_count; ++mi) {
+            const std::size_t model=models+static_cast<std::size_t>(mi)*kModelBytes;
+            std::uint32_t model_lods=0,lod_offset=0;
+            if (!read_u32(bytes,model,model_lods) || !read_u32(bytes,model+4,lod_offset) ||
+                model_lods == 0 || model_lods > lod_count) {
+                set_error(error, "invalid Source VTX model LOD table");
+                return false;
+            }
+            std::size_t lods=0;
+            if (!read_relative_offset(bytes,model,lod_offset,model_lods,kLodBytes,lods)) {
+                set_error(error, "invalid Source VTX LOD table");
+                return false;
+            }
+            // LOD 0 is the highest-detail mesh and is the first playable target.
+            const std::size_t lod=lods;
+            std::uint32_t mesh_count=0,mesh_offset=0;
+            if (!read_u32(bytes,lod,mesh_count) || !read_u32(bytes,lod+4,mesh_offset) ||
+                mesh_count > 4096) {
+                set_error(error, "invalid Source VTX mesh table");
+                return false;
+            }
+            std::size_t meshes=0;
+            if (mesh_count && !read_relative_offset(bytes,lod,mesh_offset,mesh_count,kMeshBytes,meshes)) {
+                set_error(error, "invalid Source VTX mesh table");
+                return false;
+            }
+            for (std::uint32_t me=0; me<mesh_count; ++me) {
+                const std::size_t mesh=meshes+static_cast<std::size_t>(me)*kMeshBytes;
+                std::uint32_t group_count=0,group_offset=0;
+                if (!read_u32(bytes,mesh,group_count) || !read_u32(bytes,mesh+4,group_offset) ||
+                    group_count > 4096) {
+                    set_error(error, "invalid Source VTX strip-group table");
+                    return false;
+                }
+                std::size_t groups=0;
+                if (group_count && !read_relative_offset(bytes,mesh,group_offset,group_count,kGroupBytes,groups)) {
+                    set_error(error, "invalid Source VTX strip-group table");
+                    return false;
+                }
+                for (std::uint32_t gi=0; gi<group_count; ++gi) {
+                    const std::size_t group=groups+static_cast<std::size_t>(gi)*kGroupBytes;
+                    std::uint32_t vertex_count=0,vertex_offset=0,index_count=0,index_offset=0;
+                    std::uint32_t strip_count=0,strip_offset=0;
+                    if (!read_u32(bytes,group,vertex_count) || !read_u32(bytes,group+4,vertex_offset) ||
+                        !read_u32(bytes,group+8,index_count) || !read_u32(bytes,group+12,index_offset) ||
+                        !read_u32(bytes,group+16,strip_count) || !read_u32(bytes,group+20,strip_offset) ||
+                        vertex_count > 65536 || index_count > 196608 || strip_count > 65536) {
+                        set_error(error, "invalid Source VTX strip-group ranges");
+                        return false;
+                    }
+                    std::size_t vertices=0,indices=0,strips=0;
+                    if ((vertex_count && !read_relative_offset(bytes,group,vertex_offset,vertex_count,kVertexBytes,vertices)) ||
+                        (index_count && !read_relative_offset(bytes,group,index_offset,index_count,2,indices)) ||
+                        (strip_count && !read_relative_offset(bytes,group,strip_offset,strip_count,kStripBytes,strips))) {
+                        set_error(error, "Source VTX strip-group data is outside the file");
+                        return false;
+                    }
+                    std::vector<std::uint32_t> vertex_map;
+                    vertex_map.reserve(vertex_count);
+                    for (std::uint32_t vi=0; vi<vertex_count; ++vi) {
+                        std::uint16_t original=0;
+                        if (!read_u16(bytes,vertices+static_cast<std::size_t>(vi)*kVertexBytes+4,original) ||
+                            original >= asset.vertices.size()) {
+                            set_error(error, "Source VTX vertex references missing VVD vertex");
+                            return false;
+                        }
+                        vertex_map.push_back(original);
+                    }
+                    for (std::uint32_t si=0; si<strip_count; ++si) {
+                        const std::size_t strip=strips+static_cast<std::size_t>(si)*kStripBytes;
+                        std::uint32_t strip_indices=0,strip_index_offset=0,strip_vertices=0,strip_vertex_offset=0;
+                        if (!read_u32(bytes,strip,strip_indices) ||
+                            !read_u32(bytes,strip+4,strip_index_offset) ||
+                            !read_u32(bytes,strip+8,strip_vertices) ||
+                            !read_u32(bytes,strip+12,strip_vertex_offset) ||
+                            strip_indices < 3 || strip_indices > index_count ||
+                            strip_index_offset > index_count-strip_indices ||
+                            strip_vertices == 0 || strip_vertex_offset > vertex_count ||
+                            strip_vertices > vertex_count-strip_vertex_offset) {
+                            set_error(error, "invalid Source VTX strip range");
+                            return false;
+                        }
+                        const std::uint8_t flags=bytes[strip+18];
+                        if (flags != kTriList && flags != kTriStrip) {
+                            set_error(error, "unsupported Source VTX strip primitive");
+                            return false;
+                        }
+                        std::vector<std::uint32_t> strip_local;
+                        strip_local.reserve(strip_indices);
+                        for (std::uint32_t ii=0; ii<strip_indices; ++ii) {
+                            std::uint16_t index=0;
+                            const std::size_t at=indices+static_cast<std::size_t>(strip_index_offset+ii)*2;
+                            if (!read_u16(bytes,at,index) || index < strip_vertex_offset ||
+                                index >= strip_vertex_offset+strip_vertices) {
+                                set_error(error, "Source VTX strip index is outside its vertex range");
+                                return false;
+                            }
+                            strip_local.push_back(vertex_map[index]);
+                        }
+                        if (flags == kTriList) {
+                            if (strip_indices % 3 != 0) {
+                                set_error(error, "Source VTX triangle list has incomplete triangle");
+                                return false;
+                            }
+                            for (std::uint32_t ii=0; ii<strip_indices; ++ii)
+                                decoded_indices.push_back(strip_local[ii]);
+                        } else {
+                            for (std::uint32_t ii=2; ii<strip_indices; ++ii) {
+                                const std::uint32_t a=strip_local[ii-2];
+                                const std::uint32_t b=strip_local[ii-1];
+                                const std::uint32_t c=strip_local[ii];
+                                if (a==b || b==c || a==c) continue;
+                                if ((ii & 1u) == 0) {
+                                    decoded_indices.push_back(a);
+                                    decoded_indices.push_back(b);
+                                } else {
+                                    decoded_indices.push_back(b);
+                                    decoded_indices.push_back(a);
+                                }
+                                decoded_indices.push_back(c);
+                            }
+                        }
+                        if (decoded_indices.size() > 3u*1000000u) {
+                            set_error(error, "Source VTX mesh exceeds triangle limit");
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (decoded_indices.empty() || decoded_indices.size()%3 != 0) {
+        set_error(error, "Source VTX contains no supported triangles");
+        return false;
+    }
+    asset.indices=std::move(decoded_indices);
+    return true;
+}
+
 
 } } // namespace sandbox::studio
