@@ -166,6 +166,8 @@ jobs:
         run: bash scripts/test-ps4-addon-sha256.sh
       - name: Run PS4 addon filesystem transaction tests
         run: bash scripts/test-ps4-addon-storage.sh
+      - name: Run addon install and rediscovery integration test
+        run: bash scripts/test-ps4-addon-install-discovery-integration.sh
       - name: Run sandbox world unit tests
         run: bash scripts/test-sandbox-world.sh
       - name: Run physics gun unit tests
