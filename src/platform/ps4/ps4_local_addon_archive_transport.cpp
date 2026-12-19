@@ -3,6 +3,7 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 #include <utility>
@@ -36,6 +37,10 @@ bool Ps4LocalAddonArchiveTransport::fetch_archive(
     if (root_.empty() || root_[0] != '/' || !safe_component(addon_id) ||
         !safe_component(version) || max_response_bytes == 0) {
         set_error(error, "invalid local addon package request");
+        return false;
+    }
+    if (::mkdir(root_.c_str(), 0700) != 0 && errno != EEXIST) {
+        set_error(error, "could not create local addon package directory");
         return false;
     }
     struct stat root_info {};
