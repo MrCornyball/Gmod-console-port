@@ -9,6 +9,13 @@
 
 namespace sandbox { namespace studio {
 
+struct StudioVertex {
+    bsp::Vec3 position;
+    bsp::Vec3 normal;
+    float u = 0.0f;
+    float v = 0.0f;
+};
+
 struct StudioBodyPart {
     std::string name;
     std::uint32_t model_count = 0;
@@ -24,6 +31,7 @@ struct StudioModelAsset {
     bsp::Vec3 hull_mins;
     bsp::Vec3 hull_maxs;
     std::vector<StudioBodyPart> body_parts;
+    std::vector<StudioVertex> vertices;
 };
 
 class StudioModelLoader {
@@ -36,6 +44,8 @@ public:
               StudioModelAsset& out, std::string* error = nullptr) const;
 
     static bool is_safe_model_path(const std::string& path);
+    bool load_vertex_data(bsp::IFileSource& files, StudioModelAsset& asset,
+                          std::string* error = nullptr) const;
 };
 
 } } // namespace sandbox::studio
