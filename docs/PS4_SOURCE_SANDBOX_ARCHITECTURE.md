@@ -264,3 +264,11 @@ The first full executable link exposed a relocation failure because the BSP read
 - The initial menu lists the built-in crate, oil drum, and chair. Category changes and selection continue to come from the existing controller input adapter and spawn-menu controller; the renderer does not maintain separate menu state.
 - The panel uses the existing 3D world shader and dynamic GPU meshes. It is an early readable UI, not yet the full GMod spawn browser: no thumbnails, search keyboard, scrolling beyond the first five entries, favorites page, tooltips, or Workshop browser.
 - Visual readability, depth overlap, camera orientation, and controller behavior still require testing on the actual PS4. CI can cross-compile the renderer but cannot prove the menu looks correct on screen.
+
+
+### Source studio-model metadata loader groundwork
+
+- `src/engine/studio/studio_model_loader.*` now recognizes Source Studio MDL v48 files (the common Source SDK 2013 model format) and validates the `IDST` signature, declared file length, model name, hull bounds, bone/texture limits, and body-part table ranges.
+- It extracts model hull bounds and body-part names/counts, and derives the matching `.vvd` vertex-data and `.dx90.vtx` optimized-mesh paths. Paths are restricted to safe relative `models/*.mdl` names and file reads are capped at 64 MiB.
+- Host tests cover valid metadata, unsafe paths, missing/truncated files, unsupported versions, and invalid declared lengths. CI also cross-compiles this loader for PS4.
+- This is metadata parsing only. It does **not** decode VVD vertex/tangent/bone-weight data or VTX strip/group/index data, create renderable Source meshes, load VMT/VTF materials, or replace the temporary box proxies. The new loader is not yet connected to the spawn world or renderer.
