@@ -79,6 +79,19 @@ exposes `install_local_addon(id, version)`, which reads that file and passes its
 the active session importer. The package can therefore be copied into that directory over
 FTP; the expected filename for addon ID `local.props`, version `1.0.0` is
 `local.props-1.0.0.sbox`.
+To build a package on a PC, use the repository's standard-library-only packer:
+
+```sh
+python3 tools/package-addon.py --id local.props --name "Local Props" \
+  --author "Creator" --version 1.0.0 --api-version 1 \
+  --input-dir ./MyAddon --output ./local.props-1.0.0.sbox
+```
+
+The packer calculates SHA-256 hashes and writes the exact uncompressed archive format
+expected by the PS4 parser. The PS4 bootstrap's `install_local_addon(id, version)`
+method can install the transferred file while the sandbox is running. A controller/menu
+button to invoke this method and display import status has not been added yet.
+
 
 This is the import service, not yet a complete FTP-to-menu workflow. A PS4 file source,
 package-folder scanner, controller action, and visible import progress/error UI still need
