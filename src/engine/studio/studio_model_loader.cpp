@@ -1,5 +1,6 @@
 #include "studio_model_loader.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <limits>
