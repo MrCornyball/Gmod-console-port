@@ -4,6 +4,7 @@
 #include "sandbox_runtime.hpp"
 #include "addon_catalog_controller.hpp"
 #include "addon_discovery_service.hpp"
+#include "addon_state_store.hpp"
 #include "sandbox_world.hpp"
 #include "../engine/studio/studio_model_loader.hpp"
 
@@ -17,7 +18,7 @@ class SandboxSession {
 public:
     SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                    bsp::IFileSource* model_files = nullptr,
-                   IInstalledAddonSource* installed_addons = nullptr);
+                   IInstalledAddonSource* installed_addons = nullptr,\n                   IAddonStateStore* addon_state_store = nullptr);
 
     bool tick(float frame_seconds, SandboxFrameResult& result,
               SandboxCamera& camera);
@@ -36,7 +37,7 @@ public:
     const studio::StudioModelAsset* model_asset(const std::string& path) const;
 
 private:
-    bool register_builtin_props();
+    bool save_addon_state();\n    bool register_builtin_props();
     void choose_map_spawn(const bsp::Document& map);
 
     BspPlayerCollision player_collision_;
@@ -56,7 +57,7 @@ private:
     SandboxInputAdapter input_adapter_;
     SandboxRuntime runtime_;
     PlayerState player_;
-    std::vector<studio::StudioModelAsset> model_assets_;
+    std::vector<studio::StudioModelAsset> model_assets_;\n    IAddonStateStore* addon_state_store_ = nullptr;
     bool ready_ = false;
 };
 
