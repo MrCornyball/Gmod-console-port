@@ -28,7 +28,8 @@ Ps4SandboxBootstrap::Ps4SandboxBootstrap(std::string content_root)
       installed_addons_("/data/ps4_sandbox_addons"),
       addon_state_store_("/data/ps4_sandbox_addons_state.txt"),
       addon_storage_("/data/ps4_sandbox_addons"),
-      local_addon_packages_("/data/ps4_sandbox_packages") {}
+      local_addon_packages_("/data/ps4_sandbox_packages"),
+      addon_scripts_("/data/ps4_sandbox_addons") {}
 
 Ps4SandboxBootstrap::~Ps4SandboxBootstrap() {
     stop();
@@ -65,7 +66,8 @@ bool Ps4SandboxBootstrap::start(std::int32_t user_id,
     std::unique_ptr<game::SandboxApplication> candidate(
         new game::SandboxApplication(files_, pad_, &installed_addons_,
                                       &addon_state_store_, nullptr, nullptr,
-                                      &addon_hash_verifier_, &addon_storage_));
+                                      &addon_hash_verifier_, &addon_storage_,
+                                      &addon_scripts_, &lua_runtime_));
     if (!candidate->start(map_path, error)) {
         candidate->stop();
         pad_.close();
