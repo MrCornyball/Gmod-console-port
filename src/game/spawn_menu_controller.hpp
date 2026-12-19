@@ -2,6 +2,7 @@
 
 #include "spawn_menu_model.hpp"
 #include "spawn_service.hpp"
+#include "addon_catalog_controller.hpp"
 
 namespace sandbox { namespace game {
 
@@ -28,7 +29,8 @@ struct SpawnMenuUpdate {
 
 class SpawnMenuController {
 public:
-    SpawnMenuController(SpawnMenuModel& model, SpawnService& spawner);
+    SpawnMenuController(SpawnMenuModel& model, SpawnService& spawner,
+                        AddonCatalogController* addon_catalog = nullptr);
 
     SpawnMenuUpdate update(const SpawnMenuInput& input,
                            const SpawnVector3& eye_position,
@@ -38,6 +40,8 @@ public:
     bool is_open() const { return open_; }
     std::size_t selected_index() const { return selected_index_; }
     const SpawnableDefinition* selected() const;
+    const AddonCatalogItem* selected_addon() const;
+    std::size_t addon_selected_index() const;
     void reset_selection();
 
 private:
@@ -46,6 +50,7 @@ private:
 
     SpawnMenuModel& model_;
     SpawnService& spawner_;
+    AddonCatalogController* addon_catalog_;
     bool open_ = false;
     std::size_t selected_index_ = 0;
     bool previous_toggle_ = false;
