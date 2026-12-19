@@ -55,7 +55,7 @@ bool write_all(int fd, const std::string& bytes) {
 bool remove_tree(const std::string& path) {
     struct stat st {};
     if (::lstat(path.c_str(), &st) != 0) return errno == ENOENT;
-    if (S_ISLNK(st.st_mode)) return false;
+    if (S_ISLNK(st.st_mode)) return ::unlink(path.c_str()) == 0;
     if (S_ISDIR(st.st_mode)) {
         DIR* dir = ::opendir(path.c_str());
         if (!dir) return false;
