@@ -18,5 +18,6 @@ flags=(-fPIC --target=x86_64-pc-freebsd12-elf -U__FreeBSD__ -isysroot "$OO_PS4_T
 "$compiler" "${flags[@]}" -c "$ROOT/src/game/addon_installer.cpp" -o "$out/addon_installer.o"
 "$compiler" "${flags[@]}" -c "$ROOT/src/game/addon_local_package_importer.cpp" -o "$out/addon_local_package_importer.o"
 "$compiler" "${flags[@]}" -c "$ROOT/src/game/addon_download_service.cpp" -o "$out/addon_download_service.o"
-ar rcs "$out/libsandbox_session_ps4.a" "$out/sandbox_session.o" "$out/addon_discovery_service.o" "$out/addon_catalog_model.o" "$out/addon_catalog_controller.o" "$out/addon_catalog_refresh_service.o" "$out/addon_installer.o" "$out/addon_download_service.o" "$out/addon_local_package_importer.o"
+"$compiler" "${flags[@]}" -c "$ROOT/src/game/addon_script_load_service.cpp" -o "$out/addon_script_load_service.o"
+ar rcs "$out/libsandbox_session_ps4.a" "$out/sandbox_session.o" "$out/addon_discovery_service.o" "$out/addon_catalog_model.o" "$out/addon_catalog_controller.o" "$out/addon_catalog_refresh_service.o" "$out/addon_installer.o" "$out/addon_download_service.o" "$out/addon_local_package_importer.o" "$out/addon_script_load_service.o"
 echo "Sandbox session compiled for the PS4 target."
