@@ -62,6 +62,20 @@ bool AddonCatalogModel::add(AddonCatalogItem item, std::string* error) {
     return true;
 }
 
+bool AddonCatalogModel::upsert_remote(AddonCatalogItem item, std::string* error) {
+    if (error) error->clear();
+    AddonCatalogModel validation(supported_api_version_);
+    if (!validation.add(item, error)) return false;
+    const AddonCatalogItem* previous = find(item.manifest.id);
+    if (previous) {
+        item.installed = previous->installed;
+        item.enabled = previous->enabled && item.manifest.game_api_version == supported_api_version_;
+        item.favorite = previous->favorite;
+        remove(item.manifest.id);
+    }
+    return add(std::move(item), error);
+}
+
 bool AddonCatalogModel::remove(const std::string& addon_id) {
     for (std::vector<AddonCatalogItem>::iterator it = items_.begin();
          it != items_.end(); ++it) {
