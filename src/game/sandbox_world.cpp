@@ -51,9 +51,9 @@ bool SandboxWorld::spawn_model(const std::string& model_path,
     for (const ModelBounds& bounds : model_bounds_) {
         if (bounds.path != model_path) continue;
         entity.half_extents = {
-            std::max(std::fabs(bounds.mins.x), std::fabs(bounds.maxs.x)),
-            std::max(std::fabs(bounds.mins.y), std::fabs(bounds.maxs.y)),
-            std::max(std::fabs(bounds.mins.z), std::fabs(bounds.maxs.z))
+            static_cast<float>(std::max(std::fabs(bounds.mins.x), std::fabs(bounds.maxs.x))),
+            static_cast<float>(std::max(std::fabs(bounds.mins.y), std::fabs(bounds.maxs.y))),
+            static_cast<float>(std::max(std::fabs(bounds.mins.z), std::fabs(bounds.maxs.z)))
         };
         break;
     }
