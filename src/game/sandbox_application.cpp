@@ -15,7 +15,7 @@ bool SandboxApplication::start(const std::string& map_path, std::string* error) 
     if (!loader_.load(files_, map_path, map_asset_, error)) return false;
 
     std::unique_ptr<SandboxSession> candidate(
-        new SandboxSession(map_asset_.document, pad_, &files_));
+        new SandboxSession(map_asset_.document, pad_, &files_, installed_addons_));
     if (!candidate->ready()) {
         if (error) *error = "sandbox session initialization failed";
         return false;
