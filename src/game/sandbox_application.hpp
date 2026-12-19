@@ -14,7 +14,8 @@ namespace sandbox { namespace game {
 class SandboxApplication {
 public:
     SandboxApplication(bsp::IFileSource& files, IRawSandboxPad& pad,
-                        IInstalledAddonSource* installed_addons = nullptr,\n                        IAddonStateStore* addon_state_store = nullptr);
+                        IInstalledAddonSource* installed_addons = nullptr,
+                        IAddonStateStore* addon_state_store = nullptr);
 
     bool start(const std::string& map_path, std::string* error = nullptr);
     void stop();
@@ -31,7 +32,8 @@ public:
 private:
     bsp::IFileSource& files_;
     IRawSandboxPad& pad_;
-    IInstalledAddonSource* installed_addons_;\n    IAddonStateStore* addon_state_store_;
+    IInstalledAddonSource* installed_addons_;
+    IAddonStateStore* addon_state_store_;
     bsp::MapLoader loader_;
     bsp::MapAsset map_asset_;
     std::unique_ptr<SandboxSession> session_;
