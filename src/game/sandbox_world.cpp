@@ -1,6 +1,7 @@
 #include "sandbox_world.hpp"
 
 #include <cmath>
+#include <algorithm>
 
 namespace sandbox { namespace game {
 namespace {
@@ -46,6 +47,15 @@ bool SandboxWorld::spawn_model(const std::string& model_path,
         entity.half_extents = {12.0f, 12.0f, 18.0f};
     } else if (model_path.find("chair") != std::string::npos) {
         entity.half_extents = {12.0f, 12.0f, 22.0f};
+    }
+    for (const ModelBounds& bounds : model_bounds_) {
+        if (bounds.path != model_path) continue;
+        entity.half_extents = {
+            std::max(std::fabs(bounds.mins.x), std::fabs(bounds.maxs.x)),
+            std::max(std::fabs(bounds.mins.y), std::fabs(bounds.maxs.y)),
+            std::max(std::fabs(bounds.mins.z), std::fabs(bounds.maxs.z))
+        };
+        break;
     }
     entities_.push_back(entity);
     out_handle = entity.handle;
@@ -109,6 +119,25 @@ bool SandboxWorld::raycast(const SpawnVector3& origin, const SpawnVector3& direc
     if(!closest_handle)return false;
     out_handle=closest_handle;
     if(out_distance)*out_distance=closest;
+    return true;
+}
+
+bool SandboxWorld::register_model_bounds(const std::string& model_path,
+                                         const SpawnVector3& mins,
+                                         const SpawnVector3& maxs) {
+    if (!is_safe_asset_path(model_path) || !finite_vector(mins) ||
+        !finite_vector(maxs) || mins.x > maxs.x || mins.y > maxs.y ||
+        mins.z > maxs.z || std::fabs(mins.x) > 1000000.0f ||
+        std::fabs(mins.y) > 1000000.0f || std::fabs(mins.z) > 1000000.0f ||
+        std::fabs(maxs.x) > 1000000.0f || std::fabs(maxs.y) > 1000000.0f ||
+        std::fabs(maxs.z) > 1000000.0f) return false;
+    for (ModelBounds& bounds : model_bounds_) {
+        if (bounds.path != model_path) continue;
+        bounds.mins = mins;
+        bounds.maxs = maxs;
+        return true;
+    }
+    model_bounds_.push_back({model_path, mins, maxs});
     return true;
 }
 
