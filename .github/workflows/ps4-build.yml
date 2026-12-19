@@ -124,6 +124,8 @@ jobs:
         run: bash scripts/test-addon-discovery-service.sh
       - name: Run PS4 installed-addon filesystem scanner tests
         run: bash scripts/test-ps4-installed-addon-source.sh
+      - name: Run PS4 addon state persistence tests
+        run: bash scripts/test-ps4-addon-state-store.sh
       - name: Run sandbox world unit tests
         run: bash scripts/test-sandbox-world.sh
       - name: Run physics gun unit tests
@@ -189,6 +191,8 @@ jobs:
         run: bash scripts/build-addon-discovery-service-ps4.sh
       - name: Compile PS4 installed-addon filesystem adapter
         run: bash scripts/build-ps4-installed-addon-source.sh
+      - name: Compile PS4 addon state persistence adapter
+        run: bash scripts/build-ps4-addon-state-store.sh
       - name: Compile sandbox world for PS4
         run: bash scripts/build-sandbox-world-ps4.sh
       - name: Compile physics gun for PS4
