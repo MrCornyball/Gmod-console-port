@@ -9,9 +9,7 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <fstream>
 #include <set>
-#include <sstream>
 #include <utility>
 
 namespace sandbox { namespace platform {
@@ -54,19 +52,43 @@ bool parse_u64(const std::string& value, uint64_t& out) {
 }
 
 bool parse_manifest(const std::string& path, game::AddonManifest& out) {
+    const int fd = ::open(path.c_str(), O_RDONLY
+#ifdef O_NOFOLLOW
+                          | O_NOFOLLOW
+#endif
+    );
+    if (fd < 0) return false;
     struct stat info {};
-    if (::lstat(path.c_str(), &info) != 0 || !S_ISREG(info.st_mode) ||
+    if (::fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) ||
         info.st_size <= 0 ||
-        static_cast<unsigned long long>(info.st_size) > kMaxManifestBytes)
+        static_cast<unsigned long long>(info.st_size) > kMaxManifestBytes) {
+        ::close(fd);
         return false;
+    }
+    std::string contents(static_cast<std::size_t>(info.st_size), '\\0');
+    std::size_t offset = 0;
+    while (offset < contents.size()) {
+        const ssize_t count = ::read(fd, &contents[0] + offset,
+                                     contents.size() - offset);
+        if (count < 0 && errno == EINTR) continue;
+        if (count <= 0) {
+            ::close(fd);
+            return false;
+        }
+        offset += static_cast<std::size_t>(count);
+    }
+    ::close(fd);
 
-    std::ifstream input(path.c_str(), std::ios::binary);
-    if (!input) return false;
     game::AddonManifest manifest;
     std::set<std::string> seen;
-    std::string line;
-    while (std::getline(input, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
+    std::size_t line_start = 0;
+    while (line_start < contents.size()) {
+        const std::size_t newline = contents.find('\n', line_start);
+        const std::size_t line_end = newline == std::string::npos
+            ? contents.size() : newline;
+        std::string line = contents.substr(line_start, line_end - line_start);
+        if (!line.empty() && line.back() == '\\r') line.pop_back();
+        line_start = newline == std::string::npos ? contents.size() : newline + 1;
         if (line.empty() || line[0] == '#') continue;
         const std::size_t split = line.find('=');
         if (split == std::string::npos || split == 0) return false;
@@ -98,7 +120,6 @@ bool parse_manifest(const std::string& path, game::AddonManifest& out) {
             if (!parse_u32(value, manifest.game_api_version)) return false;
         } else return false;
     }
-    if (!input.eof()) return false;
     if (seen.count("id") == 0 || seen.count("name") == 0 ||
         seen.count("author") == 0 || seen.count("version") == 0 ||
         seen.count("format_version") == 0 ||
