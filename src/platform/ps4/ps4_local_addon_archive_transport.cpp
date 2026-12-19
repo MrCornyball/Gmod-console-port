@@ -1,4 +1,5 @@
 #include "ps4_local_addon_archive_transport.hpp"
+#include "../../game/addon_package_archive.hpp"
 
 #include <cerrno>
 #include <dirent.h>
@@ -68,9 +69,12 @@ bool Ps4LocalAddonArchiveTransport::list_archives(
         set_error(error, "could not scan local addon package directory");
         return false;
     }
-    errno = 0;
     struct dirent* entry = nullptr;
-    while ((entry = ::readdir(directory)) != nullptr) {
+    int scan_error = 0;
+    while (true) {
+        errno = 0;
+        entry = ::readdir(directory);
+        if (!entry) { scan_error = errno; break; }
         const std::string filename(entry->d_name);
         const std::string suffix = ".sbox";
         if (filename.size() <= suffix.size() ||
@@ -97,7 +101,6 @@ bool Ps4LocalAddonArchiveTransport::list_archives(
         }
         packages.push_back(std::make_pair(addon_id, version));
     }
-    const int scan_error = errno;
     ::closedir(directory);
     ::close(root_fd);
     if (scan_error != 0) {
