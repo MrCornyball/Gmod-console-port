@@ -23,7 +23,8 @@ constexpr uint32_t kUserServiceLowestPriority = 0x2FFu;
 namespace sandbox { namespace platform {
 
 Ps4SandboxBootstrap::Ps4SandboxBootstrap(std::string content_root)
-    : files_(std::move(content_root)),\n      installed_addons_("/data/ps4_sandbox_addons") {}
+    : files_(std::move(content_root)),
+      installed_addons_("/data/ps4_sandbox_addons") {}
 
 Ps4SandboxBootstrap::~Ps4SandboxBootstrap() {
     stop();
