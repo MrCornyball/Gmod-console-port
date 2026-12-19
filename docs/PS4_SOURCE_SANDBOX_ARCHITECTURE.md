@@ -33,6 +33,12 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 
 `src/game/spawn_menu_model.*` is the first controller/UI-independent menu model. It filters registry entries by Props, NPCs, Weapons, Tools, or Addons; supports case-insensitive search across names, IDs, and descriptions; and tracks favorites. Host unit tests and PS4-target cross-compilation are wired into CI. This is the menu's data/model layer only: visible UI rendering, controller navigation, persistence of favorites, and actual world spawning are still pending.
 
+### Workshop category UI integration
+
+The Spawn Menu's existing **Addons** category now reads from the session's addon catalog instead of treating entries as spawnable world entities. The PS4 panel displays up to four catalog entries with compatibility and installed/enabled state; an empty catalog is explicitly labeled as offline or empty. Up/down selects entries, Cross toggles enabled state for installed compatible addons, and Triangle toggles favorites. The spawn-menu controller routes those actions through the catalog controller, and host tests cover navigation, enable, favorite, and the fact that confirming an addon does not spawn a prop.
+
+The catalog is currently empty at startup: there is not yet a remote catalog fetch, local installed-addon scan, persistent favorites/settings, or Workshop package transfer. This is a functional UI/controller connection to the catalog model, not a completed online Workshop service.
+
 ### Workshop catalog controller groundwork
 
 `src/game/addon_catalog_controller.*` adds controller-friendly selection and actions for catalog entries. Up/down navigation wraps across the current filtered results; favorite toggles the selected entry; enable/disable is permitted only for installed addons that target the supported game API. Button rising-edge handling prevents a held DualShock button from repeating an action every frame. Empty results reset selection safely. Host tests cover navigation, held-button behavior, favorites, incompatible entries, and rejected enable actions; CI cross-compiles the controller for PS4.
