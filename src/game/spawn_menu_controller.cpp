@@ -55,10 +55,14 @@ SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
         result.closed = !open_;
         return result;
     }
-    if (!open_) return result;
+    if (!open_) {
+        if (addon_catalog_) addon_catalog_->update(AddonCatalogInput{});
+        return result;
+    }
     if (cancel) {
         open_ = false;
         result.closed = true;
+        if (addon_catalog_) addon_catalog_->update(AddonCatalogInput{});
         return result;
     }
 
