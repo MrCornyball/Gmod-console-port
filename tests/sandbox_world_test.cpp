@@ -68,6 +68,19 @@ int main() {
     assert(builtins.find(drum)->half_extents.z == 18.0f);
     assert(builtins.find(chair)->half_extents.z == 22.0f);
 
+    SandboxWorld model_bounds_world;
+    const std::string mdl_path = "models/props_junk/wood_crate001a.mdl";
+    assert(model_bounds_world.register_model_bounds(mdl_path,
+                                                     {-40,-12,-8}, {40,12,8}));
+    assert(!model_bounds_world.register_model_bounds("../unsafe.mdl",
+                                                      {-1,-1,-1}, {1,1,1}));
+    assert(!model_bounds_world.register_model_bounds(mdl_path,
+                                                      {2,0,0}, {1,1,1}));
+    assert(model_bounds_world.spawn_model(mdl_path, {0,0,0}, handle));
+    assert(model_bounds_world.find(handle)->half_extents.x == 40.0f);
+    assert(model_bounds_world.find(handle)->half_extents.y == 12.0f);
+    assert(model_bounds_world.find(handle)->half_extents.z == 8.0f);
+
     FloorCollision floor;
     SandboxWorld collision_world(&floor);
     assert(collision_world.spawn_model("models/props/barrel.mdl", {0,0,9}, handle));
