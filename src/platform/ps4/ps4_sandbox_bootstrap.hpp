@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ps4_bsp_file_source.hpp"
+#include "ps4_installed_addon_source.hpp"
 #include "../../game/ps4_pad_input.hpp"
 #include "../../game/sandbox_application.hpp"
 
