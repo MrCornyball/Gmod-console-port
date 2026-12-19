@@ -41,8 +41,6 @@ bool AddonDiscoveryService::refresh(std::string* error) {
     }
 
     for (const AddonManifest& manifest : manifests) {
-        AddonCatalogItem* unused = nullptr;
-        (void)unused;
         if (catalog_.find(manifest.id)) {
             if (!catalog_.set_installed(manifest.id, true)) {
                 set_error(error, "could not update installed addon state");
