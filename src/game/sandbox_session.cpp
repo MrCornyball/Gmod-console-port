@@ -7,7 +7,8 @@ namespace sandbox { namespace game {
 
 SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                                bsp::IFileSource* model_files,
-                               IInstalledAddonSource* installed_addons,\n                               IAddonStateStore* addon_state_store)
+                               IInstalledAddonSource* installed_addons,
+                               IAddonStateStore* addon_state_store)
     : player_collision_(map), prop_collision_(map), world_(&prop_collision_),
       spawn_service_(registry_, world_), spawn_menu_model_(registry_),
       addon_catalog_(1), addon_catalog_controller_(addon_catalog_),
@@ -16,12 +17,22 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
       game_loop_(player_controller_, player_collision_, world_, spawn_menu_,
                  physics_gun_controller_),
       camera_controller_(), input_adapter_(camera_controller_),
-      runtime_(pad, input_adapter_, game_loop_),\n      addon_state_store_(addon_state_store) {
+      runtime_(pad, input_adapter_, game_loop_),
+      addon_state_store_(addon_state_store) {
     ready_ = register_builtin_props();
     if (ready_ && installed_addons) {
         AddonDiscoveryService discovery(addon_catalog_, *installed_addons);
         // Addon storage problems must not prevent offline sandbox startup.
         discovery.refresh(nullptr);
+    }
+    if (ready_ && addon_state_store_) {
+        std::vector<AddonUserState> states;
+        if (addon_state_store_->load(states, nullptr)) {
+            for (const AddonUserState& state : states) {
+                addon_catalog_.set_favorite(state.addon_id, state.favorite);
+                addon_catalog_.set_enabled(state.addon_id, state.enabled);
+            }
+        }
     }
     choose_map_spawn(map);
     // Load optional MDL metadata when the platform content source contains
@@ -93,7 +104,25 @@ void SandboxSession::choose_map_spawn(const bsp::Document& map) {
 bool SandboxSession::tick(float frame_seconds, SandboxFrameResult& result,
                           SandboxCamera& camera) {
     if (!ready_) return false;
-    return runtime_.tick(player_, frame_seconds, result, camera);
+    if (!runtime_.tick(player_, frame_seconds, result, camera)) return false;
+    if ((result.menu.favorite_changed || result.menu.addon_enabled_changed) &&
+        addon_state_store_) save_addon_state();
+    return true;
+}
+
+bool SandboxSession::save_addon_state() {
+    if (!addon_state_store_) return true;
+    std::vector<AddonUserState> states;
+    for (std::size_t i = 0; i < addon_catalog_.size(); ++i) {
+        const AddonCatalogItem* item = addon_catalog_.at(i);
+        if (!item) continue;
+        AddonUserState state;
+        state.addon_id = item->manifest.id;
+        state.enabled = item->enabled;
+        state.favorite = item->favorite;
+        states.push_back(state);
+    }
+    return addon_state_store_->save(states, nullptr);
 }
 
 } }
