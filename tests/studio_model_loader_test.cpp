@@ -59,8 +59,13 @@ public:
                    std::vector<std::uint8_t>& out) override {
         last_path = path;
         last_limit = limit;
-        if (!available || bytes.size() > limit) return false;
-        out = bytes;
+        if (!available) return false;
+        const std::vector<std::uint8_t>* source = nullptr;
+        if (path == "models/props/crate.mdl") source = &bytes;
+        else if (path == "models/props/crate.vvd") source = &vvd;
+        else return false;
+        if (source->size() > limit) return false;
+        out = *source;
         return true;
     }
 };
