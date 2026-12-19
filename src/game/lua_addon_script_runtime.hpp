@@ -9,8 +9,8 @@ struct lua_State;
 
 namespace sandbox { namespace game {
 
-// Restricted Lua 5.4 runtime. Each addon receives its own persistent VM;
-// scripts within that addon share globals, but different addons cannot.
+// Restricted Lua 5.4 runtime. Scripts for one addon share a VM during its
+// registration pass; finish_addon releases it before the next addon.
 class LuaAddonScriptRuntime final : public IAddonScriptRuntime {
 public:
     static constexpr std::size_t kMemoryLimitBytes = 8u * 1024u * 1024u;
