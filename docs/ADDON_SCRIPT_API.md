@@ -27,5 +27,6 @@ Each addon has a separate VM. Scripts within the same addon share globals and ru
 
 - Only prop registration is implemented. Tools, weapons, NPCs, hooks, entities, and arbitrary gameplay code are not exposed.
 - No GMod Lua API compatibility is promised.
-- Runtime execution is not yet wired into the PS4 startup lifecycle or final executable.
+- The PS4 bootstrap now wires script loading into startup; enabled, compatible installed addons are loaded after saved settings are restored. New packages imported while the game is running are picked up on the next restart (no hot reload yet).
+- PS4 cross-compilation, final linking, and hardware execution still need to pass before this is considered verified on-console.
 - The initial API and quotas may change before the first playable build.
