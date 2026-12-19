@@ -31,6 +31,10 @@ on:
       - "scripts/test-ps4-installed-addon-source.sh"
       - "scripts/test-ps4-addon-state-store.sh"
       - "scripts/test-ps4-addon-sha256.sh"
+      - "scripts/test-ps4-addon-storage.sh"
+      - "scripts/build-ps4-addon-storage.sh"
+      - "src/platform/ps4/ps4_addon_storage.*"
+      - "tests/ps4_addon_storage_test.cpp"
       - "scripts/build-ps4-addon-sha256.sh"
       - "src/platform/ps4/ps4_addon_sha256.*"
       - "tests/ps4_addon_sha256_test.cpp"
@@ -136,6 +140,8 @@ jobs:
         run: bash scripts/test-ps4-addon-state-store.sh
       - name: Run PS4 addon SHA-256 verifier tests
         run: bash scripts/test-ps4-addon-sha256.sh
+      - name: Run PS4 addon filesystem transaction tests
+        run: bash scripts/test-ps4-addon-storage.sh
       - name: Run sandbox world unit tests
         run: bash scripts/test-sandbox-world.sh
       - name: Run physics gun unit tests
@@ -207,6 +213,8 @@ jobs:
         run: bash scripts/build-ps4-addon-state-store.sh
       - name: Compile PS4 addon SHA-256 verifier
         run: bash scripts/build-ps4-addon-sha256.sh
+      - name: Compile PS4 addon filesystem transaction adapter
+        run: bash scripts/build-ps4-addon-storage.sh
       - name: Compile sandbox world for PS4
         run: bash scripts/build-sandbox-world-ps4.sh
       - name: Compile physics gun for PS4
