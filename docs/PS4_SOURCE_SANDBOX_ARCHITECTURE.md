@@ -352,6 +352,12 @@ The first full executable link exposed a relocation failure because the BSP read
 
 This is **not a Lua interpreter or Lua script loader**. The existing package format can carry allow-listed Lua source files, but those files are not executed and this API is not yet called by scripts. The API has host tests and a PS4 cross-compile step in CI. The next step is to embed a compatible Lua runtime and expose only these validated registration calls through a restricted binding layer; tools, weapons, and NPC registration are not exposed yet.
 
+### Addon script loading service boundary
+
+`src/game/addon_script_load_service.*` now connects enabled, installed, API-compatible catalog entries to an abstract script source and runtime. It selects only safe `lua/*.lua` manifest paths, sorts scripts for deterministic load order, caps each script at 256 KiB, caps each addon at 2 MiB and 64 scripts, and stages registrations through `AddonRegistrationApi`. If a read or execution fails, that addon's pending registrations are discarded; after all its scripts succeed, the registrations are committed together. Host tests cover enabled/disabled filtering and rollback after a script failure, and CI cross-compiles the service for PS4.
+
+The script source and runtime are interfaces only. There is still no embedded Lua interpreter, no PS4 Lua VM implementation, and no live script execution in the game. A future runtime must enforce instruction/time and memory budgets and expose only the narrow registration API—never unrestricted filesystem, network, process, native module, or engine bindings. The loader archive is a separately compiled component and is not yet connected to the PS4 game lifecycle.
+
 ### Workshop package and installed-addon services
 
 - `AddonDownloadService` coordinates a catalog selection with an `IAddonPackageSource`, checks the fetched manifest against the exact catalog ID/version/API/file list, then delegates payload size/hash verification and transactional installation to `AddonInstaller`. Catalog installed-state changes only after a successful install.
