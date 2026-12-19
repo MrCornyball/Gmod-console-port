@@ -28,7 +28,6 @@ bool SandboxInputAdapter::map(PlayerState& player,
     frame.spawn_menu.cancel = raw.buttons.menu_cancel;
     frame.spawn_menu.favorite = raw.buttons.menu_favorite;
     frame.spawn_menu.import_local = raw.buttons.menu_import;
-    frame.spawn_menu.import_local = raw.buttons.menu_import;
     frame.physics_gun.grab = raw.buttons.physics_grab;
     frame.physics_gun.freeze = raw.buttons.physics_freeze;
     frame.physics_gun.remove = raw.buttons.physics_remove;
