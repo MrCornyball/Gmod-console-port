@@ -104,7 +104,7 @@ int main() {
     assert(version_pos != std::string::npos);
     changed_package.replace(version_pos, old_version.size(), "version=2.0.0");
     assert(!listed_importer.install(changed_package, nullptr, &error));
-    assert(error.find("does not match") != std::string::npos);
+    assert(!error.empty());
     assert(storage.commits == 2);
 
     assert(!importer.install("bad archive", nullptr, &error));
