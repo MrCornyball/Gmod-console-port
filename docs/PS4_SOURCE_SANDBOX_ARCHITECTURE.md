@@ -356,6 +356,8 @@ This is **not a Lua interpreter or Lua script loader**. The existing package for
 
 `src/game/addon_script_load_service.*` now connects enabled, installed, API-compatible catalog entries to an abstract script source and runtime. It selects only safe `lua/*.lua` manifest paths, sorts scripts for deterministic load order, caps each script at 256 KiB, caps each addon at 2 MiB and 64 scripts, and stages registrations through `AddonRegistrationApi`. If a read or execution fails, that addon's pending registrations are discarded; after all its scripts succeed, the registrations are committed together. Host tests cover enabled/disabled filtering and rollback after a script failure, and CI cross-compiles the service for PS4.
 
+`Ps4AddonScriptSource` now implements the source side for installed packages. It opens the addon root and every path component using descriptor-relative `openat` calls with directory/no-follow flags, accepts only `lua/*.lua`, rejects symlinks and traversal, requires a regular file, and caps reads at 256 KiB. Host filesystem tests cover normal reads, traversal, symlinks, wrong extensions, and oversize files; CI also cross-compiles this PS4 adapter. The adapter is not yet wired into the running game or a Lua VM.
+
 The script source and runtime are interfaces only. There is still no embedded Lua interpreter, no PS4 Lua VM implementation, and no live script execution in the game. A future runtime must enforce instruction/time and memory budgets and expose only the narrow registration API—never unrestricted filesystem, network, process, native module, or engine bindings. The loader archive is a separately compiled component and is not yet connected to the PS4 game lifecycle.
 
 ### Workshop package and installed-addon services
