@@ -17,6 +17,7 @@ void SpawnMenuController::change_category(int direction) {
     category = (category + direction + 5) % 5;
     model_.set_category(static_cast<SpawnCategory>(category));
     selected_index_ = 0;
+    if (addon_catalog_) addon_catalog_->reset_selection();
 }
 
 void SpawnMenuController::reset_selection() { selected_index_ = 0; }
@@ -78,6 +79,7 @@ SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
         result.favorite_changed = addon_update.favorite_changed;
         return result;
     }
+    if (addon_catalog_) addon_catalog_->update(AddonCatalogInput{});
 
     if (!previous_category && !next_category && (up || down)) {
         const std::size_t count = model_.result_count();
