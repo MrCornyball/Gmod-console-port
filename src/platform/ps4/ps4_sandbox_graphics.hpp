@@ -33,6 +33,7 @@ private:
     Ps4PigletContext context_;
     Ps4BspGpuMesh mesh_;
     Ps4BspGpuMesh prop_mesh_;
+    Ps4BspGpuMesh fallback_prop_mesh_;
     Ps4BspGpuMesh menu_panel_mesh_;
     Ps4BspGpuMesh menu_selection_mesh_;
     Ps4BspGpuMesh menu_text_mesh_;
