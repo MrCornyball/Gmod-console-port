@@ -76,7 +76,7 @@ def main():
 
     if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,95}", args.id):
         fail("invalid addon ID")
-    if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)", args.version):
+    if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", args.version):
         fail("version must be numeric major.minor.patch")
     if not args.name or len(args.name) > 128 or "\n" in args.name or "\r" in args.name:
         fail("invalid addon name")
