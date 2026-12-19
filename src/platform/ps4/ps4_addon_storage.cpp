@@ -83,6 +83,33 @@ bool sync_directory(const std::string& path) {
     ::close(fd);
     return ok;
 }
+
+bool recover_interrupted_transaction(const std::string& staging,
+                                     const std::string& destination,
+                                     const std::string& backup) {
+    struct stat staging_info {}, destination_info {}, backup_info {};
+    const bool has_staging = ::lstat(staging.c_str(), &staging_info) == 0;
+    if (!has_staging && errno != ENOENT) return false;
+    const bool has_destination = ::lstat(destination.c_str(), &destination_info) == 0;
+    if (!has_destination && errno != ENOENT) return false;
+    const bool has_backup = ::lstat(backup.c_str(), &backup_info) == 0;
+    if (!has_backup && errno != ENOENT) return false;
+
+    if ((has_staging && (!S_ISDIR(staging_info.st_mode) || S_ISLNK(staging_info.st_mode))) ||
+        (has_destination && (!S_ISDIR(destination_info.st_mode) || S_ISLNK(destination_info.st_mode))) ||
+        (has_backup && (!S_ISDIR(backup_info.st_mode) || S_ISLNK(backup_info.st_mode))))
+        return false;
+
+    // If the old directory was moved aside but the new one was not committed,
+    // restore the old version. If both exist, the new rename completed; keep it.
+    if (has_backup && !has_destination) {
+        if (::rename(backup.c_str(), destination.c_str()) != 0) return false;
+    } else if (has_backup) {
+        if (!remove_tree(backup)) return false;
+    }
+    if (has_staging && !remove_tree(staging)) return false;
+    return sync_directory(std::string(destination).substr(0, destination.find_last_of('/')));
+}
 } // namespace
 
 Ps4AddonStorageTransaction::Ps4AddonStorageTransaction(std::string root)
@@ -102,9 +129,9 @@ bool Ps4AddonStorageTransaction::begin(const std::string& addon_id,
     destination_ = root_ + "/" + addon_id;
     staging_ = root_ + "/." + addon_id + ".staging";
     backup_ = root_ + "/." + addon_id + ".backup";
+    if (!recover_interrupted_transaction(staging_, destination_, backup_))
+        return false;
     struct stat st {};
-    if (::lstat(staging_.c_str(), &st) == 0 || errno != ENOENT) return false;
-    if (::lstat(backup_.c_str(), &st) == 0 || errno != ENOENT) return false;
     had_destination_ = false;
     if (::lstat(destination_.c_str(), &st) == 0) {
         if (!S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode)) return false;
