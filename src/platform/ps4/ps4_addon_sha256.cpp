@@ -1,8 +1,6 @@
 #include "ps4_addon_sha256.hpp"
 
 #include <cstdint>
-#include <iomanip>
-#include <sstream>
 #include <vector>
 
 namespace sandbox { namespace platform {
@@ -54,10 +52,14 @@ std::string digest(const std::string& input) {
         }
         h[0]+=a;h[1]+=b;h[2]+=c;h[3]+=d;h[4]+=e;h[5]+=f;h[6]+=g;h[7]+=z;
     }
-    std::ostringstream out;
-    out << std::hex << std::setfill('0');
-    for (std::uint32_t value : h) out << std::setw(8) << value;
-    return out.str();
+    static const char hex[] = "0123456789abcdef";
+    std::string result;
+    result.reserve(64);
+    for (std::uint32_t value : h) {
+        for (int shift = 28; shift >= 0; shift -= 4)
+            result.push_back(hex[(value >> shift) & 0x0fu]);
+    }
+    return result;
 }
 } // namespace
 
