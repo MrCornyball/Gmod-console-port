@@ -5,6 +5,19 @@ namespace {
 void set_error(std::string* error, const char* message) {
     if (error) *error = message;
 }
+
+bool same_package_identity(const AddonManifest& a, const AddonManifest& b) {
+    if (a.id != b.id || a.version != b.version ||
+        a.format_version != b.format_version ||
+        a.game_api_version != b.game_api_version ||
+        a.files.size() != b.files.size()) return false;
+    for (std::size_t i = 0; i < a.files.size(); ++i) {
+        if (a.files[i].path != b.files[i].path ||
+            a.files[i].sha256 != b.files[i].sha256 ||
+            a.files[i].size_bytes != b.files[i].size_bytes) return false;
+    }
+    return true;
+}
 }
 
 AddonLocalPackageImporter::AddonLocalPackageImporter(
@@ -23,9 +36,16 @@ bool AddonLocalPackageImporter::install(
                                     manifest, payloads, error))
         return false;
 
-    if (catalog_.find(manifest.id)) {
-        set_error(error, "an addon with this ID is already in the catalog");
-        return false;
+    const AddonCatalogItem* existing = catalog_.find(manifest.id);
+    if (existing) {
+        if (existing->installed) {
+            set_error(error, "an addon with this ID is already installed");
+            return false;
+        }
+        if (!same_package_identity(existing->manifest, manifest)) {
+            set_error(error, "local package does not match the catalog entry");
+            return false;
+        }
     }
 
     if (!installer_.install(manifest, payloads, error)) return false;
@@ -38,13 +58,25 @@ bool AddonLocalPackageImporter::install(
     for (const AddonFileEntry& file : manifest.files)
         item.package_size_bytes += file.size_bytes;
 
-    if (!catalog_.add(item, error)) {
-        // The installer is transactional, but catalog insertion should be
-        // guaranteed by the same manifest validation used by the parser.
-        set_error(error, "addon installed but could not be added to the catalog");
-        return false;
+    if (existing) {
+        // Preserve user-owned favorite state while promoting the listed package
+        // to installed. Do not replace the catalog entry until storage commits.
+        const bool favorite = existing->favorite;
+        if (!catalog_.set_installed(manifest.id, true) ||
+            !catalog_.set_enabled(manifest.id, item.enabled)) {
+            set_error(error, "addon installed but catalog state could not be updated");
+            return false;
+        }
+        catalog_.set_favorite(manifest.id, favorite);
+        const AddonCatalogItem* stored = catalog_.find(manifest.id);
+        if (stored && installed_item) *installed_item = *stored;
+    } else {
+        if (!catalog_.add(item, error)) {
+            set_error(error, "addon installed but could not be added to the catalog");
+            return false;
+        }
+        if (installed_item) *installed_item = item;
     }
-    if (installed_item) *installed_item = item;
     return true;
 }
 
