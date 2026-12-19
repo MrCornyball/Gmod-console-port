@@ -481,6 +481,12 @@ bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
                         set_error(error, "invalid Source VTX strip-group ranges");
                         return false;
                     }
+                    // This renderer has no bone skinning or flex support. Reject these
+                    // groups rather than displaying a model with incorrect deformation.
+                    if (bytes[group + 24] != 0) {
+                        set_error(error, "unsupported Source VTX strip-group features");
+                        return false;
+                    }
                     std::size_t vertices=0,indices=0,strips=0;
                     if ((vertex_count && !read_relative_offset(bytes,group,vertex_offset,vertex_count,kVertexBytes,vertices)) ||
                         (index_count && !read_relative_offset(bytes,group,index_offset,index_count,2,indices)) ||
@@ -515,15 +521,23 @@ bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
                     for (std::uint32_t si=0; si<strip_count; ++si) {
                         const std::size_t strip=strips+static_cast<std::size_t>(si)*kStripBytes;
                         std::uint32_t strip_indices=0,strip_index_offset=0,strip_vertices=0,strip_vertex_offset=0;
+                        std::uint32_t bone_state_changes=0;
+                        std::uint16_t strip_bones=0;
                         if (!read_u32(bytes,strip,strip_indices) ||
                             !read_u32(bytes,strip+4,strip_index_offset) ||
                             !read_u32(bytes,strip+8,strip_vertices) ||
                             !read_u32(bytes,strip+12,strip_vertex_offset) ||
+                            !read_u16(bytes,strip+16,strip_bones) ||
+                            !read_u32(bytes,strip+20,bone_state_changes) ||
                             strip_indices < 3 || strip_indices > index_count ||
                             strip_index_offset > index_count-strip_indices ||
                             strip_vertices == 0 || strip_vertex_offset > vertex_count ||
                             strip_vertices > vertex_count-strip_vertex_offset) {
                             set_error(error, "invalid Source VTX strip range");
+                            return false;
+                        }
+                        if (strip_bones != 0 || bone_state_changes != 0) {
+                            set_error(error, "unsupported Source VTX bone skinning");
                             return false;
                         }
                         const std::uint8_t flags=bytes[strip+18];
