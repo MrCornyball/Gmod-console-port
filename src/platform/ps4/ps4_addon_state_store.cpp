@@ -1,6 +1,7 @@
 #include "ps4_addon_state_store.hpp"
 
 #include <cerrno>
+#include <cstdio>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
