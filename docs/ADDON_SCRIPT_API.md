@@ -21,7 +21,7 @@ The prop ID is namespaced automatically as `<addon-id>.wood_crate`. The model pa
 
 The initial runtime exposes a limited base environment plus the table, string, math, and UTF-8 libraries. It does not expose filesystem, OS, package loading, debug, coroutine, or native-module access. File/bytecode loading, `string.dump`, output functions, protected-call functions, garbage-collector control, and metatable mutation are removed.
 
-Each addon has a separate VM. Scripts within the same addon share globals and run in sorted path order. Limits are currently 256 KiB per script, 2 MiB total script source per addon, 8 MiB Lua memory per addon VM, 2 Mi instructions per script, and at most 8 active addon VMs.
+Each addon has a separate VM. Scripts within the same addon share globals and run in sorted path order. Limits are currently 256 KiB per script, 2 MiB total script source per addon, 8 MiB Lua memory per addon VM, 2 Mi instructions per script, and one active addon VM at a time; the VM is released after that addon's registration pass.
 
 ## Current limitations
 
