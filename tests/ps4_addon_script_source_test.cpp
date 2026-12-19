@@ -40,10 +40,22 @@ int main() {
         (base + "/community.test/lua/autorun/link.lua").c_str()) == 0);
     assert(!source.read_script("community.test", "lua/autorun/link.lua", bytes, &error));
 
+    // A symlink used as an intermediate directory must not be followed either.
+    assert(::symlink("/etc", (base + "/community.test/lua/external").c_str()) == 0);
+    assert(!source.read_script("community.test", "lua/external/passwd", bytes, &error));
+
+    // Nor may the configured addon root itself be a symlink.
+    const std::string root_link = base + "-link";
+    assert(::symlink(base.c_str(), root_link.c_str()) == 0);
+    Ps4AddonScriptSource linked_root(root_link);
+    assert(!linked_root.read_script("community.test", "lua/autorun/init.lua", bytes, &error));
+
     std::string huge(256u * 1024u + 1u, 'x');
     write_file(base + "/community.test/lua/autorun/huge.lua", huge);
     assert(!source.read_script("community.test", "lua/autorun/huge.lua", bytes, &error));
 
+    ::unlink(root_link.c_str());
+    ::unlink((base + "/community.test/lua/external").c_str());
     ::unlink((base + "/community.test/lua/autorun/huge.lua").c_str());
     ::unlink((base + "/community.test/lua/autorun/link.lua").c_str());
     ::unlink((base + "/community.test/lua/autorun/init.lua").c_str());
