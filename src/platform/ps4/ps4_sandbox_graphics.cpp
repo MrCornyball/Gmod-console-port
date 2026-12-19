@@ -126,37 +126,66 @@ void build_spawn_menu(const game::SandboxCamera& camera,
         add_text(text, "WORKSHOP BROWSER", text_origin, right, up,
                  -46.0f, 17.0f, 1.0f);
         const game::AddonCatalogModel& catalog = session.addon_catalog();
-        const std::size_t count = std::min<std::size_t>(catalog.result_count(), 4);
-        if (count == 0) {
+        const std::size_t total = catalog.result_count();
+        const std::size_t selected_index = controller.addon_selected_index();
+        const std::size_t visible_start = selected_index > 2 ? selected_index - 2 : 0;
+        const std::size_t count = std::min<std::size_t>(3,
+            total > visible_start ? total - visible_start : 0);
+        if (total == 0) {
             add_text(text, "NO CATALOG ENTRIES", text_origin, right, up,
                      -45.0f, 0.0f, 0.9f);
             add_text(text, "OFFLINE OR EMPTY", text_origin, right, up,
                      -45.0f, -12.0f, 0.9f);
         }
-        for (std::size_t i = 0; i < count; ++i) {
-            const float top = 3.0f - static_cast<float>(i) * 16.0f;
-            const game::AddonCatalogItem* item = catalog.result_at(i);
+        for (std::size_t row = 0; row < count; ++row) {
+            const std::size_t index = visible_start + row;
+            const float top = 5.0f - static_cast<float>(row) * 13.0f;
+            const game::AddonCatalogItem* item = catalog.result_at(index);
             if (!item) continue;
-            if (i == controller.addon_selected_index())
+            if (index == selected_index)
                 add_panel_quad(selection, selection_origin, right, up,
-                               -49.0f, top - 13.0f, 49.0f, top + 2.0f);
+                               -49.0f, top - 11.0f, 49.0f, top + 2.0f);
             char label[40] = {};
             const std::size_t n = std::min<std::size_t>(item->manifest.name.size(),
                                                         sizeof(label) - 1);
             for (std::size_t j = 0; j < n; ++j) label[j] = item->manifest.name[j];
-            add_text(text, label, text_origin, right, up, -45.0f, top - 5.0f, 0.9f);
+            add_text(text, label, text_origin, right, up, -45.0f, top - 5.0f, 0.8f);
             const char* state = !item->compatible ? "API MISMATCH" :
                 (item->installed ? (item->enabled ? "ENABLED" : "INSTALLED") :
                                    "NOT INSTALLED");
-            add_text(text, state, text_origin, right, up, 14.0f, top - 5.0f, 0.65f);
+            add_text(text, state, text_origin, right, up, 14.0f, top - 5.0f, 0.55f);
             if (item->favorite)
                 add_text(text, "FAV", text_origin, right, up,
-                         37.0f, top - 5.0f, 0.55f);
+                         39.0f, top - 5.0f, 0.5f);
+        }
+        const game::AddonCatalogItem* selected = controller.selected_addon();
+        if (selected) {
+            char details[29] = "BY ";
+            std::size_t used = 3;
+            for (std::size_t i = 0; i < selected->manifest.author.size() &&
+                 used < sizeof(details) - 1; ++i)
+                details[used++] = selected->manifest.author[i];
+            if (used < sizeof(details) - 1) details[used++] = ' ';
+            if (used < sizeof(details) - 1) details[used++] = 'V';
+            for (std::size_t i = 0; i < selected->manifest.version.size() &&
+                 used < sizeof(details) - 1; ++i)
+                details[used++] = selected->manifest.version[i];
+            details[used] = '\\0';
+            add_text(text, details, text_origin, right, up,
+                     -45.0f, -34.0f, 0.55f);
+            char description[34] = {};
+            const std::size_t description_size =
+                std::min<std::size_t>(selected->description.size(),
+                                      sizeof(description) - 1);
+            for (std::size_t i = 0; i < description_size; ++i)
+                description[i] = selected->description[i];
+            add_text(text, description, text_origin, right, up,
+                     -45.0f, -41.0f, 0.48f);
         }
         add_text(text, "CROSS ENABLE DISABLE", text_origin, right, up,
-                 -46.0f, -43.0f, 0.7f);
+                 -46.0f, -48.0f, 0.65f);
         add_text(text, "TRIANGLE FAVORITE", text_origin, right, up,
-                 -46.0f, -50.0f, 0.7f);
+                 -46.0f, -53.0f, 0.65f);
     } else {
         const std::size_t count = std::min<std::size_t>(model.result_count(), 5);
         for (std::size_t i = 0; i < count; ++i) {
