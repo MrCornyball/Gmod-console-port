@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="/tmp/sandbox-session-test"
 c++ -std=c++14 -Wall -Wextra -Werror -I"$ROOT/src" \
-  "$ROOT/src/engine/bsp/bsp_reader.cpp" "$ROOT/src/game/player_controller.cpp" \
+  "$ROOT/src/engine/bsp/bsp_reader.cpp" "$ROOT/src/engine/studio/studio_model_loader.cpp" "$ROOT/src/game/player_controller.cpp" \
   "$ROOT/src/game/controller_input.cpp" "$ROOT/src/game/sandbox_camera_controller.cpp" \
   "$ROOT/src/game/sandbox_input_adapter.cpp" "$ROOT/src/game/sandbox_registry.cpp" \
   "$ROOT/src/game/spawn_service.cpp" "$ROOT/src/game/spawn_menu_model.cpp" \
