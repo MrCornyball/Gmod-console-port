@@ -41,6 +41,7 @@ static std::vector<std::uint8_t> make_mdl() {
     put32(b, 352, 1);   // one mesh in the model
     put32(b, 356, 148); // mesh table is relative to the model record
     put32(b, 360, 5);   // model vertex count
+    put32(b, 364, 0);   // model vertex data byte offset in VVD
     put32(b, 436, 3);   // mesh vertex count
     put32(b, 440, 2);   // mesh vertex offset within model
     std::memcpy(b.data() + 548, "crate_body", 11);
@@ -124,6 +125,7 @@ int main() {
     assert(asset.body_parts[0].models.size() == 1);
     assert(asset.body_parts[0].models[0].name == "crate_model");
     assert(asset.body_parts[0].models[0].vertex_count == 5);
+    assert(asset.body_parts[0].models[0].vertex_data_offset == 0);
     assert(asset.body_parts[0].models[0].meshes.size() == 1);
     assert(asset.body_parts[0].models[0].meshes[0].vertex_count == 3);
     assert(asset.body_parts[0].models[0].meshes[0].vertex_offset == 2);
