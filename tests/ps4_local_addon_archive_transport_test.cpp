@@ -1,0 +1,33 @@
+#include "../src/platform/ps4/ps4_local_addon_archive_transport.hpp"
+
+#include <cassert>
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <string>
+#include <sys/stat.h>
+#include <unistd.h>
+
+using namespace sandbox::platform;
+
+int main() {
+    char pattern[] = "/tmp/ps4-local-addon-XXXXXX";
+    char* root = ::mkdtemp(pattern);
+    assert(root != nullptr);
+    const std::string path = std::string(root) + "/local.props-1.0.0.sbox";
+    {
+        std::ofstream out(path.c_str(), std::ios::binary);
+        out << "SBOXADD1";
+    }
+    Ps4LocalAddonArchiveTransport transport(root);
+    std::string bytes, error;
+    assert(transport.fetch_archive("local.props", "1.0.0", 1024, bytes, &error));
+    assert(bytes == "SBOXADD1");
+    assert(!transport.fetch_archive("../escape", "1.0.0", 1024, bytes, &error));
+    assert(!transport.fetch_archive("local.props", "1.0.0", 4, bytes, &error));
+    assert(!transport.fetch_archive("missing", "1.0.0", 1024, bytes, &error));
+    ::unlink(path.c_str());
+    ::rmdir(root);
+    return 0;
+}
