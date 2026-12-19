@@ -22,6 +22,23 @@ public:
     }
 };
 
+class FakeAddonStateStore final : public IAddonStateStore {
+public:
+    bool load(std::vector<AddonUserState>& out, std::string*) override {
+        AddonUserState state;
+        state.addon_id = "local.session_test";
+        state.enabled = true;
+        state.favorite = true;
+        out.push_back(state);
+        return true;
+    }
+    bool save(const std::vector<AddonUserState>& states, std::string*) override {
+        saved = states;
+        return true;
+    }
+    std::vector<AddonUserState> saved;
+};
+
 class FakeSessionPad final : public IRawSandboxPad {
 public:
     RawSandboxInput state;
@@ -32,11 +49,14 @@ int main() {
     sandbox::bsp::Document empty_map;
     FakeSessionPad pad;
     FakeInstalledAddons installed;
-    SandboxSession session(empty_map, pad, nullptr, &installed);
+    FakeAddonStateStore state_store;
+    SandboxSession session(empty_map, pad, nullptr, &installed, &state_store);
     assert(session.ready());
     assert(session.registry().size() == 3);
     assert(session.addon_catalog().find("local.session_test") != nullptr);
     assert(session.addon_catalog().find("local.session_test")->installed);
+    assert(session.addon_catalog().find("local.session_test")->enabled);
+    assert(session.addon_catalog().find("local.session_test")->favorite);
     assert(session.registry().find("props.wood_crate") != nullptr);
     assert(session.registry().find("props.oil_drum") != nullptr);
     assert(session.registry().find("props.chair") != nullptr);
