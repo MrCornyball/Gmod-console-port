@@ -29,6 +29,7 @@ fi
 
 archives=(
   "$RUNNER_TEMP/ps4-bsp-map-loader/libps4_bsp_map_loader.a"
+  "$RUNNER_TEMP/studio-model-loader-ps4/libstudio_model_loader_ps4.a"
   "$RUNNER_TEMP/player-controller-ps4/libplayer_controller_ps4.a"
   "$RUNNER_TEMP/sandbox-registry-ps4/libsandbox_registry_ps4.a"
   "$RUNNER_TEMP/spawn-menu-model-ps4/libspawn_menu_model_ps4.a"
