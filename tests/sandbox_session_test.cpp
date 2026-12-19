@@ -35,6 +35,34 @@ public:
     }
 };
 
+class FakePackageSource final : public IAddonPackageSource {
+public:
+    AddonManifest manifest;
+    bool fetch(const std::string&, const std::string&, AddonManifest& out,
+               std::vector<AddonPayload>& payloads, std::string*) override {
+        out = manifest;
+        AddonPayload payload;
+        payload.path = manifest.files[0].path;
+        payload.bytes = "data";
+        payloads.push_back(payload);
+        return true;
+    }
+};
+class FakeHashVerifier final : public IAddonHashVerifier {
+public:
+    bool matches_sha256(const std::string& bytes, const std::string& hash) override {
+        return bytes == "data" && hash == std::string(64, 'a');
+    }
+};
+class FakeAddonStorage final : public IAddonStorageTransaction {
+public:
+    bool begin(const std::string&, const std::string&) override { began = true; return true; }
+    bool write_file(const std::string&, const std::string&) override { return true; }
+    bool commit() override { return true; }
+    void rollback() override {}
+    bool began = false;
+};
+
 class FakeAddonStateStore final : public IAddonStateStore {
 public:
     bool load(std::vector<AddonUserState>& out, std::string*) override {
@@ -64,8 +92,21 @@ int main() {
     FakeInstalledAddons installed;
     FakeAddonStateStore state_store;
     FakeCatalogSource catalog_source;
+    FakePackageSource package_source;
+    package_source.manifest.id = "remote.session_test";
+    package_source.manifest.name = "Remote Test";
+    package_source.manifest.author = "Community";
+    package_source.manifest.version = "2.0";
+    AddonFileEntry package_file;
+    package_file.path = "lua/autorun/init.lua";
+    package_file.sha256 = std::string(64, 'a');
+    package_file.size_bytes = 4;
+    package_source.manifest.files.push_back(package_file);
+    FakeHashVerifier hash_verifier;
+    FakeAddonStorage addon_storage;
     SandboxSession session(empty_map, pad, nullptr, &installed, &state_store,
-                           &catalog_source);
+                           &catalog_source, &package_source, &hash_verifier,
+                           &addon_storage);
     assert(session.ready());
     assert(session.registry().size() == 3);
     assert(session.addon_catalog().find("local.session_test") != nullptr);
@@ -76,6 +117,9 @@ int main() {
     assert(session.refresh_addon_catalog(&catalog_error));
     assert(catalog_error.empty());
     assert(session.addon_catalog().find("remote.session_test") != nullptr);
+    assert(session.install_addon("remote.session_test", &catalog_error));
+    assert(addon_storage.began);
+    assert(session.addon_catalog().find("remote.session_test")->installed);
     assert(session.registry().find("props.wood_crate") != nullptr);
     assert(session.registry().find("props.oil_drum") != nullptr);
     assert(session.registry().find("props.chair") != nullptr);
