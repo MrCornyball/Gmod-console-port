@@ -51,6 +51,9 @@ public:
                  float max_distance, SpawnedEntityHandle& out_handle,
                  float* out_distance = nullptr) const;
 
+    bool register_model_bounds(const std::string& model_path,
+                               const SpawnVector3& mins,
+                               const SpawnVector3& maxs);
     bool set_position(SpawnedEntityHandle handle, const SpawnVector3& position);
     bool set_angles(SpawnedEntityHandle handle, const SpawnVector3& angles);
     bool set_frozen(SpawnedEntityHandle handle, bool frozen);
@@ -58,9 +61,15 @@ public:
     bool step(float delta_seconds, float gravity = 800.0f);
 
 private:
+    struct ModelBounds {
+        std::string path;
+        SpawnVector3 mins;
+        SpawnVector3 maxs;
+    };
     const IPropCollision* collision_;
     SpawnedEntityHandle next_handle_ = 1;
     std::vector<WorldEntity> entities_;
+    std::vector<ModelBounds> model_bounds_;
 };
 
 } }
