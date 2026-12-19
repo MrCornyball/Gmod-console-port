@@ -2,7 +2,6 @@
 
 #include "addon_script_load_service.hpp"
 
-#include <map>
 #include <memory>
 #include <string>
 
@@ -23,7 +22,7 @@ public:
     LuaAddonScriptRuntime(const LuaAddonScriptRuntime&) = delete;
     LuaAddonScriptRuntime& operator=(const LuaAddonScriptRuntime&) = delete;
 
-    bool execute(const std::string& addon_id,
+    void finish_addon(const std::string& addon_id) override;\n\n    bool execute(const std::string& addon_id,
                  const std::string& script_path,
                  const std::string& source,
                  AddonRegistrationApi& api,
@@ -31,7 +30,7 @@ public:
 
 private:
     struct Vm;
-    std::map<std::string, std::unique_ptr<Vm>> vms_;
+    std::unique_ptr<Vm> vm_;\n    std::string active_addon_id_;
 };
 
 } } // namespace sandbox::game
