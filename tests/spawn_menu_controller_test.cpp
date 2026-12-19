@@ -111,6 +111,12 @@ int main() {
     assert(catalog.find("props.community_pack")->enabled);
     input.confirm = false;
     addon_menu.update(input, {0,0,0}, {1,0,0});
+    input.favorite = true;
+    update = addon_menu.update(input, {0,0,0}, {1,0,0});
+    assert(update.favorite_changed);
+    assert(catalog.find("props.community_pack")->favorite);
+    input.favorite = false;
+    addon_menu.update(input, {0,0,0}, {1,0,0});
 
     input.cancel=true;
     update=menu.update(input,{0,0,0},{1,0,0});
