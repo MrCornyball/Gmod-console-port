@@ -126,6 +126,19 @@ bool SandboxSession::refresh_addon_catalog(std::string* error) {
     return refresh.refresh(error);
 }
 
+bool SandboxSession::import_local_addon_package(
+    const std::string& archive_bytes, std::string* error) {
+    if (!addon_hash_verifier_ || !addon_storage_) {
+        if (error) *error = "local addon installation services are unavailable";
+        return false;
+    }
+    AddonInstaller installer(1, *addon_hash_verifier_, *addon_storage_);
+    AddonLocalPackageImporter importer(addon_catalog_, 1, installer);
+    if (!importer.install(archive_bytes, nullptr, error)) return false;
+    save_addon_state();
+    return true;
+}
+
 bool SandboxSession::install_addon(const std::string& addon_id, std::string* error) {
     if (!addon_package_source_ || !addon_hash_verifier_ || !addon_storage_) {
         if (error) *error = "addon package source, hash verifier, or storage is not configured";
