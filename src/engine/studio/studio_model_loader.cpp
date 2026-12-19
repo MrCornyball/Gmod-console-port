@@ -224,16 +224,20 @@ bool StudioModelLoader::load(bsp::IFileSource& files,
             const std::size_t model_record = models +
                 static_cast<std::size_t>(model_index) * kStudioModelBytes;
             std::uint32_t mesh_count = 0, mesh_offset = 0, vertex_count = 0;
+            std::uint32_t vertex_data_offset = 0;
             StudioModelDefinition model;
             if (!read_fixed_string(bytes, model_record, 64, model.name) ||
                 !read_u32(bytes, model_record + 72, mesh_count) ||
                 !read_u32(bytes, model_record + 76, mesh_offset) ||
                 !read_u32(bytes, model_record + 80, vertex_count) ||
-                mesh_count > 4096 || vertex_count > 65536) {
+                !read_u32(bytes, model_record + 84, vertex_data_offset) ||
+                mesh_count > 4096 || vertex_count > 65536 ||
+                vertex_data_offset % 48u != 0) {
                 set_error(error, "invalid Source MDL model record");
                 return false;
             }
             model.vertex_count = vertex_count;
+            model.vertex_data_offset = vertex_data_offset / 48u;
             std::size_t meshes = 0;
             if (mesh_count && !read_relative_offset(bytes, model_record, mesh_offset,
                                                      mesh_count, kStudioMeshBytes, meshes)) {
@@ -494,10 +498,14 @@ bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
                         }
                         const StudioMeshDefinition& source_mesh =
                             asset.body_parts[bp].models[mi].meshes[me];
-                        const std::uint32_t model_vertex =
+                        const StudioModelDefinition& source_model =
+                            asset.body_parts[bp].models[mi];
+                        const std::uint32_t mesh_local_vertex =
                             source_mesh.vertex_offset + static_cast<std::uint32_t>(original);
+                        const std::uint32_t model_vertex =
+                            source_model.vertex_data_offset + mesh_local_vertex;
                         if (original >= source_mesh.vertex_count ||
-                            model_vertex >= asset.body_parts[bp].models[mi].vertex_count ||
+                            mesh_local_vertex >= source_model.vertex_count ||
                             model_vertex >= asset.vertices.size()) {
                             set_error(error, "Source VTX vertex references missing MDL/VVD mesh vertex");
                             return false;
