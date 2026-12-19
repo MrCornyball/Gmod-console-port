@@ -7,6 +7,7 @@
 #include "addon_state_store.hpp"
 #include "addon_catalog_refresh_service.hpp"
 #include "addon_download_service.hpp"
+#include "addon_local_package_importer.hpp"
 #include "sandbox_world.hpp"
 #include "../engine/studio/studio_model_loader.hpp"
 
@@ -32,6 +33,8 @@ public:
     bool ready() const { return ready_; }
     bool refresh_addon_catalog(std::string* error = nullptr);
     bool install_addon(const std::string& addon_id, std::string* error = nullptr);
+    bool import_local_addon_package(const std::string& archive_bytes,
+                                    std::string* error = nullptr);
 
     PlayerState& player() { return player_; }
     const PlayerState& player() const { return player_; }
