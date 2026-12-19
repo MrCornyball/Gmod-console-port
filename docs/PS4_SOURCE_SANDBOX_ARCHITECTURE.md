@@ -61,6 +61,21 @@ The PS4 Workshop browser now shows up to three entries at a time and scrolls the
 
 This is not yet a live Workshop connection: there is no configured catalog URL, HTTPS transport, response parser, screenshot CDN, package hosting, or server. The adapter must enforce HTTPS certificate validation, response-size bounds, and timeouts. No endpoint is hard-coded or invented in the game.
 
+### Offline local addon package import
+
+`src/game/addon_local_package_importer.*` adds a local, offline installation path for
+validated `SBOXADD1` archives. It parses the package with the same strict size and
+structure limits as the Workshop download path, rejects an addon ID already present in
+the catalog, sends the manifest and payloads through the normal SHA-256-verifying,
+transactional installer, then adds the installed item to the catalog. It does not execute
+native code. Host tests cover a successful import, duplicate-ID rejection, and malformed
+archives; CI also cross-compiles the importer for PS4.
+
+This is the import service, not yet a complete FTP-to-menu workflow. A PS4 file source,
+package-folder scanner, controller action, and visible import progress/error UI still need
+to be connected. No package server or internet connection is required by the importer
+itself; callers provide the archive bytes.
+
 ### Addon package validation groundwork
 
 `src/game/addon_manifest.*` now defines a versioned metadata structure and validates addon IDs, numeric semantic versions, game API compatibility, unique safe payload paths, lowercase SHA-256 fields, file-count limits, and package/file size limits. Payload extensions are allow-listed for scripts and content assets; native/executable formats are rejected. This is metadata validation only: archive extraction, actual SHA-256 computation, signature verification, atomic installation, network downloads, and the Workshop service are not implemented yet.
