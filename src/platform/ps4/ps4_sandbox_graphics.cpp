@@ -125,6 +125,9 @@ void build_spawn_menu(const game::SandboxCamera& camera,
     if (model.category() == game::SpawnCategory::Addons) {
         add_text(text, "WORKSHOP BROWSER", text_origin, right, up,
                  -46.0f, 17.0f, 1.0f);
+        if (!session.addon_import_status().empty())
+            add_text(text, session.addon_import_status().c_str(), text_origin, right, up,
+                     18.0f, 17.0f, 0.7f);
         const game::AddonCatalogModel& catalog = session.addon_catalog();
         const std::size_t total = catalog.result_count();
         const std::size_t selected_index = controller.addon_selected_index();
