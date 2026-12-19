@@ -1,7 +1,8 @@
 #pragma once
 
 #include "ps4_bsp_file_source.hpp"
-#include "ps4_installed_addon_source.hpp"\n#include "ps4_addon_state_store.hpp"
+#include "ps4_installed_addon_source.hpp"
+#include "ps4_addon_state_store.hpp"
 #include "../../game/ps4_pad_input.hpp"
 #include "../../game/sandbox_application.hpp"
 
@@ -34,7 +35,8 @@ public:
 
 private:
     Ps4BspFileSource files_;
-    Ps4InstalledAddonSource installed_addons_;\n    Ps4AddonStateStore addon_state_store_;
+    Ps4InstalledAddonSource installed_addons_;
+    Ps4AddonStateStore addon_state_store_;
     game::Ps4PadInput pad_;
     std::unique_ptr<game::SandboxApplication> application_;
 };
