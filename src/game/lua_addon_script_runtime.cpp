@@ -145,6 +145,13 @@ struct LuaAddonScriptRuntime::Vm {
 LuaAddonScriptRuntime::LuaAddonScriptRuntime() = default;
 LuaAddonScriptRuntime::~LuaAddonScriptRuntime() = default;
 
+void LuaAddonScriptRuntime::finish_addon(const std::string& addon_id) {
+    if (active_addon_id_ == addon_id) {
+        vm_.reset();
+        active_addon_id_.clear();
+    }
+}
+
 bool LuaAddonScriptRuntime::execute(const std::string& addon_id,
                                     const std::string& script_path,
                                     const std::string& source,
@@ -156,21 +163,21 @@ bool LuaAddonScriptRuntime::execute(const std::string& addon_id,
         return false;
     }
 
-    auto found = vms_.find(addon_id);
-    if (found == vms_.end()) {
-        if (vms_.size() >= kMaxAddonVms) {
-            if (error) *error = "maximum number of active addon Lua VMs reached";
-            return false;
-        }
-        std::unique_ptr<Vm> created(new (std::nothrow) Vm());
-        if (!created || !created->state) {
+    if (vm_ && active_addon_id_ != addon_id) {
+        if (error) *error = "finish the previous addon VM before starting another addon";
+        return false;
+    }
+    if (!vm_) {
+        vm_.reset(new (std::nothrow) Vm());
+        if (!vm_ || !vm_->state) {
+            vm_.reset();
             if (error) *error = "could not create bounded Lua VM";
             return false;
         }
-        found = vms_.insert(std::make_pair(addon_id, std::move(created))).first;
+        active_addon_id_ = addon_id;
     }
 
-    Vm& vm = *found->second;
+    Vm& vm = *vm_;
     vm.allocator.instructions_left = kInstructionLimit;
     vm.context.api = &api;
     lua_State* state = vm.state;
