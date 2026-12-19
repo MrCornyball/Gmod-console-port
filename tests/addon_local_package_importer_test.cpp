@@ -73,10 +73,41 @@ int main() {
     assert(storage.commits == 1);
 
     assert(!importer.install(package(), nullptr, &error));
-    assert(error.find("already") != std::string::npos);
+    assert(error.find("already installed") != std::string::npos);
     assert(storage.commits == 1);
 
+    // A package pre-listed by the PS4 browser is catalogued but not installed.
+    AddonCatalogModel listed_catalog(1);
+    AddonCatalogItem listed;
+    listed.manifest.id = "local.props";
+    listed.manifest.name = "Local Props";
+    listed.manifest.author = "Tester";
+    listed.manifest.version = "1.0.0";
+    listed.manifest.files.push_back({"lua/autorun/local.lua", std::string(64, 'a'), 4});
+    listed.description = "LOCAL PACKAGE";
+    listed.package_size_bytes = 4;
+    assert(listed_catalog.add(listed, &error));
+    assert(listed_catalog.set_favorite("local.props", true));
+    AddonInstaller listed_installer(1, hash, storage);
+    AddonLocalPackageImporter listed_importer(listed_catalog, 1, listed_installer);
+    AddonCatalogItem imported;
+    assert(listed_importer.install(package(), &imported, &error));
+    const AddonCatalogItem* promoted = listed_catalog.find("local.props");
+    assert(promoted && promoted->installed && promoted->enabled && promoted->favorite);
+    assert(imported.installed && imported.favorite);
+    assert(storage.commits == 2);
+
+    // A changed package version cannot silently replace the catalog listing.
+    std::string changed_package = package();
+    const std::string old_version = "version=1.0.0";
+    const std::size_t version_pos = changed_package.find(old_version);
+    assert(version_pos != std::string::npos);
+    changed_package.replace(version_pos, old_version.size(), "version=2.0.0");
+    assert(!listed_importer.install(changed_package, nullptr, &error));
+    assert(error.find("does not match") != std::string::npos);
+    assert(storage.commits == 2);
+
     assert(!importer.install("bad archive", nullptr, &error));
-    assert(storage.commits == 1);
+    assert(storage.commits == 2);
     return 0;
 }
