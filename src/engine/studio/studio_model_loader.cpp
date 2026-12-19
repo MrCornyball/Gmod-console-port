@@ -110,14 +110,44 @@ bool companion_path(const std::string& path, const char* suffix,
 
 bool StudioModelLoader::is_safe_model_path(const std::string& path) {
     if (path.size() < 11 || path.size() > 240 ||
-        path.compare(0, 7, "models/") != 0 ||
         path.compare(path.size() - 4, 4, ".mdl") != 0 ||
-        path.find("..") != std::string::npos ||
-        path.find('\\') != std::string::npos ||
+        path.find('\\\\') != std::string::npos ||
         path.find(':') != std::string::npos)
         return false;
-    for (unsigned char c : path)
-        if (c < 32 || c == 127) return false;
+
+    const bool builtin = path.compare(0, 7, "models/") == 0;
+    const bool addon = path.compare(0, 7, "addons/") == 0;
+    if (!builtin && !addon) return false;
+
+    std::size_t segment_start = 0;
+    std::size_t segment_index = 0;
+    for (std::size_t i = 0; i <= path.size(); ++i) {
+        if (i < path.size()) {
+            const unsigned char c = static_cast<unsigned char>(path[i]);
+            const bool allowed = (c >= 'a' && c <= 'z') ||
+                                 (c >= 'A' && c <= 'Z') ||
+                                 (c >= '0' && c <= '9') ||
+                                 c == '_' || c == '-' || c == '.' || c == '/';
+            if (!allowed) return false;
+            if (c != '/') continue;
+        }
+        const std::string segment = path.substr(segment_start, i - segment_start);
+        if (segment.empty() || segment == "." || segment == "..") return false;
+        if (addon && segment_index == 1) {
+            for (unsigned char c : segment) {
+                const bool id_char = (c >= 'a' && c <= 'z') ||
+                                     (c >= '0' && c <= '9') ||
+                                     c == '_' || c == '-' || c == '.';
+                if (!id_char) return false;
+            }
+        }
+        segment_start = i + 1;
+        ++segment_index;
+    }
+    if (addon && (segment_index < 4 || path.compare(0, 14, "addons/") != 0))
+        return false;
+    if (addon && path.compare(path.find('/', 7) + 1, 7, "models/") != 0)
+        return false;
     return true;
 }
 
