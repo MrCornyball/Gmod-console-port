@@ -70,6 +70,7 @@ class MemoryFiles final : public sandbox::bsp::IFileSource {
 public:
     std::vector<std::uint8_t> bytes = make_mdl();
     std::vector<std::uint8_t> vvd = make_vvd();
+    std::vector<std::uint8_t> vtx = make_vtx();
     std::string last_path;
     std::size_t last_limit = 0;
     bool available = true;
@@ -81,6 +82,7 @@ public:
         const std::vector<std::uint8_t>* source = nullptr;
         if (path == "models/props/crate.mdl") source = &bytes;
         else if (path == "models/props/crate.vvd") source = &vvd;
+        else if (path == "models/props/crate.dx90.vtx") source = &vtx;
         else return false;
         if (source->size() > limit) return false;
         out = *source;
@@ -117,6 +119,16 @@ int main() {
     assert(asset.vertices[0].position.x == 1.0f);
     assert(asset.vertices[0].position.z == 3.0f);
     assert(asset.vertices[0].u == 0.25f && asset.vertices[0].v == 0.75f);
+    asset.vertices.push_back(asset.vertices[0]);
+    asset.vertices.push_back(asset.vertices[0]);
+    assert(loader.load_optimized_mesh(files, asset, &error));
+    assert(asset.indices.size() == 3);
+    assert(asset.indices[0] == 0 && asset.indices[1] == 1 && asset.indices[2] == 2);
+    files.vtx[16] = 0;
+    assert(!loader.load_optimized_mesh(files, asset, &error));
+    assert(error == "invalid or mismatched Source VTX header");
+    files.vtx = make_vtx();
+    asset.vertices.resize(1);
     files.vvd[8] = 0;
     assert(!loader.load_vertex_data(files, asset, &error));
     assert(error == "invalid or mismatched Source VVD header");
