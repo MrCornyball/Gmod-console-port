@@ -18,7 +18,7 @@ public:
 };
 
 // Implementations must execute Lua in a restricted state, expose only the
-// supplied registration API, and enforce instruction/time and memory budgets.
+// supplied registration API, and enforce instruction and memory budgets.
 class IAddonScriptRuntime {
 public:
     virtual ~IAddonScriptRuntime() = default;
