@@ -181,11 +181,26 @@ void build_spawn_menu(const game::SandboxCamera& camera,
                 description[i] = selected->description[i];
             add_text(text, description, text_origin, right, up,
                      -45.0f, -41.0f, 0.48f);
+            char package_size[24] = "SIZE ";
+            std::uint64_t kib = (selected->package_size_bytes + 1023u) / 1024u;
+            char digits[16] = {};
+            std::size_t digit_count = 0;
+            do {
+                digits[digit_count++] = static_cast<char>('0' + (kib % 10u));
+                kib /= 10u;
+            } while (kib && digit_count < sizeof(digits));
+            std::size_t size_used = 5;
+            while (digit_count && size_used < sizeof(package_size) - 4)
+                package_size[size_used++] = digits[--digit_count];
+            package_size[size_used++] = ' ';
+            package_size[size_used++] = 'K';
+            package_size[size_used++] = 'B';
+            package_size[size_used] = '\\0';
+            add_text(text, package_size, text_origin, right, up,
+                     -45.0f, -47.0f, 0.48f);
         }
-        add_text(text, "CROSS ENABLE DISABLE", text_origin, right, up,
-                 -46.0f, -48.0f, 0.65f);
-        add_text(text, "TRIANGLE FAVORITE", text_origin, right, up,
-                 -46.0f, -53.0f, 0.65f);
+        add_text(text, "CROSS TOGGLE TRI FAVORITE", text_origin, right, up,
+                 -46.0f, -53.0f, 0.58f);
     } else {
         const std::size_t count = std::min<std::size_t>(model.result_count(), 5);
         for (std::size_t i = 0; i < count; ++i) {
