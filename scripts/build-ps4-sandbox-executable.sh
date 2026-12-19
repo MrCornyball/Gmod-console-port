@@ -33,7 +33,7 @@ archives=(
   "$RUNNER_TEMP/player-controller-ps4/libplayer_controller_ps4.a"
   "$RUNNER_TEMP/sandbox-registry-ps4/libsandbox_registry_ps4.a"
   "$RUNNER_TEMP/addon-registration-api-ps4/libaddon_registration_api_ps4.a"
-  "$RUNNER_TEMP/ps4-addon-script-load-service/libaddon_script_load_service_ps4.a"
+  "$RUNNER_TEMP/addon-script-load-service-ps4/libaddon_script_load_service_ps4.a"
   "$RUNNER_TEMP/ps4-addon-script-source/libps4_addon_script_source.a"
   "$RUNNER_TEMP/lua54-runtime-ps4/liblua54_sandbox.a"
   "$RUNNER_TEMP/spawn-menu-model-ps4/libspawn_menu_model_ps4.a"
