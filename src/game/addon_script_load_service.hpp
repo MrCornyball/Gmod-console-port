@@ -22,7 +22,8 @@ public:
 class IAddonScriptRuntime {
 public:
     virtual ~IAddonScriptRuntime() = default;
-    virtual void finish_addon(const std::string&) {}\n    virtual bool execute(const std::string& addon_id,
+    virtual void finish_addon(const std::string&) {}
+    virtual bool execute(const std::string& addon_id,
                          const std::string& script_path,
                          const std::string& source,
                          AddonRegistrationApi& api,
