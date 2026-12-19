@@ -267,6 +267,8 @@ jobs:
         run: bash scripts/build-sandbox-session-ps4.sh
       - name: Compile sandbox application bootstrap for PS4
         run: bash scripts/build-sandbox-application-ps4.sh
+      - name: Compile PS4 local addon archive transport
+        run: bash scripts/build-ps4-local-addon-archive-transport.sh
       - name: Compile complete PS4 startup bootstrap
         run: bash scripts/build-ps4-sandbox-bootstrap.sh
       - name: Compile PS4 Piglet EGL graphics context
