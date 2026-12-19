@@ -15,7 +15,7 @@ namespace sandbox { namespace game {
 class LuaAddonScriptRuntime final : public IAddonScriptRuntime {
 public:
     static constexpr std::size_t kMemoryLimitBytes = 8u * 1024u * 1024u;
-    static constexpr std::size_t kInstructionLimit = 2u * 1024u * 1024u;
+    static constexpr std::size_t kInstructionLimit = 2u * 1024u * 1024u;\n    static constexpr std::size_t kMaxAddonVms = 8;
 
     LuaAddonScriptRuntime();
     ~LuaAddonScriptRuntime() override;
