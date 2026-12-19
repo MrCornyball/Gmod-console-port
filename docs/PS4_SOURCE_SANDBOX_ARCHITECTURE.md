@@ -88,9 +88,12 @@ python3 tools/package-addon.py --id local.props --name "Local Props" \
 ```
 
 The packer calculates SHA-256 hashes and writes the exact uncompressed archive format
-expected by the PS4 parser. The PS4 bootstrap's `install_local_addon(id, version)`
-method can install the transferred file while the sandbox is running. A controller/menu
-button to invoke this method and display import status has not been added yet.
+expected by the PS4 parser. At startup, the PS4 bootstrap safely scans this folder, validates each archive, and adds
+matching package metadata to the Addons browser. In the Addons category, select the local
+package and press Square to invoke the import path. Cross still toggles enabled state and
+Triangle toggles favorites. A successful import changes the entry to INSTALLED; a failed
+import is rejected without marking the entry installed. The selected package filename and
+its internal manifest ID/version must match.
 
 
 This is the import service, not yet a complete FTP-to-menu workflow. A PS4 file source,
@@ -408,3 +411,22 @@ Host parser tests and a PS4-target compile step are now part of CI. This complet
 local package parsing, integrity, and storage layers, but not the network transport:
 there is still no configured trusted HTTPS package source, remote catalog endpoint,
 or community hosting service, so online Workshop downloads are not available yet.
+
+
+### Local package browser and controller import
+
+The PS4 local package transport now enumerates up to 128 regular .sbox files from
+/data/ps4_sandbox_packages. It opens the directory without following a symlink,
+ignores symlinked/non-regular package entries, validates the filename shape
+<addon-id>-<version>.sbox, enforces the archive size cap, and sorts the results. At
+startup, the bootstrap parses each archive and adds it to the Addons catalog only when the
+internal manifest ID and version exactly match the filename. Invalid or mismatched
+archives are omitted from the browser.
+
+The DualShock Square button is now mapped to a debounced import_local action while the
+Addons category is open. The bootstrap resolves the selected catalog item's ID/version,
+loads the matching archive, checks the manifest identity again, and calls the session's
+normal local importer. The normal installer still performs SHA-256 verification and the
+transactional write. The controller test covers one-shot Square handling; transport tests
+cover directory enumeration and symlink rejection. Detailed on-screen failure messages,
+package updates, and Lua execution are still not implemented.
