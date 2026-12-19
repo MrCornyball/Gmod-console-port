@@ -6,7 +6,7 @@
 namespace sandbox { namespace game {
 
 SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
-                               bsp::IFileSource* model_files)
+                               bsp::IFileSource* model_files,\n                               IInstalledAddonSource* installed_addons)
     : player_collision_(map), prop_collision_(map), world_(&prop_collision_),
       spawn_service_(registry_, world_), spawn_menu_model_(registry_),
       addon_catalog_(1), addon_catalog_controller_(addon_catalog_),
