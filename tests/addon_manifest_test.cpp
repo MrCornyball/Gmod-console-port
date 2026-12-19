@@ -26,6 +26,9 @@ int main() {
     assert(error.empty());
 
     AddonManifest bad = manifest;
+    bad.name = "Injected\\nauthor=attacker";
+    assert(!validate_addon_manifest(bad, 1));
+    bad = manifest;
     bad.version = "1.2";
     assert(!validate_addon_manifest(bad, 1));
     bad = manifest;
