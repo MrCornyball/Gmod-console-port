@@ -2,6 +2,7 @@
 
 #include "../engine/bsp/bsp_map_loader.hpp"
 #include "sandbox_runtime.hpp"
+#include "addon_catalog_controller.hpp"
 #include "sandbox_world.hpp"
 #include "../engine/studio/studio_model_loader.hpp"
 
@@ -26,6 +27,8 @@ public:
     const SandboxWorld& world() const { return world_; }
     const SandboxRegistry& registry() const { return registry_; }
     const SpawnMenuModel& spawn_menu_model() const { return spawn_menu_model_; }
+    const AddonCatalogModel& addon_catalog() const { return addon_catalog_; }
+    AddonCatalogModel& addon_catalog() { return addon_catalog_; }
     const SpawnMenuController& spawn_menu_controller() const { return spawn_menu_; }
     bool spawn_menu_open() const { return spawn_menu_.is_open(); }
     const studio::StudioModelAsset* model_asset(const std::string& path) const;
@@ -40,6 +43,8 @@ private:
     SandboxRegistry registry_;
     SpawnService spawn_service_;
     SpawnMenuModel spawn_menu_model_;
+    AddonCatalogModel addon_catalog_;
+    AddonCatalogController addon_catalog_controller_;
     SpawnMenuController spawn_menu_;
     PhysicsGun physics_gun_;
     PhysicsGunController physics_gun_controller_;
