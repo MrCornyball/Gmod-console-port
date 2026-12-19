@@ -153,6 +153,11 @@ int main() {
     assert(error == "invalid or mismatched Source VVD header");
     files.vvd = make_vvd();
 
+    files.bytes = make_mdl();
+    put32(files.bytes, 364, 145); // MDL vertexindex must be aligned to 48-byte VVD vertices
+    assert(!loader.load(files, "models/props/crate.mdl", asset, &error));
+    assert(error == "invalid Source MDL model record");
+
     files.available = false;
     assert(!loader.load(files, "models/props/crate.mdl", asset, &error));
     assert(error == "MDL file could not be read");
