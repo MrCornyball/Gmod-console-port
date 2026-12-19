@@ -9,6 +9,21 @@ void set_error(std::string* error, const char* message) {
     if (error) *error = message;
 }
 
+std::string serialize_manifest(const AddonManifest& manifest) {
+    std::string text;
+    text += "id=" + manifest.id + "\\n";
+    text += "name=" + manifest.name + "\\n";
+    text += "author=" + manifest.author + "\\n";
+    text += "version=" + manifest.version + "\\n";
+    text += "format_version=" + std::to_string(manifest.format_version) + "\\n";
+    text += "game_api_version=" + std::to_string(manifest.game_api_version) + "\\n";
+    for (const AddonFileEntry& file : manifest.files) {
+        text += "file=" + file.path + "|" + file.sha256 + "|" +
+                std::to_string(file.size_bytes) + "\\n";
+    }
+    return text;
+}
+
 } // namespace
 
 AddonInstaller::AddonInstaller(std::uint32_t supported_api_version,
@@ -54,6 +69,12 @@ bool AddonInstaller::install(const AddonManifest& manifest,
 
     if (!storage_.begin(manifest.id, manifest.version)) {
         set_error(error, "could not begin addon installation transaction");
+        return false;
+    }
+
+    if (!storage_.write_file("addon.manifest", serialize_manifest(manifest))) {
+        storage_.rollback();
+        set_error(error, "could not stage addon manifest; installation rolled back");
         return false;
     }
 
