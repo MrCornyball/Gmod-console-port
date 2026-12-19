@@ -300,4 +300,15 @@ The first full executable link exposed a relocation failure because the BSP read
 
 - `AddonDownloadService` coordinates a catalog selection with an `IAddonPackageSource`, checks the fetched manifest against the exact catalog ID/version/API/file list, then delegates payload size/hash verification and transactional installation to `AddonInstaller`. Catalog installed-state changes only after a successful install.
 - `AddonDiscoveryService` refreshes installed-state from an `IInstalledAddonSource`. It validates every manifest and rejects duplicate IDs before changing catalog state; locally installed addons absent from the remote catalog are added as local entries.
-- These are platform-neutral service layers with host tests and PS4 cross-compile probes. The actual PS4 filesystem scanner/manifest parser, HTTPS package transport, persistent favorites/enabled state, and hosted catalog remain separate adapters and are not implemented yet.
+- The platform-neutral services have host tests and PS4 cross-compile probes. A concrete POSIX-based PS4 scanner now lives in `src/platform/ps4/ps4_installed_addon_source.*`; it scans a configured user-data root, ignores symlinked/non-directory entries, caps directory count and manifest size, and rejects malformed manifests or folder/ID mismatches. The scanner is compiled by `scripts/build-ps4-installed-addon-source.sh`.
+- Each addon resides in its own directory named exactly after its addon ID and contains `addon.manifest`. The manifest is UTF-8 line-oriented text, not JSON: required scalar keys are `id`, `name`, `author`, `version`, `format_version`, and `game_api_version`; each file is declared as `file=relative/path|64-character-sha256|size-in-bytes`. Blank lines and lines beginning with `#` are ignored. Duplicate/unknown scalar keys and malformed file rows are rejected. Example:
+  ```
+  id=community.example
+  name=Example Addon
+  author=Community
+  version=1.0.0
+  format_version=1
+  game_api_version=1
+  file=lua/autorun/example.lua|0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef|128
+  ```
+- The scanner currently discovers and parses manifests; it does not yet validate that every declared payload exists on disk, persist favorites/enabled state, load addon scripts, or install downloaded files. HTTPS package transport and the hosted catalog remain unimplemented.
