@@ -52,6 +52,8 @@ The controller is a tested gameplay-layer component but is not yet connected to 
 This is catalog state and filtering only. It does not fetch a remote catalog, display screenshots, download or update packages, persist favorites, or provide a visible Workshop screen. Installation still goes through the separate validated addon installer.
 
 ### Remote Workshop catalog refresh service
+The PS4 Workshop browser now shows up to three entries at a time and scrolls the visible window to keep the selected addon on screen, including selections deep in a long catalog. The selected entry also shows its author, version, and a short description. Controller tests cover the visible-window calculation for later entries in a five-item catalog. The graphics changes are included in the PS4 build workflow; hardware rendering and controller behavior still require a real-console test.
+
 
 `src/game/addon_catalog_refresh_service.*` now defines the catalog-source boundary and refresh orchestration. A platform/network adapter supplies parsed catalog entries through `IAddonCatalogSource`; the service validates the complete response, rejects duplicate IDs, and only then merges metadata into the live catalog. Existing installed, enabled, and favorite state is preserved when a remote entry updates its title, description, changelog, version, or manifest. A failed fetch or invalid response leaves the live catalog unchanged. Host tests cover metadata updates, state preservation, duplicate rejection, and source failures; CI runs the host tests and PS4-target compilation.
 
