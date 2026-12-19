@@ -247,7 +247,7 @@ The first full executable link exposed a relocation failure because the BSP read
 - These proxies are the visible representation of the same entity positions and bounds used by the physics gun and collision simulation. Moving or throwing a prop therefore updates its rendered position.
 - The prop GPU mesh uses `GL_DYNAMIC_DRAW` and reuses its existing vertex/index buffers between frames rather than allocating new GL buffers every frame.
 - This is deliberately a temporary primitive renderer: it does not yet load Source MDL/VTX/VVD models, materials, textures, lighting, or rotated prop geometry. It makes the sandbox interaction visible while the Source model pipeline is still missing.
-- The controller spawn menu remains a gameplay model/controller, not yet a rendered text-and-icon interface.
+- The controller spawn menu now has a basic camera-facing rendered panel; see the visible spawn menu section below.
 
 
 ### Built-in prop proxy bounds
@@ -255,3 +255,12 @@ The first full executable link exposed a relocation failure because the BSP read
 - The three initial spawn-menu props now receive distinct conservative bounds: crate (16,16,16), oil drum (12,12,18), and chair (12,12,22) in Source-style world units.
 - Those bounds are shared by the kinematic collision sweep, physics-gun ray selection, and temporary box rendering, so the visible proxy and interaction volume agree.
 - They are not extracted from the Source model files; actual model collision hulls and rotated bounds remain future work.
+
+
+### Visible controller spawn menu
+
+- The PS4 graphics frame receives the live `SandboxSession`, so it renders the same spawn-menu model and selected index used by gameplay.
+- When open, it draws a camera-facing panel with a bitmap-font title, current category, up to five registered item names, and a highlighted selected row.
+- The initial menu lists the built-in crate, oil drum, and chair. Category changes and selection continue to come from the existing controller input adapter and spawn-menu controller; the renderer does not maintain separate menu state.
+- The panel uses the existing 3D world shader and dynamic GPU meshes. It is an early readable UI, not yet the full GMod spawn browser: no thumbnails, search keyboard, scrolling beyond the first five entries, favorites page, tooltips, or Workshop browser.
+- Visual readability, depth overlap, camera orientation, and controller behavior still require testing on the actual PS4. CI can cross-compile the renderer but cannot prove the menu looks correct on screen.
