@@ -30,6 +30,11 @@ public:
         item.manifest.name = "Remote Test";
         item.manifest.author = "Community";
         item.manifest.version = "2.0";
+        AddonFileEntry file;
+        file.path = "lua/autorun/init.lua";
+        file.sha256 = std::string(64, 'a');
+        file.size_bytes = 4;
+        item.manifest.files.push_back(file);
         out.push_back(item);
         return true;
     }
