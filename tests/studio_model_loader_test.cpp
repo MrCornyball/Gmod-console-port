@@ -41,7 +41,7 @@ static std::vector<std::uint8_t> make_mdl() {
     put32(b, 352, 1);   // one mesh in the model
     put32(b, 356, 148); // mesh table is relative to the model record
     put32(b, 360, 5);   // model vertex count
-    put32(b, 364, 0);   // model vertex data byte offset in VVD
+    put32(b, 364, 144); // model starts at VVD vertex 3
     put32(b, 436, 3);   // mesh vertex count
     put32(b, 440, 2);   // mesh vertex offset within model
     std::memcpy(b.data() + 548, "crate_body", 11);
@@ -49,14 +49,20 @@ static std::vector<std::uint8_t> make_mdl() {
 }
 
 static std::vector<std::uint8_t> make_vvd() {
-    std::vector<std::uint8_t> b(112, 0);
+    constexpr std::size_t vertex_count = 8;
+    std::vector<std::uint8_t> b(64 + vertex_count * 48, 0);
     std::memcpy(b.data(), "IDSV", 4);
     put32(b, 4, 4); put32(b, 8, 0x12345678u);
-    put32(b, 12, 1); put32(b, 16, 1);
+    put32(b, 12, 1); put32(b, 16, vertex_count);
     put32(b, 48, 0); put32(b, 52, 0); put32(b, 56, 64);
-    putfloat(b, 80, 1.0f); putfloat(b, 84, 2.0f); putfloat(b, 88, 3.0f);
-    putfloat(b, 92, 0.0f); putfloat(b, 96, 0.0f); putfloat(b, 100, 1.0f);
-    putfloat(b, 104, 0.25f); putfloat(b, 108, 0.75f);
+    for (std::size_t i = 0; i < vertex_count; ++i) {
+        const std::size_t p = 64 + i * 48;
+        putfloat(b, p + 0, static_cast<float>(i));
+        putfloat(b, p + 4, 2.0f); putfloat(b, p + 8, 3.0f);
+        putfloat(b, p + 12, 0.0f); putfloat(b, p + 16, 0.0f);
+        putfloat(b, p + 20, 1.0f);
+        putfloat(b, p + 24, 0.25f); putfloat(b, p + 28, 0.75f);
+    }
     return b;
 }
 
@@ -125,19 +131,18 @@ int main() {
     assert(asset.body_parts[0].models.size() == 1);
     assert(asset.body_parts[0].models[0].name == "crate_model");
     assert(asset.body_parts[0].models[0].vertex_count == 5);
-    assert(asset.body_parts[0].models[0].vertex_data_offset == 0);
+    assert(asset.body_parts[0].models[0].vertex_data_offset == 3);
     assert(asset.body_parts[0].models[0].meshes.size() == 1);
     assert(asset.body_parts[0].models[0].meshes[0].vertex_count == 3);
     assert(asset.body_parts[0].models[0].meshes[0].vertex_offset == 2);
     assert(loader.load_vertex_data(files, asset, &error));
-    assert(asset.vertices.size() == 1);
+    assert(asset.vertices.size() == 8);
     assert(asset.vertices[0].position.x == 1.0f);
     assert(asset.vertices[0].position.z == 3.0f);
     assert(asset.vertices[0].u == 0.25f && asset.vertices[0].v == 0.75f);
-    for (int i = 0; i < 4; ++i) asset.vertices.push_back(asset.vertices[0]);
     assert(loader.load_optimized_mesh(files, asset, &error));
     assert(asset.indices.size() == 3);
-    assert(asset.indices[0] == 2 && asset.indices[1] == 3 && asset.indices[2] == 4);
+    assert(asset.indices[0] == 5 && asset.indices[1] == 6 && asset.indices[2] == 7);
     files.vtx[16] = 0;
     assert(!loader.load_optimized_mesh(files, asset, &error));
     assert(error == "invalid or mismatched Source VTX header");
