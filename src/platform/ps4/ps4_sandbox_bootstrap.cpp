@@ -142,8 +142,13 @@ bool Ps4SandboxBootstrap::tick(float frame_seconds,
         if (selected) {
             const std::string addon_id = selected->manifest.id;
             const std::string version = selected->manifest.version;
-            std::string ignored_error;
-            install_local_addon(addon_id, version, &ignored_error);
+            std::string import_error;
+            if (install_local_addon(addon_id, version, &import_error))
+                session->set_addon_import_status("IMPORT OK");
+            else
+                session->set_addon_import_status("IMPORT FAILED");
+        } else if (session) {
+            session->set_addon_import_status("NO PACKAGE");
         }
     }
     return true;
