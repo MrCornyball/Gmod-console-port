@@ -19,6 +19,10 @@ on:
       - "scripts/test-sandbox-registry.sh"
       - "scripts/test-addon-registration-api.sh"
       - "scripts/test-addon-script-load-service.sh"
+      - "scripts/test-ps4-addon-script-source.sh"
+      - "scripts/build-ps4-addon-script-source.sh"
+      - "src/platform/ps4/ps4_addon_script_source.*"
+      - "tests/ps4_addon_script_source_test.cpp"
       - "scripts/build-addon-script-load-service-ps4.sh"
       - "src/game/addon_script_load_service.*"
       - "tests/addon_script_load_service_test.cpp"
@@ -149,6 +153,8 @@ jobs:
         run: bash scripts/test-addon-registration-api.sh
       - name: Run addon script loading service tests
         run: bash scripts/test-addon-script-load-service.sh
+      - name: Run PS4 addon script source filesystem tests
+        run: bash scripts/test-ps4-addon-script-source.sh
       - name: Run spawn menu model unit tests
         run: bash scripts/test-spawn-menu-model.sh
       - name: Run addon manifest validation tests
@@ -238,6 +244,8 @@ jobs:
         run: bash scripts/build-addon-registration-api-ps4.sh
       - name: Compile addon script loading service for PS4
         run: bash scripts/build-addon-script-load-service-ps4.sh
+      - name: Compile PS4 addon script source adapter
+        run: bash scripts/build-ps4-addon-script-source.sh
       - name: Compile spawn menu model for PS4
         run: bash scripts/build-spawn-menu-model-ps4.sh
       - name: Compile addon manifest validator for PS4
