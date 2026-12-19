@@ -11,7 +11,8 @@ flags=(-fPIC --target=x86_64-pc-freebsd12-elf -U__FreeBSD__ -isysroot "$OO_PS4_T
   -include stdlib.h -include pthread.h -std=c++14 -O2 -Wall -Wextra -Werror
   -D_POSIX_C_SOURCE=200112L -D_LIBCPP_HAS_THREAD_API_PTHREAD -DPLATFORM_PS4 -DPS4 -DPOSIX -DLINUX -DGNUC -D_LINUX)
 "$compiler" "${flags[@]}" -c "$ROOT/src/game/sandbox_session.cpp" -o "$out/sandbox_session.o"
+"$compiler" "${flags[@]}" -c "$ROOT/src/game/addon_discovery_service.cpp" -o "$out/addon_discovery_service.o"
 "$compiler" "${flags[@]}" -c "$ROOT/src/game/addon_catalog_model.cpp" -o "$out/addon_catalog_model.o"
 "$compiler" "${flags[@]}" -c "$ROOT/src/game/addon_catalog_controller.cpp" -o "$out/addon_catalog_controller.o"
-ar rcs "$out/libsandbox_session_ps4.a" "$out/sandbox_session.o" "$out/addon_catalog_model.o" "$out/addon_catalog_controller.o"
+ar rcs "$out/libsandbox_session_ps4.a" "$out/sandbox_session.o" "$out/addon_discovery_service.o" "$out/addon_catalog_model.o" "$out/addon_catalog_controller.o"
 echo "Sandbox session compiled for the PS4 target."
