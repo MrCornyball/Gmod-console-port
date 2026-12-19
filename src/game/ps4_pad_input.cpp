@@ -50,6 +50,7 @@ bool Ps4PadInput::poll(RawSandboxInput& out) {
     input.buttons.menu_confirm = (buttons & ORBIS_PAD_BUTTON_CROSS) != 0;
     input.buttons.menu_cancel = (buttons & ORBIS_PAD_BUTTON_CIRCLE) != 0;
     input.buttons.menu_favorite = (buttons & ORBIS_PAD_BUTTON_TRIANGLE) != 0;
+    input.buttons.menu_import = (buttons & ORBIS_PAD_BUTTON_SQUARE) != 0;
 
     input.buttons.physics_grab = data.analogButtons.r2 > 32;
     input.buttons.physics_freeze = (buttons & ORBIS_PAD_BUTTON_SQUARE) != 0;
