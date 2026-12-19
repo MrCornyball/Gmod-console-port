@@ -87,13 +87,13 @@ itself; callers provide the archive bytes.
 
 ### Addon package validation groundwork
 
-`src/game/addon_manifest.*` now defines a versioned metadata structure and validates addon IDs, numeric semantic versions, game API compatibility, unique safe payload paths, lowercase SHA-256 fields, file-count limits, and package/file size limits. Payload extensions are allow-listed for scripts and content assets; native/executable formats are rejected. This is metadata validation only: archive extraction, actual SHA-256 computation, signature verification, atomic installation, network downloads, and the Workshop service are not implemented yet.
+`src/game/addon_manifest.*` now defines a versioned metadata structure and validates addon IDs, numeric semantic versions, game API compatibility, unique safe payload paths, lowercase SHA-256 fields, file-count limits, and package/file size limits. Payload extensions are allow-listed for scripts and content assets; native/executable formats are rejected. The metadata validator is now used by the uncompressed `SBOXADD1` archive parser and the transactional installer. The parser enforces archive, manifest, file-count, and payload-size bounds; the installer verifies each payload's SHA-256 and writes both payload files and a generated `addon.manifest` through the storage transaction. Digital signatures and a trusted remote Workshop service are still not implemented.
 
 ### World-spawn and addon installation interfaces
 
 `src/game/spawn_service.*` now turns a selected registry ID into a world-adapter spawn request. It validates enabled definitions, spawnable categories, model paths, finite camera transforms, and a bounded spawn distance; it tracks the handles it created and only removes those owned handles. A fake-world test covers the request and removal behavior. The actual PS4 world/physics implementation is not connected yet, so this is the tested gameplay service boundary rather than proof of in-game spawning.
 
-`src/game/addon_installer.*` now checks that downloaded payloads exactly match the manifest file list and sizes, asks a platform-provided SHA-256 verifier to validate every file, and stages installation through a storage transaction interface. Any staging or commit failure triggers rollback. Host tests cover verification failures and rollback. PS4 filesystem transaction code, a real SHA-256 implementation, package archive parsing, digital signatures, network download, and Workshop hosting remain to be implemented.
+`src/game/addon_installer.*` now checks that downloaded payloads exactly match the manifest file list and sizes, asks a platform-provided SHA-256 verifier to validate every file, and stages installation through a storage transaction interface. Any staging or commit failure triggers rollback. Host tests cover verification failures, manifest persistence, and rollback. The PS4 filesystem transaction adapter and SHA-256 verifier are implemented and cross-compiled. The archive parser and local package importer are implemented; digital signatures, trusted remote network downloads, and Workshop hosting remain future work.
 
 ### Physics-gun interaction groundwork
 
