@@ -40,9 +40,9 @@ static std::vector<std::uint8_t> make_mdl() {
     std::memcpy(b.data() + 280, "crate_model", 12);
     put32(b, 352, 1);   // one mesh in the model
     put32(b, 356, 148); // mesh table is relative to the model record
-    put32(b, 360, 3);   // model vertex count
+    put32(b, 360, 5);   // model vertex count
     put32(b, 436, 3);   // mesh vertex count
-    put32(b, 440, 0);   // mesh vertex offset within model
+    put32(b, 440, 2);   // mesh vertex offset within model
     std::memcpy(b.data() + 548, "crate_body", 11);
     return b;
 }
@@ -123,20 +123,19 @@ int main() {
     assert(asset.body_parts[0].model_count == 1);
     assert(asset.body_parts[0].models.size() == 1);
     assert(asset.body_parts[0].models[0].name == "crate_model");
-    assert(asset.body_parts[0].models[0].vertex_count == 3);
+    assert(asset.body_parts[0].models[0].vertex_count == 5);
     assert(asset.body_parts[0].models[0].meshes.size() == 1);
     assert(asset.body_parts[0].models[0].meshes[0].vertex_count == 3);
-    assert(asset.body_parts[0].models[0].meshes[0].vertex_offset == 0);
+    assert(asset.body_parts[0].models[0].meshes[0].vertex_offset == 2);
     assert(loader.load_vertex_data(files, asset, &error));
     assert(asset.vertices.size() == 1);
     assert(asset.vertices[0].position.x == 1.0f);
     assert(asset.vertices[0].position.z == 3.0f);
     assert(asset.vertices[0].u == 0.25f && asset.vertices[0].v == 0.75f);
-    asset.vertices.push_back(asset.vertices[0]);
-    asset.vertices.push_back(asset.vertices[0]);
+    for (int i = 0; i < 4; ++i) asset.vertices.push_back(asset.vertices[0]);
     assert(loader.load_optimized_mesh(files, asset, &error));
     assert(asset.indices.size() == 3);
-    assert(asset.indices[0] == 0 && asset.indices[1] == 1 && asset.indices[2] == 2);
+    assert(asset.indices[0] == 2 && asset.indices[1] == 3 && asset.indices[2] == 4);
     files.vtx[16] = 0;
     assert(!loader.load_optimized_mesh(files, asset, &error));
     assert(error == "invalid or mismatched Source VTX header");
