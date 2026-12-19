@@ -27,7 +27,13 @@ int main() {
     assert(!transport.fetch_archive("../escape", "1.0.0", 1024, bytes, &error));
     assert(!transport.fetch_archive("local.props", "1.0.0", 4, bytes, &error));
     assert(!transport.fetch_archive("missing", "1.0.0", 1024, bytes, &error));
+    const std::string outside = std::string(root) + "-outside";
+    { std::ofstream out(outside.c_str(), std::ios::binary); out << "SBOXADD1"; }
+    assert(::unlink(path.c_str()) == 0);
+    assert(::symlink(outside.c_str(), path.c_str()) == 0);
+    assert(!transport.fetch_archive("local.props", "1.0.0", 1024, bytes, &error));
     ::unlink(path.c_str());
+    ::unlink(outside.c_str());
     ::rmdir(root);
     return 0;
 }
