@@ -205,4 +205,103 @@ bool StudioModelLoader::load(bsp::IFileSource& files,
     return true;
 }
 
+
+bool StudioModelLoader::load_vertex_data(bsp::IFileSource& files,
+                                         StudioModelAsset& asset,
+                                         std::string* error) const {
+    if (error) error->clear();
+    if (!is_safe_model_path(asset.source_path) ||
+        asset.vertex_data_path != asset.source_path.substr(0, asset.source_path.size() - 4) + ".vvd") {
+        set_error(error, "invalid Source VVD asset path");
+        return false;
+    }
+    std::vector<std::uint8_t> bytes;
+    if (!files.read_file(asset.vertex_data_path, maximum_model_bytes(), bytes)) {
+        set_error(error, "Source VVD file could not be read");
+        return false;
+    }
+    constexpr std::size_t kHeaderBytes = 64;
+    constexpr std::size_t kVertexBytes = 48;
+    constexpr std::size_t kFixupBytes = 12;
+    if (bytes.size() < kHeaderBytes || std::memcmp(bytes.data(), "IDSV", 4) != 0) {
+        set_error(error, "invalid or mismatched Source VVD header");
+        return false;
+    }
+    std::uint32_t version=0, checksum=0, lod_count=0, lod0_vertices=0;
+    std::uint32_t fixup_count=0, fixup_offset=0, vertex_offset=0;
+    if (!read_u32(bytes,4,version) || !read_u32(bytes,8,checksum) ||
+        !read_u32(bytes,12,lod_count) || !read_u32(bytes,16,lod0_vertices) ||
+        !read_u32(bytes,48,fixup_count) || !read_u32(bytes,52,fixup_offset) ||
+        !read_u32(bytes,56,vertex_offset) || version != 4 ||
+        checksum != asset.checksum || lod_count == 0 || lod_count > 8 ||
+        lod0_vertices == 0 || lod0_vertices > 65536 || fixup_count > 65536 ||
+        vertex_offset < kHeaderBytes ||
+        (fixup_count && (fixup_offset < kHeaderBytes ||
+         !checked_range(bytes.size(),fixup_offset,fixup_count,kFixupBytes)))) {
+        set_error(error, "invalid or mismatched Source VVD header");
+        return false;
+    }
+    struct VertexRange { std::uint32_t source; std::uint32_t count; };
+    std::vector<VertexRange> ranges;
+    std::size_t total = 0;
+    if (!fixup_count) {
+        ranges.push_back({0,lod0_vertices});
+        total = lod0_vertices;
+    } else {
+        for (std::uint32_t i=0; i<fixup_count; ++i) {
+            const std::size_t p=static_cast<std::size_t>(fixup_offset)+
+                                static_cast<std::size_t>(i)*kFixupBytes;
+            std::uint32_t lod=0,source=0,count=0;
+            if (!read_u32(bytes,p,lod) || !read_u32(bytes,p+4,source) ||
+                !read_u32(bytes,p+8,count) || lod>=lod_count || !count ||
+                source>1000000u || count>1000000u-source) {
+                set_error(error, "invalid Source VVD fixup record");
+                return false;
+            }
+            ranges.push_back({source,count});
+            total += count;
+            if (total > lod0_vertices) {
+                set_error(error, "Source VVD fixups exceed LOD0 vertex count");
+                return false;
+            }
+        }
+        if (total != lod0_vertices) {
+            set_error(error, "Source VVD fixups do not match LOD0 vertex count");
+            return false;
+        }
+    }
+    std::vector<StudioVertex> decoded;
+    decoded.reserve(lod0_vertices);
+    for (const VertexRange& range : ranges) {
+        const std::size_t source_end=static_cast<std::size_t>(range.source)+range.count;
+        if (source_end > std::numeric_limits<std::size_t>::max()/kVertexBytes ||
+            !checked_range(bytes.size(),vertex_offset,source_end,kVertexBytes)) {
+            set_error(error, "Source VVD vertex range is outside the file");
+            return false;
+        }
+        for (std::uint32_t i=0; i<range.count; ++i) {
+            const std::size_t base=static_cast<std::size_t>(vertex_offset)+
+                static_cast<std::size_t>(range.source+i)*kVertexBytes;
+            float v[8]={};
+            for (std::size_t n=0; n<8; ++n) {
+                if (!read_float(bytes,base+16+n*4,v[n])) {
+                    set_error(error, "invalid Source VVD vertex data");
+                    return false;
+                }
+            }
+            StudioVertex vertex;
+            vertex.position={v[0],v[1],v[2]};
+            vertex.normal={v[3],v[4],v[5]};
+            vertex.u=v[6]; vertex.v=v[7];
+            decoded.push_back(vertex);
+        }
+    }
+    if (decoded.size()!=lod0_vertices) {
+        set_error(error, "Source VVD decoded vertex count mismatch");
+        return false;
+    }
+    asset.vertices=std::move(decoded);
+    return true;
+}
+
 } } // namespace sandbox::studio
