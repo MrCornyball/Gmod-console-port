@@ -75,7 +75,7 @@ int main() {
     assert(error.empty() && storage.began && storage.committed);
     assert(storage.id == m.id && storage.version == m.version);
     assert(storage.files[m.files[0].path] == "test");
-    assert(storage.files["addon.manifest"].find("id=" + m.id + "\\n") == 0);
+    assert(storage.files["addon.manifest"].find("id=" + m.id + "\n") == 0);
     assert(storage.files["addon.manifest"].find("file=" + m.files[0].path) != std::string::npos);
 
     FakeStorage hash_storage;
