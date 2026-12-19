@@ -1,4 +1,5 @@
 #include "ps4_sandbox_bootstrap.hpp"
+#include "../../game/addon_package_archive.hpp"
 
 #include <orbis/libkernel.h>
 
@@ -26,7 +27,8 @@ Ps4SandboxBootstrap::Ps4SandboxBootstrap(std::string content_root)
     : files_(std::move(content_root)),
       installed_addons_("/data/ps4_sandbox_addons"),
       addon_state_store_("/data/ps4_sandbox_addons_state.txt"),
-      addon_storage_("/data/ps4_sandbox_addons") {}
+      addon_storage_("/data/ps4_sandbox_addons"),
+      local_addon_packages_("/data/ps4_sandbox_packages") {}
 
 Ps4SandboxBootstrap::~Ps4SandboxBootstrap() {
     stop();
@@ -72,6 +74,20 @@ bool Ps4SandboxBootstrap::start(std::int32_t user_id,
     application_ = std::move(candidate);
     if (error) error->clear();
     return true;
+}
+
+bool Ps4SandboxBootstrap::install_local_addon(
+    const std::string& addon_id, const std::string& version,
+    std::string* error) {
+    if (!application_ || !application_->session()) {
+        if (error) *error = "sandbox must be running before importing an addon";
+        return false;
+    }
+    std::string archive;
+    if (!local_addon_packages_.fetch_archive(
+            addon_id, version, game::kAddonMaxArchiveBytes, archive, error))
+        return false;
+    return application_->session()->import_local_addon_package(archive, error);
 }
 
 void Ps4SandboxBootstrap::stop() {
