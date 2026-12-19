@@ -170,7 +170,7 @@ void build_spawn_menu(const game::SandboxCamera& camera,
             for (std::size_t i = 0; i < selected->manifest.version.size() &&
                  used < sizeof(details) - 1; ++i)
                 details[used++] = selected->manifest.version[i];
-            details[used] = '\\0';
+            details[used] = '\0';
             add_text(text, details, text_origin, right, up,
                      -45.0f, -34.0f, 0.55f);
             char description[34] = {};
@@ -195,7 +195,7 @@ void build_spawn_menu(const game::SandboxCamera& camera,
             package_size[size_used++] = ' ';
             package_size[size_used++] = 'K';
             package_size[size_used++] = 'B';
-            package_size[size_used] = '\\0';
+            package_size[size_used] = '\0';
             add_text(text, package_size, text_origin, right, up,
                      -45.0f, -47.0f, 0.48f);
         }
