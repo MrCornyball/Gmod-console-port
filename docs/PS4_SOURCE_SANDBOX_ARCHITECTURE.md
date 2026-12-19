@@ -347,6 +347,18 @@ the previous addon if a crash happened before the replacement was committed. Exi
 and restored if the new directory cannot be committed. The host tests cover first
 install, replacement, invalid paths, and rollback.
 
-This completes the local integrity and storage side of the install pipeline. It does
-not provide a network package source, archive parser, or catalog endpoint; no remote
-download is available until a real trusted HTTPS provider is configured.
+The strict `AddonPackageArchive` parser now defines the package container used by a future
+transport adapter. The format is uncompressed and begins with the eight-byte magic
+`SBOXADD1`, followed by a little-endian 32-bit manifest length, the UTF-8 line-oriented
+manifest described above, a little-endian 32-bit payload count, and then each payload as
+a little-endian 16-bit path length, path bytes, little-endian 32-bit data length, and
+raw data bytes. It enforces the existing 64 KiB manifest, 256-file, 32 MiB per-file,
+and 128 MiB total payload limits; rejects duplicate paths, mismatched sizes, unsupported
+manifest entries, truncation, and trailing bytes. The parser deliberately performs no
+decompression and accepts no executable/native file extensions. Payload hashes are
+still checked by `AddonInstaller` before storage.
+
+Host parser tests and a PS4-target compile step are now part of CI. This completes the
+local package parsing, integrity, and storage layers, but not the network transport:
+there is still no configured trusted HTTPS package source, remote catalog endpoint,
+or community hosting service, so online Workshop downloads are not available yet.
