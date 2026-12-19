@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../engine/bsp/bsp_map_loader.hpp"
 #include "sandbox_runtime.hpp"
 #include "sandbox_world.hpp"
 
