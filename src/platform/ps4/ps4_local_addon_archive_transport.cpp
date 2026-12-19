@@ -43,19 +43,27 @@ bool Ps4LocalAddonArchiveTransport::fetch_archive(
         set_error(error, "could not create local addon package directory");
         return false;
     }
-    struct stat root_info {};
-    if (::lstat(root_.c_str(), &root_info) != 0 ||
-        !S_ISDIR(root_info.st_mode) || S_ISLNK(root_info.st_mode)) {
+    const int root_fd = ::open(root_.c_str(), O_RDONLY
+#ifdef O_DIRECTORY
+                                | O_DIRECTORY
+#endif
+#ifdef O_NOFOLLOW
+                                | O_NOFOLLOW
+#endif
+    );
+    if (root_fd < 0) {
         set_error(error, "local addon package directory is unavailable or unsafe");
         return false;
     }
-    const std::string path = root_ + "/" + addon_id + "-" + version + ".sbox";
-    const int fd = ::open(path.c_str(), O_RDONLY
+    const std::string filename = addon_id + "-" + version + ".sbox";
+    const int fd = ::openat(root_fd, filename.c_str(), O_RDONLY
 #ifdef O_NOFOLLOW
-                          | O_NOFOLLOW
+                            | O_NOFOLLOW
 #endif
     );
-    if (fd < 0) {
+    const int root_close_result = ::close(root_fd);
+    if (fd < 0 || root_close_result != 0) {
+        if (fd >= 0) ::close(fd);
         set_error(error, errno == ENOENT ? "local addon package file was not found"
                                          : "could not open local addon package");
         return false;
