@@ -31,6 +31,10 @@ on:
       - "scripts/build-addon-archive-package-source-ps4.sh"
       - "scripts/test-addon-local-package-importer.sh"
       - "scripts/build-addon-local-package-importer-ps4.sh"
+      - "scripts/test-ps4-local-addon-archive-transport.sh"
+      - "scripts/build-ps4-local-addon-archive-transport.sh"
+      - "src/platform/ps4/ps4_local_addon_archive_transport.*"
+      - "tests/ps4_local_addon_archive_transport_test.cpp"
       - "src/game/addon_local_package_importer.*"
       - "tests/addon_local_package_importer_test.cpp"
       - "src/game/addon_archive_package_source.*"
@@ -148,6 +152,8 @@ jobs:
         run: bash scripts/test-addon-archive-package-source.sh
       - name: Run offline local addon package importer tests
         run: bash scripts/test-addon-local-package-importer.sh
+      - name: Run PS4 local addon archive transport tests
+        run: bash scripts/test-ps4-local-addon-archive-transport.sh
       - name: Run addon discovery service tests
         run: bash scripts/test-addon-discovery-service.sh
       - name: Run remote addon catalog refresh tests
