@@ -14,6 +14,7 @@ c++ -std=c++14 -Wall -Wextra -Werror -I"$ROOT/src" \
   "$ROOT/src/game/addon_discovery_service.cpp" \
   "$ROOT/src/game/addon_catalog_model.cpp" "$ROOT/src/game/addon_catalog_controller.cpp" \
   "$ROOT/src/game/addon_catalog_refresh_service.cpp" \
+  "$ROOT/src/game/addon_registration_api.cpp" "$ROOT/src/game/addon_script_load_service.cpp" \
   "$ROOT/src/game/addon_package_archive.cpp" \
   "$ROOT/src/game/addon_local_package_importer.cpp" \
   "$ROOT/src/game/addon_installer.cpp" "$ROOT/src/game/addon_download_service.cpp" \
