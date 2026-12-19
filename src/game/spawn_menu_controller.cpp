@@ -35,6 +35,10 @@ std::size_t SpawnMenuController::addon_selected_index() const {
     return addon_catalog_ ? addon_catalog_->selected_index() : 0;
 }
 
+std::size_t SpawnMenuController::addon_visible_start(std::size_t visible_count) const {
+    return addon_catalog_ ? addon_catalog_->visible_start(visible_count) : 0;
+}
+
 SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
                                              const SpawnVector3& eye,
                                              const SpawnVector3& forward,
