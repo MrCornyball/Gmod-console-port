@@ -63,7 +63,7 @@ bool validate_addon_manifest(const AddonManifest& manifest,
     }
     if (manifest.name.empty() || manifest.name.size() > 128 ||
         manifest.author.empty() || manifest.author.size() > 96 ||
-        manifest.name.find_first_of("\\r\\n") != std::string::npos ||
+        manifest.name.find_first_of("\r\n") != std::string::npos ||
         manifest.author.find_first_of("\\r\\n") != std::string::npos) {
         set_error(error, "addon name or author is invalid");
         return false;
