@@ -1,5 +1,6 @@
 #include "../src/game/addon_download_service.hpp"
 #include <cassert>
+#include <functional>
 #include <string>
 
 using namespace sandbox::game;
@@ -24,6 +25,7 @@ public:
     bool fetch_ok = true;
     bool tamper = false;
     int calls = 0;
+    std::function<void()> after_fetch;
     bool fetch(const std::string&, const std::string&, AddonManifest& out,
                std::vector<AddonPayload>& payloads, std::string*) override {
         ++calls;
@@ -32,6 +34,7 @@ public:
         if (tamper) out.version = "9.9";
         AddonPayload p; p.path = manifest.files[0].path; p.bytes = "data";
         payloads.push_back(p);
+        if (after_fetch) after_fetch();
         return true;
     }
 };
@@ -77,5 +80,22 @@ int main() {
     assert(!tamper_service.install(tamper_item.manifest.id, &error));
     assert(!tamper_storage.began);
     assert(!tamper_catalog.find(tamper_item.manifest.id)->installed);
+
+    // A catalog refresh during a fetch must not install an obsolete version.
+    AddonCatalogModel changing_catalog(1);
+    AddonCatalogItem changing_item; changing_item.manifest = make_manifest();
+    assert(changing_catalog.add(changing_item));
+    Source changing_source; changing_source.manifest = changing_item.manifest;
+    changing_source.after_fetch = [&changing_catalog, changing_item]() mutable {
+        changing_item.manifest.version = "2.0.0";
+        assert(changing_catalog.upsert_remote(changing_item, nullptr));
+    };
+    Storage changing_storage;
+    AddonInstaller changing_installer(1, verifier, changing_storage);
+    AddonDownloadService changing_service(changing_catalog, changing_source,
+                                          changing_installer);
+    assert(!changing_service.install(changing_item.manifest.id, &error));
+    assert(!changing_storage.began);
+    assert(changing_catalog.find(changing_item.manifest.id)->manifest.version == "2.0.0");
     return 0;
 }
