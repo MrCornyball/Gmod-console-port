@@ -39,12 +39,29 @@ int main() {
 
     const std::string addon = root + "/community.sample";
     assert(::mkdir(addon.c_str(), 0700) == 0);
+    assert(::mkdir((addon + "/lua").c_str(), 0700) == 0);
+    assert(::mkdir((addon + "/lua/autorun").c_str(), 0700) == 0);
+    {
+        std::ofstream payload((addon + "/lua/autorun/test.lua").c_str(),
+                              std::ios::binary);
+        payload << "test";
+    }
     write_manifest(addon, "community.sample");
     assert(source.list_installed(manifests, &error));
     assert(manifests.size() == 1);
     assert(manifests[0].id == "community.sample");
     assert(manifests[0].files.size() == 1);
     assert(manifests[0].files[0].size_bytes == 4);
+
+    // A missing declared payload invalidates the installed addon.
+    assert(::unlink((addon + "/lua/autorun/test.lua").c_str()) == 0);
+    assert(!source.list_installed(manifests, &error));
+    {
+        std::ofstream payload((addon + "/lua/autorun/test.lua").c_str(),
+                              std::ios::binary);
+        payload << "test";
+    }
+    assert(source.list_installed(manifests, &error));
 
     // Symlinked addon folders are ignored rather than followed.
     const std::string link = root + "/community.link";
@@ -63,6 +80,9 @@ int main() {
     ::rmdir(wrong.c_str());
     ::unlink(link.c_str());
     ::unlink((addon + "/addon.manifest").c_str());
+    ::unlink((addon + "/lua/autorun/test.lua").c_str());
+    ::rmdir((addon + "/lua/autorun").c_str());
+    ::rmdir((addon + "/lua").c_str());
     ::rmdir(addon.c_str());
     ::rmdir(root.c_str());
     ::rmdir(base);
