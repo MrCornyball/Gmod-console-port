@@ -33,6 +33,12 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 
 `src/game/spawn_menu_model.*` is the first controller/UI-independent menu model. It filters registry entries by Props, NPCs, Weapons, Tools, or Addons; supports case-insensitive search across names, IDs, and descriptions; and tracks favorites. Host unit tests and PS4-target cross-compilation are wired into CI. This is the menu's data/model layer only: visible UI rendering, controller navigation, persistence of favorites, and actual world spawning are still pending.
 
+### Workshop catalog model groundwork
+
+`src/game/addon_catalog_model.*` adds the data model for a future in-game Workshop-style browser. It accepts validated addon manifests, retains entries that target a different game API so they can be shown as incompatible, computes package size when omitted, and supports case-insensitive search across addon name, ID, author, and description. It tracks favorite, installed, and enabled state; enabling is rejected unless the addon is both installed and API-compatible. Host tests cover duplicate IDs, unsafe manifests, search, compatibility, and state transitions, and CI cross-compiles the model for PS4.
+
+This is catalog state and filtering only. It does not fetch a remote catalog, display screenshots, download or update packages, persist favorites, or provide a visible Workshop screen. Installation still goes through the separate validated addon installer.
+
 ### Addon package validation groundwork
 
 `src/game/addon_manifest.*` now defines a versioned metadata structure and validates addon IDs, numeric semantic versions, game API compatibility, unique safe payload paths, lowercase SHA-256 fields, file-count limits, and package/file size limits. Payload extensions are allow-listed for scripts and content assets; native/executable formats are rejected. This is metadata validation only: archive extraction, actual SHA-256 computation, signature verification, atomic installation, network downloads, and the Workshop service are not implemented yet.
