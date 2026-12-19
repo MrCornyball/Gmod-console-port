@@ -22,6 +22,19 @@ public:
     }
 };
 
+class FakeCatalogSource final : public IAddonCatalogSource {
+public:
+    bool fetch_catalog(std::vector<AddonCatalogItem>& out, std::string*) override {
+        AddonCatalogItem item;
+        item.manifest.id = "remote.session_test";
+        item.manifest.name = "Remote Test";
+        item.manifest.author = "Community";
+        item.manifest.version = "2.0";
+        out.push_back(item);
+        return true;
+    }
+};
+
 class FakeAddonStateStore final : public IAddonStateStore {
 public:
     bool load(std::vector<AddonUserState>& out, std::string*) override {
@@ -50,13 +63,19 @@ int main() {
     FakeSessionPad pad;
     FakeInstalledAddons installed;
     FakeAddonStateStore state_store;
-    SandboxSession session(empty_map, pad, nullptr, &installed, &state_store);
+    FakeCatalogSource catalog_source;
+    SandboxSession session(empty_map, pad, nullptr, &installed, &state_store,
+                           &catalog_source);
     assert(session.ready());
     assert(session.registry().size() == 3);
     assert(session.addon_catalog().find("local.session_test") != nullptr);
     assert(session.addon_catalog().find("local.session_test")->installed);
     assert(session.addon_catalog().find("local.session_test")->enabled);
     assert(session.addon_catalog().find("local.session_test")->favorite);
+    std::string catalog_error;
+    assert(session.refresh_addon_catalog(&catalog_error));
+    assert(catalog_error.empty());
+    assert(session.addon_catalog().find("remote.session_test") != nullptr);
     assert(session.registry().find("props.wood_crate") != nullptr);
     assert(session.registry().find("props.oil_drum") != nullptr);
     assert(session.registry().find("props.chair") != nullptr);
