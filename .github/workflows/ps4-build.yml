@@ -10,6 +10,7 @@ on:
     tags: ["diagnostic-v*"]
     paths:
       - "src/**"
+      - "tools/package-addon.py"
       - "scripts/test-studio-model-loader.sh"
       - "scripts/build-studio-model-loader-ps4.sh"
       - "tests/studio_model_loader_test.cpp"
@@ -146,6 +147,8 @@ jobs:
         run: bash scripts/test-addon-installer.sh
       - name: Run addon download service tests
         run: bash scripts/test-addon-download-service.sh
+      - name: Run addon package builder tests
+        run: python3 tests/test_package_addon.py
       - name: Run addon package archive parser tests
         run: bash scripts/test-addon-package-archive.sh
       - name: Run addon archive package source tests
