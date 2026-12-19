@@ -72,8 +72,31 @@ bool Ps4SandboxBootstrap::start(std::int32_t user_id,
         return false;
     }
     application_ = std::move(candidate);
+    discover_local_packages();
     if (error) error->clear();
     return true;
+}
+
+void Ps4SandboxBootstrap::discover_local_packages() {
+    game::SandboxSession* session = application_ ? application_->session() : nullptr;
+    if (!session) return;
+    std::vector<std::pair<std::string, std::string>> packages;
+    if (!local_addon_packages_.list_archives(packages, nullptr)) return;
+    for (const auto& package : packages) {
+        if (session->addon_catalog().find(package.first)) continue;
+        std::string archive;
+        if (!local_addon_packages_.fetch_archive(package.first, package.second,
+                game::kAddonMaxArchiveBytes, archive, nullptr)) continue;
+        game::AddonManifest manifest;
+        std::vector<game::AddonPayload> payloads;
+        if (!game::AddonPackageArchive::parse(archive, 1, manifest, payloads, nullptr))
+            continue;
+        game::AddonCatalogItem item;
+        item.manifest = std::move(manifest);
+        item.description = "LOCAL PACKAGE";
+        item.package_size_bytes = archive.size();
+        session->addon_catalog().add(std::move(item), nullptr);
+    }
 }
 
 bool Ps4SandboxBootstrap::install_local_addon(
