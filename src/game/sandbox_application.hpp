@@ -19,7 +19,9 @@ public:
                         IAddonCatalogSource* addon_catalog_source = nullptr,
                         IAddonPackageSource* addon_package_source = nullptr,
                         IAddonHashVerifier* addon_hash_verifier = nullptr,
-                        IAddonStorageTransaction* addon_storage = nullptr);
+                        IAddonStorageTransaction* addon_storage = nullptr,
+                        IAddonScriptSource* addon_script_source = nullptr,
+                        IAddonScriptRuntime* addon_script_runtime = nullptr);
 
     bool start(const std::string& map_path, std::string* error = nullptr);
     void stop();
@@ -42,6 +44,8 @@ private:
     IAddonPackageSource* addon_package_source_;
     IAddonHashVerifier* addon_hash_verifier_;
     IAddonStorageTransaction* addon_storage_;
+    IAddonScriptSource* addon_script_source_;
+    IAddonScriptRuntime* addon_script_runtime_;
     bsp::MapLoader loader_;
     bsp::MapAsset map_asset_;
     std::unique_ptr<SandboxSession> session_;
