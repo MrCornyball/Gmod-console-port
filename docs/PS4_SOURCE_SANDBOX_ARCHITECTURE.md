@@ -33,6 +33,12 @@ The first data layer is now implemented in `src/game/sandbox_registry.*`. It sto
 
 `src/game/spawn_menu_model.*` is the first controller/UI-independent menu model. It filters registry entries by Props, NPCs, Weapons, Tools, or Addons; supports case-insensitive search across names, IDs, and descriptions; and tracks favorites. Host unit tests and PS4-target cross-compilation are wired into CI. This is the menu's data/model layer only: visible UI rendering, controller navigation, persistence of favorites, and actual world spawning are still pending.
 
+### Workshop catalog controller groundwork
+
+`src/game/addon_catalog_controller.*` adds controller-friendly selection and actions for catalog entries. Up/down navigation wraps across the current filtered results; favorite toggles the selected entry; enable/disable is permitted only for installed addons that target the supported game API. Button rising-edge handling prevents a held DualShock button from repeating an action every frame. Empty results reset selection safely. Host tests cover navigation, held-button behavior, favorites, incompatible entries, and rejected enable actions; CI cross-compiles the controller for PS4.
+
+The controller is a tested gameplay-layer component but is not yet connected to the PS4 Workshop screen or DualShock mapping. No remote catalog or package download endpoint is implemented yet.
+
 ### Workshop catalog model groundwork
 
 `src/game/addon_catalog_model.*` adds the data model for a future in-game Workshop-style browser. It accepts validated addon manifests, retains entries that target a different game API so they can be shown as incompatible, computes package size when omitted, and supports case-insensitive search across addon name, ID, author, and description. It tracks favorite, installed, and enabled state; enabling is rejected unless the addon is both installed and API-compatible. Host tests cover duplicate IDs, unsafe manifests, search, compatibility, and state transitions, and CI cross-compiles the model for PS4.
