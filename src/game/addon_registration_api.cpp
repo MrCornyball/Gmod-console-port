@@ -55,8 +55,11 @@ bool AddonRegistrationApi::register_prop(const std::string& local_id,
         set_error(error, "prop description must contain 1 to 512 safe characters");
         return false;
     }
-    if (!is_safe_asset_path(relative_model_path)) {
-        set_error(error, "prop model path must be a safe relative asset path");
+    if (!is_safe_asset_path(relative_model_path) ||
+        relative_model_path.compare(0, 7, "models/") != 0 ||
+        relative_model_path.size() < 11 ||
+        relative_model_path.compare(relative_model_path.size() - 4, 4, ".mdl") != 0) {
+        set_error(error, "prop model path must be a safe models/*.mdl relative path");
         return false;
     }
     if (registered_ids_.size() + staged_.size() >= kMaxPropsPerAddon) {
