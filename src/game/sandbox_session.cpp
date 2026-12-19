@@ -7,7 +7,7 @@ namespace sandbox { namespace game {
 
 SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                                bsp::IFileSource* model_files,
-                               IInstalledAddonSource* installed_addons)
+                               IInstalledAddonSource* installed_addons,\n                               IAddonStateStore* addon_state_store)
     : player_collision_(map), prop_collision_(map), world_(&prop_collision_),
       spawn_service_(registry_, world_), spawn_menu_model_(registry_),
       addon_catalog_(1), addon_catalog_controller_(addon_catalog_),
@@ -16,7 +16,7 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
       game_loop_(player_controller_, player_collision_, world_, spawn_menu_,
                  physics_gun_controller_),
       camera_controller_(), input_adapter_(camera_controller_),
-      runtime_(pad, input_adapter_, game_loop_) {
+      runtime_(pad, input_adapter_, game_loop_),\n      addon_state_store_(addon_state_store) {
     ready_ = register_builtin_props();
     if (ready_ && installed_addons) {
         AddonDiscoveryService discovery(addon_catalog_, *installed_addons);
