@@ -18,6 +18,8 @@ int main() {
     assert(!api.register_prop("crate", "Duplicate", "models/crate.mdl", "duplicate", &error));
     assert(!api.register_prop("../escape", "Bad", "models/bad.mdl", "bad", &error));
     assert(!api.register_prop("badpath", "Bad", "../../outside.mdl", "bad", &error));
+    assert(!api.register_prop("wrongdir", "Bad", "materials/bad.mdl", "bad", &error));
+    assert(!api.register_prop("wrongext", "Bad", "models/bad.vtf", "bad", &error));
     assert(!api.register_prop("nul", std::string("Bad") + static_cast<char>(10) + "Name", "models/a.mdl",
                               "bad text", &error));
 
