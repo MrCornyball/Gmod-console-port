@@ -26,6 +26,7 @@ struct SpawnMenuUpdate {
     bool favorite_changed = false;
     bool addon_enabled_changed = false;
     bool addon_import_requested = false;
+    bool addon_import_requested = false;
     bool spawn_succeeded = false;
     SpawnedEntityHandle spawned_handle = 0;
 };
@@ -65,6 +66,7 @@ private:
     bool previous_confirm_ = false;
     bool previous_cancel_ = false;
     bool previous_favorite_ = false;
+    bool previous_import_ = false;
 };
 
 } }
