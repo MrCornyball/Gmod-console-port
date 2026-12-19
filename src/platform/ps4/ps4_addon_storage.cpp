@@ -147,29 +147,62 @@ bool Ps4AddonStorageTransaction::write_file(const std::string& relative_path,
                                              const std::string& bytes) {
     if (!active_ || !valid_relative_path(relative_path) || bytes.empty())
         return false;
-    std::string current = staging_;
+    int directory_fd = ::open(staging_.c_str(), O_RDONLY
+#ifdef O_DIRECTORY
+                              | O_DIRECTORY
+#endif
+#ifdef O_NOFOLLOW
+                              | O_NOFOLLOW
+#endif
+    );
+    if (directory_fd < 0) return false;
+
     std::size_t start = 0;
     for (;;) {
         const std::size_t slash = relative_path.find('/', start);
-        const std::size_t end = slash == std::string::npos ? relative_path.size() : slash;
+        const std::size_t end = slash == std::string::npos
+            ? relative_path.size() : slash;
         const std::string component = relative_path.substr(start, end - start);
-        current += "/" + component;
         if (slash == std::string::npos) {
-            const int fd = ::open(current.c_str(), O_WRONLY | O_CREAT | O_EXCL
+            const int file_fd = ::openat(directory_fd, component.c_str(),
+                                         O_WRONLY | O_CREAT | O_EXCL
 #ifdef O_NOFOLLOW
-                                  | O_NOFOLLOW
+                                         | O_NOFOLLOW
 #endif
-                                  , 0600);
-            if (fd < 0) return false;
-            const bool ok = write_all(fd, bytes) && ::fsync(fd) == 0;
-            const int close_result = ::close(fd);
+                                         , 0600);
+            if (file_fd < 0) {
+                ::close(directory_fd);
+                return false;
+            }
+            const bool ok = write_all(file_fd, bytes) && ::fsync(file_fd) == 0;
+            const int close_result = ::close(file_fd);
+            ::close(directory_fd);
             if (!ok || close_result != 0) {
-                ::unlink(current.c_str());
+                // The file is only reachable inside the private staging tree.
                 return false;
             }
             return true;
         }
-        if (!ensure_directory(current)) return false;
+
+        if (::mkdirat(directory_fd, component.c_str(), 0700) != 0 &&
+            errno != EEXIST) {
+            ::close(directory_fd);
+            return false;
+        }
+        int next_fd = ::openat(directory_fd, component.c_str(), O_RDONLY
+#ifdef O_DIRECTORY
+                               | O_DIRECTORY
+#endif
+#ifdef O_NOFOLLOW
+                               | O_NOFOLLOW
+#endif
+        );
+        if (next_fd < 0) {
+            ::close(directory_fd);
+            return false;
+        }
+        ::close(directory_fd);
+        directory_fd = next_fd;
         start = slash + 1;
     }
 }
