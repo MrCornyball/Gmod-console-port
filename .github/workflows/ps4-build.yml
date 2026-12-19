@@ -27,6 +27,10 @@ on:
       - "scripts/test-addon-download-service.sh"
       - "scripts/test-addon-package-archive.sh"
       - "scripts/build-addon-package-archive-ps4.sh"
+      - "scripts/test-addon-archive-package-source.sh"
+      - "scripts/build-addon-archive-package-source-ps4.sh"
+      - "src/game/addon_archive_package_source.*"
+      - "tests/addon_archive_package_source_test.cpp"
       - "src/game/addon_package_archive.*"
       - "tests/addon_package_archive_test.cpp"
       - "scripts/test-addon-discovery-service.sh"
@@ -136,6 +140,8 @@ jobs:
         run: bash scripts/test-addon-download-service.sh
       - name: Run addon package archive parser tests
         run: bash scripts/test-addon-package-archive.sh
+      - name: Run addon archive package source tests
+        run: bash scripts/test-addon-archive-package-source.sh
       - name: Run addon discovery service tests
         run: bash scripts/test-addon-discovery-service.sh
       - name: Run remote addon catalog refresh tests
@@ -211,6 +217,8 @@ jobs:
         run: bash scripts/build-addon-download-service-ps4.sh
       - name: Compile addon package archive parser for PS4
         run: bash scripts/build-addon-package-archive-ps4.sh
+      - name: Compile addon archive package source for PS4
+        run: bash scripts/build-addon-archive-package-source-ps4.sh
       - name: Compile addon discovery service for PS4
         run: bash scripts/build-addon-discovery-service-ps4.sh
       - name: Compile remote addon catalog refresh service for PS4
