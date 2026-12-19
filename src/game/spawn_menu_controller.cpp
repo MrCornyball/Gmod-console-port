@@ -65,7 +65,21 @@ SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
         change_category(previous_category ? -1 : 1);
         result.category_changed = true;
         result.selection_changed = true;
-    } else if (up || down) {
+    }
+
+    if (model_.category() == SpawnCategory::Addons && addon_catalog_) {
+        AddonCatalogInput addon_input;
+        addon_input.up = up;
+        addon_input.down = down;
+        addon_input.favorite = favorite;
+        addon_input.toggle_enabled = confirm;
+        const AddonCatalogUpdate addon_update = addon_catalog_->update(addon_input);
+        result.selection_changed = result.selection_changed || addon_update.selection_changed;
+        result.favorite_changed = addon_update.favorite_changed;
+        return result;
+    }
+
+    if (!previous_category && !next_category && (up || down)) {
         const std::size_t count = model_.result_count();
         if (count) {
             if (down) selected_index_ = (selected_index_ + 1) % count;
