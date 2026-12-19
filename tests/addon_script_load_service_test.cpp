@@ -26,6 +26,8 @@ class FakeRuntime : public IAddonScriptRuntime {
 public:
     bool fail = false;
     std::size_t calls = 0;
+    std::size_t finishes = 0;
+    void finish_addon(const std::string&) override { ++finishes; }
     bool execute(const std::string&, const std::string&,
                  const std::string& source, AddonRegistrationApi& api,
                  std::string* error) override {
@@ -75,6 +77,7 @@ int main() {
     assert(result.props_registered == 1);
     assert(registry.find("community.props.crate"));
     assert(!registry.find("community.disabled.crate"));
+    assert(runtime.finishes == 1);
 
     AddonCatalogModel failing_catalog(1);
     assert(failing_catalog.add(make_addon("community.fail", true, "lua/autorun/fail.lua"), &error));
@@ -88,6 +91,7 @@ int main() {
     assert(!failing_service.load_enabled(result, &error));
     assert(!failing_registry.find("community.fail.partial"));
     assert(failing_registry.size() == 0);
+    assert(failing_runtime.finishes == 1);
 
     return 0;
 }
