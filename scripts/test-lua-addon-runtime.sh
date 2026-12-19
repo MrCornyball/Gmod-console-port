@@ -28,6 +28,7 @@ done
   "$ROOT/src/game/sandbox_registry.cpp" \
   "$ROOT/src/game/addon_registration_api.cpp" \
   "$ROOT/src/game/addon_catalog_model.cpp" \
+  "$ROOT/src/game/addon_manifest.cpp" \
   "$ROOT/src/game/addon_script_load_service.cpp" \
   "$ROOT/src/game/lua_addon_script_runtime.cpp" \
   "$ROOT/src/game/spawn_service.cpp" \
