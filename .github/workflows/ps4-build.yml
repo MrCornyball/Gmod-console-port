@@ -10,6 +10,9 @@ on:
     tags: ["diagnostic-v*"]
     paths:
       - "src/**"
+      - "scripts/test-studio-model-loader.sh"
+      - "scripts/build-studio-model-loader-ps4.sh"
+      - "tests/studio_model_loader_test.cpp"
       - "scripts/test-ps4-shader-table.sh"
       - "scripts/generate-ps4-shader-table.py"
       - "scripts/test-sandbox-registry.sh"
@@ -93,6 +96,8 @@ jobs:
         run: bash scripts/test-bsp-reader.sh
       - name: Run BSP map loader tests
         run: bash scripts/test-bsp-map-loader.sh
+      - name: Run Source studio model loader tests
+        run: bash scripts/test-studio-model-loader.sh
       - name: Run player controller unit tests
         run: bash scripts/test-player-controller.sh
       - name: Run sandbox registry unit tests
@@ -150,6 +155,8 @@ jobs:
         run: bash scripts/build-bsp-reader-ps4.sh
       - name: Compile BSP map loader and PS4 file source
         run: bash scripts/build-bsp-map-loader-ps4.sh
+      - name: Compile Source studio model metadata loader for PS4
+        run: bash scripts/build-studio-model-loader-ps4.sh
       - name: Compile player controller for PS4
         run: bash scripts/build-player-controller-ps4.sh
       - name: Compile sandbox registry for PS4
@@ -206,6 +213,12 @@ jobs:
         run: bash scripts/build-sourcesdk-mathlib-ps4.sh
       - name: Compile portable Source SDK tier1 for PS4
         run: bash scripts/build-sourcesdk-tier1-ps4.sh
+      - name: Upload PS4 Source studio model loader archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: StudioModelLoader-PS4
+          path: ${{ runner.temp }}/studio-model-loader-ps4/libstudio_model_loader_ps4.a
+          if-no-files-found: error
       - name: Upload PS4 BSP map loader archive
         uses: actions/upload-artifact@v4
         with:
