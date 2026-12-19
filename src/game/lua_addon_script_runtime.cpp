@@ -7,6 +7,7 @@ extern "C" {
 }
 
 #include <cstdlib>
+#include <cstring>
 #include <new>
 
 namespace sandbox { namespace game {
@@ -32,11 +33,14 @@ void* bounded_allocator(void* userdata, void* pointer,
         }
         return nullptr;
     }
+
     const std::size_t accounted_old = pointer ? old_size : 0;
+    const std::size_t accounted_used =
+        allocator->used > allocator->limit ? allocator->limit : allocator->used;
     if (new_size > accounted_old &&
-        new_size - accounted_old > allocator->limit -
-            (allocator->used > allocator->limit ? allocator->limit : allocator->used))
+        new_size - accounted_old > allocator->limit - accounted_used)
         return nullptr;
+
     void* resized = std::realloc(pointer, new_size);
     if (!resized) return nullptr;
     if (new_size >= accounted_old)
@@ -62,14 +66,29 @@ int register_prop(lua_State* state) {
     LuaRuntimeContext* context = static_cast<LuaRuntimeContext*>(
         lua_touserdata(state, lua_upvalueindex(1)));
     AddonRegistrationApi* api = context ? context->api : nullptr;
-    if (!api) return luaL_error(state, "sandbox registration API is outside its script load");
+    if (!api)
+        return luaL_error(state, "sandbox registration API is outside its script load");
+
     const char* id = luaL_checkstring(state, 1);
     const char* name = luaL_checkstring(state, 2);
     const char* model = luaL_checkstring(state, 3);
     const char* description = luaL_optstring(state, 4, "Addon prop");
-    std::string error;
-    if (!api->register_prop(id, name, model, description, &error))
-        return luaL_error(state, "%s", error.c_str());
+
+    bool registered = false;
+    char error_message[512] = {};
+    {
+        std::string error;
+        registered = api->register_prop(id, name, model, description, &error);
+        if (!registered) {
+            const std::size_t count = error.size() < sizeof(error_message) - 1
+                ? error.size() : sizeof(error_message) - 1;
+            if (count) std::memcpy(error_message, error.data(), count);
+        }
+    }
+    if (!registered)
+        return luaL_error(state, "%s", error_message[0]
+            ? error_message : "prop registration failed");
+
     lua_pushboolean(state, 1);
     return 1;
 }
@@ -91,8 +110,6 @@ void open_safe_libraries(lua_State* state) {
     luaL_requiref(state, LUA_UTF8LIBNAME, luaopen_utf8, 1);
     lua_pop(state, 1);
 
-    // No filesystem, OS, package loader, bytecode loader, debug API, or
-    // unrestricted metatable mutation is exposed to addon code.
     const char* blocked[] = {
         "dofile", "loadfile", "load", "collectgarbage", "rawset",
         "setmetatable", "getmetatable", "print", "warn", nullptr
@@ -141,38 +158,56 @@ bool LuaAddonScriptRuntime::execute(const std::string& addon_id,
 
     auto found = vms_.find(addon_id);
     if (found == vms_.end()) {
+        if (vms_.size() >= kMaxAddonVms) {
+            if (error) *error = "maximum number of active addon Lua VMs reached";
+            return false;
+        }
         std::unique_ptr<Vm> created(new (std::nothrow) Vm());
         if (!created || !created->state) {
             if (error) *error = "could not create bounded Lua VM";
             return false;
         }
-        if (vms_.size() >= 8) {\n            if (error) *error = "maximum number of active addon Lua VMs reached";\n            return false;\n        }\n        found = vms_.insert(std::make_pair(addon_id, std::move(created))).first;
+        found = vms_.insert(std::make_pair(addon_id, std::move(created))).first;
     }
 
     Vm& vm = *found->second;
-    vm.allocator.instructions_left = kInstructionLimit;\n    vm.context.api = &api;
+    vm.allocator.instructions_left = kInstructionLimit;
+    vm.context.api = &api;
     lua_State* state = vm.state;
     lua_settop(state, 0);
 
     lua_newtable(state);
-    lua_pushlightuserdata(state, &api);
+    lua_pushlightuserdata(state, &vm.context);
     lua_pushcclosure(state, register_prop, 1);
     lua_setfield(state, -2, "register_prop");
     lua_setglobal(state, "sandbox");
 
     const std::string chunk_name = addon_id + ":" + script_path;
-    if (luaL_loadbufferx(state, source.data(), source.size(),
-                         chunk_name.c_str(), "t") != LUA_OK) {
+    const int load_status = luaL_loadbufferx(
+        state, source.data(), source.size(), chunk_name.c_str(), "t");
+    if (load_status != LUA_OK) {
         if (error) {
             const char* message = lua_tostring(state, -1);
             *error = message ? message : "Lua source compilation failed";
         }
-        lua_settop(state, 0);\n        vm.context.api = nullptr;\n        return false;\n    }\n    if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
+        lua_settop(state, 0);
+        vm.context.api = nullptr;
+        return false;
+    }
+
+    if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
         if (error) {
             const char* message = lua_tostring(state, -1);
             *error = message ? message : "Lua addon script failed";
         }
-        lua_settop(state, 0);\n        vm.context.api = nullptr;\n        return false;\n    }\n    lua_settop(state, 0);\n    vm.context.api = nullptr;\n    return true;
+        lua_settop(state, 0);
+        vm.context.api = nullptr;
+        return false;
+    }
+
+    lua_settop(state, 0);
+    vm.context.api = nullptr;
+    return true;
 }
 
 } } // namespace sandbox::game
