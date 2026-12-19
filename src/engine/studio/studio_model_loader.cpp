@@ -417,7 +417,8 @@ bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
         std::uint32_t model_count=0, model_offset=0;
         if (!read_u32(bytes,bp_record,model_count) ||
             !read_u32(bytes,bp_record+4,model_offset) ||
-            model_count != asset.body_parts[bp].model_count || model_count > 256) {
+            model_count != asset.body_parts[bp].model_count ||
+            asset.body_parts[bp].models.size() != model_count || model_count > 256) {
             set_error(error, "Source VTX body-part model count mismatch");
             return false;
         }
