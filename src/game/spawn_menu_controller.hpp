@@ -23,6 +23,7 @@ struct SpawnMenuUpdate {
     bool selection_changed = false;
     bool category_changed = false;
     bool favorite_changed = false;
+    bool addon_enabled_changed = false;
     bool spawn_succeeded = false;
     SpawnedEntityHandle spawned_handle = 0;
 };
