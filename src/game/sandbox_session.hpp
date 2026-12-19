@@ -5,6 +5,7 @@
 #include "addon_catalog_controller.hpp"
 #include "addon_discovery_service.hpp"
 #include "addon_state_store.hpp"
+#include "addon_catalog_refresh_service.hpp"
 #include "sandbox_world.hpp"
 #include "../engine/studio/studio_model_loader.hpp"
 
@@ -19,11 +20,13 @@ public:
     SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                    bsp::IFileSource* model_files = nullptr,
                    IInstalledAddonSource* installed_addons = nullptr,
-                   IAddonStateStore* addon_state_store = nullptr);
+                   IAddonStateStore* addon_state_store = nullptr,
+                   IAddonCatalogSource* addon_catalog_source = nullptr);
 
     bool tick(float frame_seconds, SandboxFrameResult& result,
               SandboxCamera& camera);
     bool ready() const { return ready_; }
+    bool refresh_addon_catalog(std::string* error = nullptr);
 
     PlayerState& player() { return player_; }
     const PlayerState& player() const { return player_; }
@@ -61,6 +64,7 @@ private:
     PlayerState player_;
     std::vector<studio::StudioModelAsset> model_assets_;
     IAddonStateStore* addon_state_store_ = nullptr;
+    IAddonCatalogSource* addon_catalog_source_ = nullptr;
     bool ready_ = false;
 };
 
