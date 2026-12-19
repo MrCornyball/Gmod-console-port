@@ -36,8 +36,11 @@ public:
     std::string bytes;
     bool succeeds = true;
     int calls = 0;
+    std::size_t requested_limit = 0;
     bool fetch_archive(const std::string&, const std::string&,
+                       std::size_t max_response_bytes,
                        std::string& out, std::string* error) override {
+        requested_limit = max_response_bytes;
         ++calls;
         if (!succeeds) {
             if (error) *error = "offline";
@@ -56,6 +59,7 @@ int main() {
     std::string error;
     assert(source.fetch("community.props", "1.0.0", manifest, payloads, &error));
     assert(transport.calls == 1);
+    assert(transport.requested_limit == kAddonMaxArchiveBytes);
     assert(manifest.id == "community.props" && manifest.version == "1.0.0");
     assert(payloads.size() == 1 && payloads[0].bytes == "data");
 
