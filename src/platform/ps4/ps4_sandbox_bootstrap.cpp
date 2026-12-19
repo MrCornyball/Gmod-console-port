@@ -62,7 +62,8 @@ bool Ps4SandboxBootstrap::start(std::int32_t user_id,
 
     std::unique_ptr<game::SandboxApplication> candidate(
         new game::SandboxApplication(files_, pad_, &installed_addons_,
-                                      &addon_state_store_, nullptr, nullptr,\n                                      &addon_hash_verifier_, &addon_storage_));
+                                      &addon_state_store_, nullptr, nullptr,
+                                      &addon_hash_verifier_, &addon_storage_));
     if (!candidate->start(map_path, error)) {
         candidate->stop();
         pad_.close();
