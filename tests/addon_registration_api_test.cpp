@@ -18,7 +18,7 @@ int main() {
     assert(!api.register_prop("crate", "Duplicate", "models/crate.mdl", "duplicate", &error));
     assert(!api.register_prop("../escape", "Bad", "models/bad.mdl", "bad", &error));
     assert(!api.register_prop("badpath", "Bad", "../../outside.mdl", "bad", &error));
-    assert(!api.register_prop("nul", std::string("Bad\\nName"), "models/a.mdl",
+    assert(!api.register_prop("nul", std::string("Bad") + static_cast<char>(10) + "Name", "models/a.mdl",
                               "bad text", &error));
 
     // A second addon transaction may stage the same ID, but its commit must
