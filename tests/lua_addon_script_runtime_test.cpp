@@ -13,7 +13,8 @@ int main() {
 
     const std::string first =
         "assert(os == nil and io == nil and package == nil and debug == nil)\n"
-        "assert(load == nil and dofile == nil and loadfile == nil)\n"\n        "assert(pcall == nil and xpcall == nil)\n"
+        "assert(load == nil and dofile == nil and loadfile == nil)\n"\n"
+        "assert(pcall == nil and xpcall == nil)\n"
         "saved_register = sandbox.register_prop\n"
         "sandbox.register_prop('crate', 'Wooden Crate', 'models/crate.mdl', 'A test prop')";
     assert(runtime.execute("sample.addon", "lua/autorun/first.lua",
