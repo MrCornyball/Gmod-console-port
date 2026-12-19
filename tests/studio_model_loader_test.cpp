@@ -24,7 +24,7 @@ static void putfloat(std::vector<std::uint8_t>& b, std::size_t p, float v) {
     put32(b, p, bits);
 }
 static std::vector<std::uint8_t> make_mdl() {
-    std::vector<std::uint8_t> b(280, 0);
+    std::vector<std::uint8_t> b(560, 0);
     std::memcpy(b.data(), "IDST", 4);
     put32(b, 4, 48);
     put32(b, 8, 0x12345678u);
@@ -34,9 +34,16 @@ static std::vector<std::uint8_t> make_mdl() {
     putfloat(b, 116, 16); putfloat(b, 120, 16); putfloat(b, 124, 16);
     put32(b, 232, 1);  // one body part
     put32(b, 236, 240); // body-part table follows the 240-byte header
-    put32(b, 240, 16); // body-part name is relative to this record
-    put32(b, 244, 1);  // one model in the body part
-    std::memcpy(b.data() + 256, "crate_body", 11);
+    put32(b, 240, 308); // body-part name at byte 548
+    put32(b, 244, 1);   // one model in the body part
+    put32(b, 252, 40);  // model table is relative to the body-part record
+    std::memcpy(b.data() + 280, "crate_model", 12);
+    put32(b, 352, 1);   // one mesh in the model
+    put32(b, 356, 148); // mesh table is relative to the model record
+    put32(b, 360, 3);   // model vertex count
+    put32(b, 436, 3);   // mesh vertex count
+    put32(b, 440, 0);   // mesh vertex offset within model
+    std::memcpy(b.data() + 548, "crate_body", 11);
     return b;
 }
 
@@ -114,6 +121,12 @@ int main() {
     assert(asset.body_parts.size() == 1);
     assert(asset.body_parts[0].name == "crate_body");
     assert(asset.body_parts[0].model_count == 1);
+    assert(asset.body_parts[0].models.size() == 1);
+    assert(asset.body_parts[0].models[0].name == "crate_model");
+    assert(asset.body_parts[0].models[0].vertex_count == 3);
+    assert(asset.body_parts[0].models[0].meshes.size() == 1);
+    assert(asset.body_parts[0].models[0].meshes[0].vertex_count == 3);
+    assert(asset.body_parts[0].models[0].meshes[0].vertex_offset == 0);
     assert(loader.load_vertex_data(files, asset, &error));
     assert(asset.vertices.size() == 1);
     assert(asset.vertices[0].position.x == 1.0f);
