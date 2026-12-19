@@ -18,6 +18,11 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
       camera_controller_(), input_adapter_(camera_controller_),
       runtime_(pad, input_adapter_, game_loop_) {
     ready_ = register_builtin_props();
+    if (ready_ && installed_addons) {
+        AddonDiscoveryService discovery(addon_catalog_, *installed_addons);
+        // Addon storage problems must not prevent offline sandbox startup.
+        discovery.refresh(nullptr);
+    }
     choose_map_spawn(map);
     // Load optional MDL metadata when the platform content source contains
     // the model files. Missing assets keep the conservative proxy bounds.
