@@ -122,21 +122,55 @@ void build_spawn_menu(const game::SandboxCamera& camera,
     add_text(text, "SPAWN MENU", text_origin, right, up, -46.0f, 42.0f, 1.35f);
     add_text(text, category_label(model.category()), text_origin, right, up,
              -46.0f, 29.0f, 1.25f);
-    const std::size_t count = std::min<std::size_t>(model.result_count(), 5);
-    for (std::size_t i = 0; i < count; ++i) {
-        const float top = 20.0f - static_cast<float>(i) * 15.0f;
-        const game::SpawnableDefinition* item = model.result_at(i);
-        if (!item) continue;
-        if (i == controller.selected_index())
-            add_panel_quad(selection, selection_origin, right, up,
-                           -49.0f, top - 11.0f, 49.0f, top + 2.0f);
-        char label[48] = {};
-        std::size_t n = std::min<std::size_t>(item->name.size(), sizeof(label)-1);
-        for (std::size_t j = 0; j < n; ++j) label[j] = item->name[j];
-        add_text(text, label, text_origin, right, up, -45.0f, top - 8.0f, 1.0f);
+    if (model.category() == game::SpawnCategory::Addons) {
+        add_text(text, "WORKSHOP BROWSER", text_origin, right, up,
+                 -46.0f, 17.0f, 1.0f);
+        const game::AddonCatalogModel& catalog = session.addon_catalog();
+        const std::size_t count = std::min<std::size_t>(catalog.result_count(), 4);
+        if (count == 0) {
+            add_text(text, "NO CATALOG ENTRIES", text_origin, right, up,
+                     -45.0f, 0.0f, 0.9f);
+            add_text(text, "OFFLINE OR EMPTY", text_origin, right, up,
+                     -45.0f, -12.0f, 0.9f);
+        }
+        for (std::size_t i = 0; i < count; ++i) {
+            const float top = 3.0f - static_cast<float>(i) * 16.0f;
+            const game::AddonCatalogItem* item = catalog.result_at(i);
+            if (!item) continue;
+            if (i == controller.addon_selected_index())
+                add_panel_quad(selection, selection_origin, right, up,
+                               -49.0f, top - 13.0f, 49.0f, top + 2.0f);
+            char label[40] = {};
+            const std::size_t n = std::min<std::size_t>(item->manifest.name.size(),
+                                                        sizeof(label) - 1);
+            for (std::size_t j = 0; j < n; ++j) label[j] = item->manifest.name[j];
+            add_text(text, label, text_origin, right, up, -45.0f, top - 5.0f, 0.9f);
+            const char* state = !item->compatible ? "API MISMATCH" :
+                (item->installed ? (item->enabled ? "ENABLED" : "INSTALLED") :
+                                   "NOT INSTALLED");
+            add_text(text, state, text_origin, right, up, 14.0f, top - 5.0f, 0.65f);
+        }
+        add_text(text, "CROSS ENABLE DISABLE", text_origin, right, up,
+                 -46.0f, -43.0f, 0.7f);
+        add_text(text, "TRIANGLE FAVORITE", text_origin, right, up,
+                 -46.0f, -50.0f, 0.7f);
+    } else {
+        const std::size_t count = std::min<std::size_t>(model.result_count(), 5);
+        for (std::size_t i = 0; i < count; ++i) {
+            const float top = 20.0f - static_cast<float>(i) * 15.0f;
+            const game::SpawnableDefinition* item = model.result_at(i);
+            if (!item) continue;
+            if (i == controller.selected_index())
+                add_panel_quad(selection, selection_origin, right, up,
+                               -49.0f, top - 11.0f, 49.0f, top + 2.0f);
+            char label[48] = {};
+            std::size_t n = std::min<std::size_t>(item->name.size(), sizeof(label)-1);
+            for (std::size_t j = 0; j < n; ++j) label[j] = item->name[j];
+            add_text(text, label, text_origin, right, up, -45.0f, top - 8.0f, 1.0f);
+        }
+        add_text(text, "UP DOWN SELECT", text_origin, right, up, -46.0f, -43.0f, 0.85f);
+        add_text(text, "L1 R1 CATEGORY", text_origin, right, up, -46.0f, -50.0f, 0.85f);
     }
-    add_text(text, "UP DOWN SELECT", text_origin, right, up, -46.0f, -43.0f, 0.85f);
-    add_text(text, "L1 R1 CATEGORY", text_origin, right, up, -46.0f, -50.0f, 0.85f);
 }
 
 } // namespace
