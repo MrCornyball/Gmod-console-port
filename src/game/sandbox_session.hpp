@@ -16,7 +16,8 @@ namespace sandbox { namespace game {
 class SandboxSession {
 public:
     SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
-                   bsp::IFileSource* model_files = nullptr,\n                   IInstalledAddonSource* installed_addons = nullptr);
+                   bsp::IFileSource* model_files = nullptr,
+                   IInstalledAddonSource* installed_addons = nullptr);
 
     bool tick(float frame_seconds, SandboxFrameResult& result,
               SandboxCamera& camera);
