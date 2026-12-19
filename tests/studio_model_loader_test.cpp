@@ -57,7 +57,7 @@ static std::vector<std::uint8_t> make_vvd() {
     put32(b, 48, 0); put32(b, 52, 0); put32(b, 56, 64);
     for (std::size_t i = 0; i < vertex_count; ++i) {
         const std::size_t p = 64 + i * 48;
-        putfloat(b, p + 0, static_cast<float>(i));
+        putfloat(b, p + 0, static_cast<float>(i + 1));
         putfloat(b, p + 4, 2.0f); putfloat(b, p + 8, 3.0f);
         putfloat(b, p + 12, 0.0f); putfloat(b, p + 16, 0.0f);
         putfloat(b, p + 20, 1.0f);
