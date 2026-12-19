@@ -61,11 +61,12 @@ bool Ps4LocalAddonArchiveTransport::fetch_archive(
                             | O_NOFOLLOW
 #endif
     );
+    const int file_open_error = fd < 0 ? errno : 0;
     const int root_close_result = ::close(root_fd);
     if (fd < 0 || root_close_result != 0) {
         if (fd >= 0) ::close(fd);
-        set_error(error, errno == ENOENT ? "local addon package file was not found"
-                                         : "could not open local addon package");
+        set_error(error, file_open_error == ENOENT ? "local addon package file was not found"
+                                                   : "could not open local addon package");
         return false;
     }
     struct stat info {};
