@@ -98,6 +98,35 @@ void remove_global(lua_State* state, const char* name) {
     lua_setglobal(state, name);
 }
 
+struct LuaScriptRequest {
+    const char* source = nullptr;
+    std::size_t source_size = 0;
+    const char* chunk_name = nullptr;
+};
+
+int protected_execute(lua_State* state) {
+    LuaRuntimeContext* context = static_cast<LuaRuntimeContext*>(
+        lua_touserdata(state, lua_upvalueindex(1)));
+    const LuaScriptRequest* request = static_cast<const LuaScriptRequest*>(
+        lua_touserdata(state, 1));
+    if (!context || !context->api || !request || !request->source ||
+        !request->chunk_name)
+        return luaL_error(state, "invalid addon script execution context");
+
+    lua_newtable(state);
+    lua_pushlightuserdata(state, context);
+    lua_pushcclosure(state, register_prop, 1);
+    lua_setfield(state, -2, "register_prop");
+    lua_setglobal(state, "sandbox");
+
+    if (luaL_loadbufferx(state, request->source, request->source_size,
+                         request->chunk_name, "t") != LUA_OK)
+        return lua_error(state);
+    if (lua_pcall(state, 0, 0, 0) != LUA_OK)
+        return lua_error(state);
+    return 0;
+}
+
 void open_safe_libraries(lua_State* state) {
     luaL_requiref(state, LUA_GNAME, luaopen_base, 1);
     lua_pop(state, 1);
@@ -130,10 +159,14 @@ struct LuaAddonScriptRuntime::Vm {
     LuaAllocator allocator;
     LuaRuntimeContext context;
     lua_State* state = nullptr;
+    int execute_reference = LUA_NOREF;
 
     Vm() : state(lua_newstate(bounded_allocator, &allocator)) {
         if (!state) return;
         open_safe_libraries(state);
+        lua_pushlightuserdata(state, &context);
+        lua_pushcclosure(state, protected_execute, 1);
+        execute_reference = luaL_ref(state, LUA_REGISTRYINDEX);
         lua_sethook(state, instruction_hook, LUA_MASKCOUNT, 1000);
     }
 
@@ -183,26 +216,13 @@ bool LuaAddonScriptRuntime::execute(const std::string& addon_id,
     lua_State* state = vm.state;
     lua_settop(state, 0);
 
-    lua_newtable(state);
-    lua_pushlightuserdata(state, &vm.context);
-    lua_pushcclosure(state, register_prop, 1);
-    lua_setfield(state, -2, "register_prop");
-    lua_setglobal(state, "sandbox");
-
     const std::string chunk_name = addon_id + ":" + script_path;
-    const int load_status = luaL_loadbufferx(
-        state, source.data(), source.size(), chunk_name.c_str(), "t");
-    if (load_status != LUA_OK) {
-        if (error) {
-            const char* message = lua_tostring(state, -1);
-            *error = message ? message : "Lua source compilation failed";
-        }
-        lua_settop(state, 0);
-        vm.context.api = nullptr;
-        return false;
-    }
-
-    if (lua_pcall(state, 0, 0, 0) != LUA_OK) {
+    const LuaScriptRequest request = {
+        source.data(), source.size(), chunk_name.c_str()
+    };
+    lua_rawgeti(state, LUA_REGISTRYINDEX, vm.execute_reference);
+    lua_pushlightuserdata(state, const_cast<LuaScriptRequest*>(&request));
+    if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
         if (error) {
             const char* message = lua_tostring(state, -1);
             *error = message ? message : "Lua addon script failed";
