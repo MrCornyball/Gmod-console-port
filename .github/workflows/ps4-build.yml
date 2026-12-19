@@ -26,6 +26,8 @@ on:
       - "scripts/test-addon-installer.sh"
       - "scripts/test-addon-download-service.sh"
       - "scripts/test-addon-discovery-service.sh"
+      - "scripts/test-addon-catalog-refresh-service.sh"
+      - "scripts/build-addon-catalog-refresh-service-ps4.sh"
       - "scripts/test-ps4-installed-addon-source.sh"
       - "scripts/test-ps4-addon-state-store.sh"
       - "scripts/build-ps4-addon-state-store.sh"
@@ -122,6 +124,8 @@ jobs:
         run: bash scripts/test-addon-download-service.sh
       - name: Run addon discovery service tests
         run: bash scripts/test-addon-discovery-service.sh
+      - name: Run remote addon catalog refresh tests
+        run: bash scripts/test-addon-catalog-refresh-service.sh
       - name: Run PS4 installed-addon filesystem scanner tests
         run: bash scripts/test-ps4-installed-addon-source.sh
       - name: Run PS4 addon state persistence tests
@@ -189,6 +193,8 @@ jobs:
         run: bash scripts/build-addon-download-service-ps4.sh
       - name: Compile addon discovery service for PS4
         run: bash scripts/build-addon-discovery-service-ps4.sh
+      - name: Compile remote addon catalog refresh service for PS4
+        run: bash scripts/build-addon-catalog-refresh-service-ps4.sh
       - name: Compile PS4 installed-addon filesystem adapter
         run: bash scripts/build-ps4-installed-addon-source.sh
       - name: Compile PS4 addon state persistence adapter
