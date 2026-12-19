@@ -9,7 +9,10 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                                bsp::IFileSource* model_files,
                                IInstalledAddonSource* installed_addons,
                                IAddonStateStore* addon_state_store,
-                               IAddonCatalogSource* addon_catalog_source)
+                               IAddonCatalogSource* addon_catalog_source,
+                               IAddonPackageSource* addon_package_source,
+                               IAddonHashVerifier* addon_hash_verifier,
+                               IAddonStorageTransaction* addon_storage)
     : player_collision_(map), prop_collision_(map), world_(&prop_collision_),
       spawn_service_(registry_, world_), spawn_menu_model_(registry_),
       addon_catalog_(1), addon_catalog_controller_(addon_catalog_),
@@ -20,7 +23,9 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
       camera_controller_(), input_adapter_(camera_controller_),
       runtime_(pad, input_adapter_, game_loop_),
       addon_state_store_(addon_state_store),
-      addon_catalog_source_(addon_catalog_source) {
+      addon_catalog_source_(addon_catalog_source),
+      addon_package_source_(addon_package_source),
+      addon_hash_verifier_(addon_hash_verifier), addon_storage_(addon_storage) {
     ready_ = register_builtin_props();
     if (ready_ && installed_addons) {
         AddonDiscoveryService discovery(addon_catalog_, *installed_addons);
@@ -119,6 +124,19 @@ bool SandboxSession::refresh_addon_catalog(std::string* error) {
     }
     AddonCatalogRefreshService refresh(addon_catalog_, *addon_catalog_source_);
     return refresh.refresh(error);
+}
+
+bool SandboxSession::install_addon(const std::string& addon_id, std::string* error) {
+    if (!addon_package_source_ || !addon_hash_verifier_ || !addon_storage_) {
+        if (error) *error = "addon package source, hash verifier, or storage is not configured";
+        return false;
+    }
+    AddonInstaller installer(1, *addon_hash_verifier_, *addon_storage_);
+    AddonDownloadService download(addon_catalog_, *addon_package_source_, installer);
+    if (!download.install(addon_id, error)) return false;
+    save_addon_state();
+    if (error) error->clear();
+    return true;
 }
 
 bool SandboxSession::save_addon_state() {
