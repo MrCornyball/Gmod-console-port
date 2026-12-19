@@ -30,22 +30,26 @@ int main() {
     assert(api.commit(&error));
     assert(registry.find("sample.addon.crate") != nullptr);
     assert(registry.find("sample.addon.barrel") != nullptr);
+    runtime.finish_addon("sample.addon");
 
     AddonRegistrationApi loop_api("loop.addon", registry);
     assert(!runtime.execute("loop.addon", "lua/autorun/loop.lua",
                             "while true do end", loop_api, &error));
     assert(error.find("instruction") != std::string::npos);
+    runtime.finish_addon("loop.addon");
 
     AddonRegistrationApi memory_api("memory.addon", registry);
     assert(!runtime.execute("memory.addon", "lua/autorun/memory.lua",
                             "local huge = string.rep('x', 12 * 1024 * 1024)",
                             memory_api, &error));
     assert(!error.empty());
+    runtime.finish_addon("memory.addon");
 
     AddonRegistrationApi isolated_api("isolated.addon", registry);
     assert(runtime.execute("isolated.addon", "lua/autorun/isolation.lua",
                             "assert(saved_register == nil); sandbox.register_prop('one', 'One', 'models/one.mdl', 'isolated')",
                             isolated_api, &error));
     assert(isolated_api.staged_prop_count() == 1);
+    runtime.finish_addon("isolated.addon");
     return 0;
 }
