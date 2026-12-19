@@ -37,6 +37,7 @@ archives=(
   "$RUNNER_TEMP/spawn-service-ps4/libspawn_service_ps4.a"
   "$RUNNER_TEMP/addon-installer-ps4/libaddon_installer_ps4.a"
   "$RUNNER_TEMP/addon-package-archive-ps4/libaddon_package_archive_ps4.a"
+  "$RUNNER_TEMP/addon-archive-package-source-ps4/libaddon_archive_package_source_ps4.a"
   "$RUNNER_TEMP/ps4-installed-addon-source/libps4_installed_addon_source.a"
   "$RUNNER_TEMP/ps4-addon-state-store/libps4_addon_state_store.a"
   "$RUNNER_TEMP/ps4-addon-sha256/libps4_addon_sha256.a"
