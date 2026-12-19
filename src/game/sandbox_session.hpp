@@ -3,6 +3,9 @@
 #include "../engine/bsp/bsp_map_loader.hpp"
 #include "sandbox_runtime.hpp"
 #include "sandbox_world.hpp"
+#include "../engine/studio/studio_model_loader.hpp"
+
+#include <vector>
 
 #include <string>
 
@@ -25,6 +28,7 @@ public:
     const SpawnMenuModel& spawn_menu_model() const { return spawn_menu_model_; }
     const SpawnMenuController& spawn_menu_controller() const { return spawn_menu_; }
     bool spawn_menu_open() const { return spawn_menu_.is_open(); }
+    const studio::StudioModelAsset* model_asset(const std::string& path) const;
 
 private:
     bool register_builtin_props();
@@ -45,6 +49,7 @@ private:
     SandboxInputAdapter input_adapter_;
     SandboxRuntime runtime_;
     PlayerState player_;
+    std::vector<studio::StudioModelAsset> model_assets_;
     bool ready_ = false;
 };
 
