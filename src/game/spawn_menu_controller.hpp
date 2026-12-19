@@ -43,6 +43,7 @@ public:
     const SpawnableDefinition* selected() const;
     const AddonCatalogItem* selected_addon() const;
     std::size_t addon_selected_index() const;
+    std::size_t addon_visible_start(std::size_t visible_count) const;
     void reset_selection();
 
 private:
