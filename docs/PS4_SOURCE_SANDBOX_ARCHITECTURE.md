@@ -444,3 +444,12 @@ normal local importer. The normal installer still performs SHA-256 verification 
 transactional write. The controller test covers one-shot Square handling; transport tests
 cover directory enumeration and symlink rejection. Detailed on-screen failure messages,
 package updates, and Lua execution are still not implemented.
+
+
+### Restricted Lua runtime foundation
+
+The project now pins the official Lua 5.4.9 source archive by SHA-256 and prepares it from lua.org during CI/build preparation. The PS4 build script compiles the Lua core and only the base, table, string, math, and UTF-8 libraries, then compiles the C++ addon runtime adapter. The standalone interpreter, compiler, I/O, OS, package loader, coroutine, and debug libraries are not included in the sandbox archive.
+
+`LuaAddonScriptRuntime` creates a separate persistent VM per addon (maximum 8 active VMs), with an 8 MiB allocator ceiling per VM and a 2 Mi-instruction budget per script. It removes file/bytecode loading, garbage-collector control, metatable mutation, protected-call functions, output functions, and `string.dump`. Removing `pcall`/`xpcall` is deliberate: addon scripts must not catch and repeatedly suppress the instruction-budget hook error. Scripts within one addon share globals; different addons do not. The only game-facing API is `sandbox.register_prop(...)`, backed by the staged registration transaction. The callback uses a VM-owned context whose API pointer is cleared after every script call, preventing retained Lua closures from holding a dangling C++ API pointer.
+
+The host tests exercise safe library exposure, prop registration across multiple scripts, addon isolation, instruction-budget termination, and memory exhaustion. This runtime is not yet connected to the PS4 startup lifecycle or final executable; CI must pass the host runtime tests and PS4 cross-compile before it is considered integrated. A PS4 hardware run remains required.
