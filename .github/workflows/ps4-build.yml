@@ -25,6 +25,8 @@ on:
       - "scripts/build-spawn-service-ps4.sh"
       - "scripts/test-addon-installer.sh"
       - "scripts/test-addon-download-service.sh"
+      - "scripts/test-addon-discovery-service.sh"
+      - "scripts/build-addon-discovery-service-ps4.sh"
       - "scripts/build-addon-download-service-ps4.sh"
       - "scripts/build-addon-installer-ps4.sh"
       - "scripts/test-sandbox-world.sh"
@@ -114,6 +116,8 @@ jobs:
         run: bash scripts/test-addon-installer.sh
       - name: Run addon download service tests
         run: bash scripts/test-addon-download-service.sh
+      - name: Run addon discovery service tests
+        run: bash scripts/test-addon-discovery-service.sh
       - name: Run sandbox world unit tests
         run: bash scripts/test-sandbox-world.sh
       - name: Run physics gun unit tests
@@ -175,6 +179,8 @@ jobs:
         run: bash scripts/build-addon-installer-ps4.sh
       - name: Compile addon download service for PS4
         run: bash scripts/build-addon-download-service-ps4.sh
+      - name: Compile addon discovery service for PS4
+        run: bash scripts/build-addon-discovery-service-ps4.sh
       - name: Compile sandbox world for PS4
         run: bash scripts/build-sandbox-world-ps4.sh
       - name: Compile physics gun for PS4
