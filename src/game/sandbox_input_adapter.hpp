@@ -8,6 +8,7 @@ struct RawSandboxButtons {
     bool menu_toggle=false, menu_up=false, menu_down=false;
     bool category_previous=false, category_next=false;
     bool menu_confirm=false, menu_cancel=false, menu_favorite=false;
+    bool menu_import=false;
     bool physics_grab=false, physics_freeze=false, physics_remove=false;
     bool physics_rotate_left=false, physics_rotate_right=false;
     bool physics_distance_in=false, physics_distance_out=false;
