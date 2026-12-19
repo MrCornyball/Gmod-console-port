@@ -8,7 +8,8 @@ namespace sandbox { namespace game {
 SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                                bsp::IFileSource* model_files,
                                IInstalledAddonSource* installed_addons,
-                               IAddonStateStore* addon_state_store)
+                               IAddonStateStore* addon_state_store,
+                               IAddonCatalogSource* addon_catalog_source)
     : player_collision_(map), prop_collision_(map), world_(&prop_collision_),
       spawn_service_(registry_, world_), spawn_menu_model_(registry_),
       addon_catalog_(1), addon_catalog_controller_(addon_catalog_),
@@ -18,7 +19,8 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                  physics_gun_controller_),
       camera_controller_(), input_adapter_(camera_controller_),
       runtime_(pad, input_adapter_, game_loop_),
-      addon_state_store_(addon_state_store) {
+      addon_state_store_(addon_state_store),
+      addon_catalog_source_(addon_catalog_source) {
     ready_ = register_builtin_props();
     if (ready_ && installed_addons) {
         AddonDiscoveryService discovery(addon_catalog_, *installed_addons);
@@ -108,6 +110,15 @@ bool SandboxSession::tick(float frame_seconds, SandboxFrameResult& result,
     if ((result.menu.favorite_changed || result.menu.addon_enabled_changed) &&
         addon_state_store_) save_addon_state();
     return true;
+}
+
+bool SandboxSession::refresh_addon_catalog(std::string* error) {
+    if (!addon_catalog_source_) {
+        if (error) *error = "no remote addon catalog source is configured";
+        return false;
+    }
+    AddonCatalogRefreshService refresh(addon_catalog_, *addon_catalog_source_);
+    return refresh.refresh(error);
 }
 
 bool SandboxSession::save_addon_state() {
