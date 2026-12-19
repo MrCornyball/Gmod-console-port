@@ -43,6 +43,7 @@ archives=(
   "$RUNNER_TEMP/ps4-addon-state-store/libps4_addon_state_store.a"
   "$RUNNER_TEMP/ps4-addon-sha256/libps4_addon_sha256.a"
   "$RUNNER_TEMP/ps4-addon-storage/libps4_addon_storage.a"
+  "$RUNNER_TEMP/ps4-local-addon-archive-transport/libps4_local_addon_archive_transport.a"
   "$RUNNER_TEMP/sandbox-world-ps4/libsandbox_world_ps4.a"
   "$RUNNER_TEMP/physics-gun-ps4/libphysics_gun_ps4.a"
   "$RUNNER_TEMP/spawn-menu-controller-ps4/libspawn_menu_controller_ps4.a"
