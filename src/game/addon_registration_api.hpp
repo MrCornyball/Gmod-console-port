@@ -23,13 +23,19 @@ public:
                        const std::string& description,
                        std::string* error = nullptr);
 
+    // Registrations remain staged until commit succeeds. A failed script can discard them.
+    bool commit(std::string* error = nullptr);
+    void discard();
     std::size_t registered_prop_count() const { return registered_ids_.size(); }
+    std::size_t staged_prop_count() const { return staged_.size(); }
     const std::string& addon_id() const { return addon_id_; }
 
 private:
     std::string addon_id_;
     SandboxRegistry& registry_;
     std::vector<std::string> registered_ids_;
+    std::vector<SpawnableDefinition> staged_;
+    bool committed_ = false;
 };
 
 } }
