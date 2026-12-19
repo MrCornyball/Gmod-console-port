@@ -199,7 +199,7 @@ void build_spawn_menu(const game::SandboxCamera& camera,
             add_text(text, package_size, text_origin, right, up,
                      -45.0f, -47.0f, 0.48f);
         }
-        add_text(text, "CROSS TOGGLE TRI FAVORITE", text_origin, right, up,
+        add_text(text, "X TOGGLE TRI FAV SQ IMPORT", text_origin, right, up,
                  -46.0f, -53.0f, 0.58f);
     } else {
         const std::size_t count = std::min<std::size_t>(model.result_count(), 5);
