@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include "../../engine/studio/studio_model_loader.hpp"
 
 namespace sandbox { namespace platform {
 namespace {
@@ -195,13 +196,54 @@ bool Ps4SandboxGraphics::render(const game::SandboxCamera& camera,
     if (!renderer_.draw(mesh_, shader, world_camera, world_color)) return false;
 
     const game::SandboxWorld& world = session.world();
+    bsp::ModelMesh model_mesh;
     bsp::ModelMesh proxy_mesh;
     const std::size_t proxy_count = std::min<std::size_t>(world.entity_count(), 256);
+    model_mesh.vertices.reserve(std::min<std::size_t>(proxy_count * 256, 60000));
+    model_mesh.indices.reserve(std::min<std::size_t>(proxy_count * 768, 180000));
     proxy_mesh.vertices.reserve(proxy_count * 8);
     proxy_mesh.indices.reserve(proxy_count * 36);
     for (std::size_t i = 0; i < proxy_count; ++i) {
         const game::WorldEntity* entity = world.entity_at(i);
         if (!entity) continue;
+        const studio::StudioModelAsset* asset = session.model_asset(entity->model_path);
+        bool added_model = false;
+        if (asset && !asset->vertices.empty() && !asset->indices.empty() &&
+            asset->vertices.size() <= 65535u - model_mesh.vertices.size() &&
+            asset->indices.size() <= 180000u - model_mesh.indices.size()) {
+            bool valid_indices = true;
+            for (std::uint32_t index : asset->indices)
+                if (index >= asset->vertices.size()) { valid_indices = false; break; }
+            if (valid_indices) {
+                const std::uint32_t base = static_cast<std::uint32_t>(model_mesh.vertices.size());
+                const float radians = 0.01745329251994329577f;
+                const float pitch = entity->angles.x * radians;
+                const float yaw = entity->angles.y * radians;
+                const float roll = entity->angles.z * radians;
+                const float cp = std::cos(pitch), sp = std::sin(pitch);
+                const float cy = std::cos(yaw), sy = std::sin(yaw);
+                const float cr = std::cos(roll), sr = std::sin(roll);
+                for (const studio::StudioVertex& vertex : asset->vertices) {
+                    const float x1 = vertex.position.x;
+                    const float y1 = vertex.position.y * cr - vertex.position.z * sr;
+                    const float z1 = vertex.position.y * sr + vertex.position.z * cr;
+                    const float x2 = x1 * cp + z1 * sp;
+                    const float y2 = y1;
+                    const float z2 = -x1 * sp + z1 * cp;
+                    const float x3 = x2 * cy - y2 * sy;
+                    const float y3 = x2 * sy + y2 * cy;
+                    const float z3 = z2;
+                    model_mesh.vertices.push_back({entity->position.x + x3,
+                                                   entity->position.y + y3,
+                                                   entity->position.z + z3});
+                }
+                for (std::uint32_t index : asset->indices)
+                    model_mesh.indices.push_back(base + index);
+                added_model = true;
+            }
+        }
+        if (added_model) continue;
+
         const float x = std::max(0.5f, entity->half_extents.x);
         const float y = std::max(0.5f, entity->half_extents.y);
         const float z = std::max(0.5f, entity->half_extents.z);
@@ -222,12 +264,19 @@ bool Ps4SandboxGraphics::render(const game::SandboxCamera& camera,
         for (std::uint32_t index : box_indices)
             proxy_mesh.indices.push_back(base + index);
     }
-    if (!proxy_mesh.indices.empty()) {
-        if (!prop_mesh_.upload(proxy_mesh, GL_DYNAMIC_DRAW)) return false;
-        const float prop_color[4] = {0.78f, 0.58f, 0.30f, 1.0f};
-        if (!renderer_.draw(prop_mesh_, shader, world_camera, prop_color)) return false;
+    if (!model_mesh.indices.empty()) {
+        if (!prop_mesh_.upload(model_mesh, GL_DYNAMIC_DRAW)) return false;
+        const float model_color[4] = {0.72f, 0.74f, 0.78f, 1.0f};
+        if (!renderer_.draw(prop_mesh_, shader, world_camera, model_color)) return false;
     } else {
         prop_mesh_.destroy();
+    }
+    if (!proxy_mesh.indices.empty()) {
+        if (!fallback_prop_mesh_.upload(proxy_mesh, GL_DYNAMIC_DRAW)) return false;
+        const float prop_color[4] = {0.78f, 0.58f, 0.30f, 1.0f};
+        if (!renderer_.draw(fallback_prop_mesh_, shader, world_camera, prop_color)) return false;
+    } else {
+        fallback_prop_mesh_.destroy();
     }
 
     if (session.spawn_menu_open()) {
