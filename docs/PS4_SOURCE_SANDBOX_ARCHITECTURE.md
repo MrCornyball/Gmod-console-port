@@ -71,6 +71,15 @@ transactional installer, then adds the installed item to the catalog. It does no
 native code. Host tests cover a successful import, duplicate-ID rejection, and malformed
 archives; CI also cross-compiles the importer for PS4.
 
+The PS4 adapter `Ps4LocalAddonArchiveTransport` reads a package from
+`/data/ps4_sandbox_packages/<addon-id>-<version>.sbox`. It creates the package folder
+if missing, rejects unsafe IDs/versions and symlinked/non-regular files, and checks the
+file size against the parser's maximum before allocating its buffer. The PS4 bootstrap
+exposes `install_local_addon(id, version)`, which reads that file and passes its bytes to
+the active session importer. The package can therefore be copied into that directory over
+FTP; the expected filename for addon ID `local.props`, version `1.0.0` is
+`local.props-1.0.0.sbox`.
+
 This is the import service, not yet a complete FTP-to-menu workflow. A PS4 file source,
 package-folder scanner, controller action, and visible import progress/error UI still need
 to be connected. No package server or internet connection is required by the importer
