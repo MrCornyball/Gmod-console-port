@@ -45,6 +45,21 @@ bool AddonDownloadService::install(const std::string& addon_id, std::string* err
         set_error(error, "downloaded manifest does not match the selected catalog version");
         return false;
     }
+
+    // Re-check live catalog state after transport returns. A refresh or a
+    // second UI action may have replaced/removed this version while fetching.
+    const AddonCatalogItem* current = catalog_.find(addon_id);
+    if (!current || !current->compatible ||
+        current->manifest.version != expected.version ||
+        !same_package(expected, current->manifest)) {
+        set_error(error, "catalog entry changed while the addon package was downloading");
+        return false;
+    }
+    if (current->installed) {
+        set_error(error, "addon became installed while the package was downloading");
+        return false;
+    }
+
     if (!installer_.install(received, payloads, error)) return false;
     if (!catalog_.set_installed(addon_id, true)) {
         set_error(error, "addon installed but catalog state could not be updated");
