@@ -2,8 +2,9 @@
 
 namespace sandbox { namespace game {
 
-SpawnMenuController::SpawnMenuController(SpawnMenuModel& model, SpawnService& spawner)
-    : model_(model), spawner_(spawner) {}
+SpawnMenuController::SpawnMenuController(SpawnMenuModel& model, SpawnService& spawner,
+                                         AddonCatalogController* addon_catalog)
+    : model_(model), spawner_(spawner), addon_catalog_(addon_catalog) {}
 
 bool SpawnMenuController::rising_edge(bool down, bool& previous) {
     const bool pressed = down && !previous;
@@ -22,6 +23,15 @@ void SpawnMenuController::reset_selection() { selected_index_ = 0; }
 
 const SpawnableDefinition* SpawnMenuController::selected() const {
     return model_.result_at(selected_index_);
+}
+
+const AddonCatalogItem* SpawnMenuController::selected_addon() const {
+    return addon_catalog_ && model_.category() == SpawnCategory::Addons
+        ? addon_catalog_->selected() : nullptr;
+}
+
+std::size_t SpawnMenuController::addon_selected_index() const {
+    return addon_catalog_ ? addon_catalog_->selected_index() : 0;
 }
 
 SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
