@@ -7,12 +7,11 @@
 
 #include "../../engine/bsp/bsp_map_loader.hpp"
 #include "../../game/sandbox_game_loop.hpp"
+#include "../../game/sandbox_session.hpp"
 #include "../../game/sandbox_world.hpp"
 
 namespace sandbox { namespace platform {
 
-// Owns the graphics resources for the first BSP world-rendering path.
-// The shader names must already exist in scePrecompiledShaderEntries.
 class Ps4SandboxGraphics {
 public:
     Ps4SandboxGraphics() = default;
@@ -25,7 +24,8 @@ public:
                     const char* vertex_shader_name,
                     const char* fragment_shader_name,
                     int width = 1280, int height = 720);
-    bool render(const game::SandboxCamera& camera, const game::SandboxWorld& world);
+    bool render(const game::SandboxCamera& camera,
+                const game::SandboxSession& session);
     void shutdown();
     bool ready() const { return context_.ready() && mesh_.ready() && program_.program != 0; }
 
@@ -33,6 +33,9 @@ private:
     Ps4PigletContext context_;
     Ps4BspGpuMesh mesh_;
     Ps4BspGpuMesh prop_mesh_;
+    Ps4BspGpuMesh menu_panel_mesh_;
+    Ps4BspGpuMesh menu_selection_mesh_;
+    Ps4BspGpuMesh menu_text_mesh_;
     Ps4WorldPsslProgram program_;
     Ps4WorldRenderer renderer_;
 };
