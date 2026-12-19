@@ -11,15 +11,15 @@ void set_error(std::string* error, const char* message) {
 
 std::string serialize_manifest(const AddonManifest& manifest) {
     std::string text;
-    text += "id=" + manifest.id + "\\n";
-    text += "name=" + manifest.name + "\\n";
-    text += "author=" + manifest.author + "\\n";
-    text += "version=" + manifest.version + "\\n";
-    text += "format_version=" + std::to_string(manifest.format_version) + "\\n";
-    text += "game_api_version=" + std::to_string(manifest.game_api_version) + "\\n";
+    text += "id=" + manifest.id + "\n";
+    text += "name=" + manifest.name + "\n";
+    text += "author=" + manifest.author + "\n";
+    text += "version=" + manifest.version + "\n";
+    text += "format_version=" + std::to_string(manifest.format_version) + "\n";
+    text += "game_api_version=" + std::to_string(manifest.game_api_version) + "\n";
     for (const AddonFileEntry& file : manifest.files) {
         text += "file=" + file.path + "|" + file.sha256 + "|" +
-                std::to_string(file.size_bytes) + "\\n";
+                std::to_string(file.size_bytes) + "\n";
     }
     return text;
 }
