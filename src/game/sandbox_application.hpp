@@ -15,7 +15,8 @@ class SandboxApplication {
 public:
     SandboxApplication(bsp::IFileSource& files, IRawSandboxPad& pad,
                         IInstalledAddonSource* installed_addons = nullptr,
-                        IAddonStateStore* addon_state_store = nullptr);
+                        IAddonStateStore* addon_state_store = nullptr,
+                        IAddonCatalogSource* addon_catalog_source = nullptr);
 
     bool start(const std::string& map_path, std::string* error = nullptr);
     void stop();
@@ -34,6 +35,7 @@ private:
     IRawSandboxPad& pad_;
     IInstalledAddonSource* installed_addons_;
     IAddonStateStore* addon_state_store_;
+    IAddonCatalogSource* addon_catalog_source_;
     bsp::MapLoader loader_;
     bsp::MapAsset map_asset_;
     std::unique_ptr<SandboxSession> session_;
