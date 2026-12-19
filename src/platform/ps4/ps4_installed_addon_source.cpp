@@ -121,9 +121,13 @@ bool Ps4InstalledAddonSource::list_installed(
         set_error(error, "addon user-data directory is not configured");
         return false;
     }
+    if (::mkdir(root_.c_str(), 0777) != 0 && errno != EEXIST) {
+        set_error(error, "could not create addon user-data directory");
+        return false;
+    }
     struct stat root_info {};
     if (::lstat(root_.c_str(), &root_info) != 0 ||
-        !S_ISDIR(root_info.st_mode)) {
+        S_ISLNK(root_info.st_mode) || !S_ISDIR(root_info.st_mode)) {
         set_error(error, "addon user-data directory is missing or not a directory");
         return false;
     }
