@@ -59,6 +59,10 @@ int main() {
     bad[10] = static_cast<char>(0xff);
     bad[11] = static_cast<char>(0x7f);
     assert(!AddonPackageArchive::parse(bad, 1, manifest, payloads, &error));
+    const std::size_t count_offset = 12 + std::string(
+        "id=community.props\nname=Props\nauthor=Tester\nversion=1.0.0\n"
+        "format_version=1\ngame_api_version=1\nfile=lua/autorun/init.lua|" +
+        std::string(64, 'a') + "|4\n").size();
     bad = package;
     // Change payload length from four bytes to three.
     const std::size_t payload_size_offset = count_offset + 4 +
@@ -67,10 +71,6 @@ int main() {
     assert(!AddonPackageArchive::parse(bad, 1, manifest, payloads, &error));
     bad = package;
     // Corrupt the encoded payload count.
-    const std::size_t count_offset = 12 + std::string(
-        "id=community.props\nname=Props\nauthor=Tester\nversion=1.0.0\n"
-        "format_version=1\ngame_api_version=1\nfile=lua/autorun/init.lua|" +
-        std::string(64, 'a') + "|4\n").size();
     bad[count_offset] = 2;
     assert(!AddonPackageArchive::parse(bad, 1, manifest, payloads, &error));
     return 0;
