@@ -76,11 +76,11 @@ def main():
 
     if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,95}", args.id):
         fail("invalid addon ID")
-    if not re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)", args.version):
+    if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)", args.version):
         fail("version must be numeric major.minor.patch")
-    if not args.name or len(args.name) > 128 or "\\n" in args.name or "\\r" in args.name:
+    if not args.name or len(args.name) > 128 or "\n" in args.name or "\r" in args.name:
         fail("invalid addon name")
-    if not args.author or len(args.author) > 96 or "\\n" in args.author or "\\r" in args.author:
+    if not args.author or len(args.author) > 96 or "\n" in args.author or "\r" in args.author:
         fail("invalid addon author")
     if args.api_version < 0 or args.api_version > 0xffffffff:
         fail("invalid API version")
@@ -99,7 +99,7 @@ def main():
     ]
     for rel, data, digest in files:
         lines.append("file=" + rel + "|" + digest + "|" + str(len(data)))
-    manifest = ("\\n".join(lines) + "\\n").encode("utf-8")
+    manifest = ("\n".join(lines) + "\n").encode("utf-8")
     if len(manifest) > MAX_MANIFEST:
         fail("manifest exceeds 64 KiB")
 
