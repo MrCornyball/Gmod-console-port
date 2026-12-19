@@ -12,7 +12,9 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                                IAddonCatalogSource* addon_catalog_source,
                                IAddonPackageSource* addon_package_source,
                                IAddonHashVerifier* addon_hash_verifier,
-                               IAddonStorageTransaction* addon_storage)
+                               IAddonStorageTransaction* addon_storage,
+                               IAddonScriptSource* addon_script_source,
+                               IAddonScriptRuntime* addon_script_runtime)
     : player_collision_(map), prop_collision_(map), world_(&prop_collision_),
       spawn_service_(registry_, world_), spawn_menu_model_(registry_),
       addon_catalog_(1), addon_catalog_controller_(addon_catalog_),
@@ -25,7 +27,9 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
       addon_state_store_(addon_state_store),
       addon_catalog_source_(addon_catalog_source),
       addon_package_source_(addon_package_source),
-      addon_hash_verifier_(addon_hash_verifier), addon_storage_(addon_storage) {
+      addon_hash_verifier_(addon_hash_verifier), addon_storage_(addon_storage),
+      addon_script_source_(addon_script_source),
+      addon_script_runtime_(addon_script_runtime) {
     ready_ = register_builtin_props();
     if (ready_ && installed_addons) {
         AddonDiscoveryService discovery(addon_catalog_, *installed_addons);
@@ -39,6 +43,17 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
                 addon_catalog_.set_favorite(state.addon_id, state.favorite);
                 addon_catalog_.set_enabled(state.addon_id, state.enabled);
             }
+        }
+    }
+    if (ready_ && addon_script_source_ && addon_script_runtime_) {
+        AddonScriptLoadService scripts(addon_catalog_, registry_,
+                                       *addon_script_source_, *addon_script_runtime_);
+        AddonScriptLoadResult load_result;
+        std::string script_error;
+        if (scripts.load_enabled(load_result, &script_error)) {
+            spawn_menu_model_.refresh();
+        } else {
+            addon_import_status_ = "SCRIPT ERROR";
         }
     }
     choose_map_spawn(map);
