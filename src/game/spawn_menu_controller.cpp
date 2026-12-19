@@ -82,10 +82,12 @@ SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
         addon_input.down = down;
         addon_input.favorite = favorite;
         addon_input.toggle_enabled = confirm;
+        addon_input.import_local = rising_edge(input.import_local, previous_import_);
         const AddonCatalogUpdate addon_update = addon_catalog_->update(addon_input);
         result.selection_changed = result.selection_changed || addon_update.selection_changed;
         result.favorite_changed = addon_update.favorite_changed;
         result.addon_enabled_changed = addon_update.enabled_changed;
+        result.addon_import_requested = addon_update.import_requested;
         return result;
     }
     if (addon_catalog_) addon_catalog_->update(AddonCatalogInput{});
