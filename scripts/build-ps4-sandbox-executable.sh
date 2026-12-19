@@ -36,7 +36,7 @@ archives=(
   "$RUNNER_TEMP/addon-manifest-ps4/libaddon_manifest_ps4.a"
   "$RUNNER_TEMP/spawn-service-ps4/libspawn_service_ps4.a"
   "$RUNNER_TEMP/addon-installer-ps4/libaddon_installer_ps4.a"
-  "$RUNNER_TEMP/ps4-installed-addon-source/libps4_installed_addon_source.a"
+  "$RUNNER_TEMP/ps4-installed-addon-source/libps4_installed_addon_source.a"\n  "$RUNNER_TEMP/ps4-addon-state-store/libps4_addon_state_store.a"
   "$RUNNER_TEMP/sandbox-world-ps4/libsandbox_world_ps4.a"
   "$RUNNER_TEMP/physics-gun-ps4/libphysics_gun_ps4.a"
   "$RUNNER_TEMP/spawn-menu-controller-ps4/libspawn_menu_controller_ps4.a"
