@@ -9,6 +9,7 @@ OUT="${TMPDIR:-/tmp}/sandbox-application-test"
   "$ROOT/src/game/sandbox_camera_controller.cpp" "$ROOT/src/game/sandbox_input_adapter.cpp" \
   "$ROOT/src/game/sandbox_registry.cpp" "$ROOT/src/game/addon_manifest.cpp" \
   "$ROOT/src/game/addon_catalog_model.cpp" "$ROOT/src/game/addon_catalog_controller.cpp" \
+  "$ROOT/src/game/addon_catalog_refresh_service.cpp" \
   "$ROOT/src/game/spawn_service.cpp" \
   "$ROOT/src/game/spawn_menu_model.cpp" "$ROOT/src/game/spawn_menu_controller.cpp" \
   "$ROOT/src/game/sandbox_world.cpp" "$ROOT/src/game/physics_gun.cpp" \
