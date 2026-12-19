@@ -29,7 +29,7 @@ public:
         item.manifest.id = "remote.session_test";
         item.manifest.name = "Remote Test";
         item.manifest.author = "Community";
-        item.manifest.version = "2.0";
+        item.manifest.version = "2.0.0";
         AddonFileEntry file;
         file.path = "lua/autorun/init.lua";
         file.sha256 = std::string(64, 'a');
@@ -101,7 +101,7 @@ int main() {
     package_source.manifest.id = "remote.session_test";
     package_source.manifest.name = "Remote Test";
     package_source.manifest.author = "Community";
-    package_source.manifest.version = "2.0";
+    package_source.manifest.version = "2.0.0";
     AddonFileEntry package_file;
     package_file.path = "lua/autorun/init.lua";
     package_file.sha256 = std::string(64, 'a');
