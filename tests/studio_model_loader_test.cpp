@@ -143,6 +143,18 @@ int main() {
     assert(loader.load_optimized_mesh(files, asset, &error));
     assert(asset.indices.size() == 3);
     assert(asset.indices[0] == 5 && asset.indices[1] == 6 && asset.indices[2] == 7);
+
+    files.vtx = make_vtx();
+    files.vtx[97] = 1; // strip-group flex/skinning flags
+    assert(!loader.load_optimized_mesh(files, asset, &error));
+    assert(error == "unsupported Source VTX strip-group features");
+
+    files.vtx = make_vtx();
+    put16(files.vtx, 147, 1); // strip uses bone transforms
+    assert(!loader.load_optimized_mesh(files, asset, &error));
+    assert(error == "unsupported Source VTX bone skinning");
+
+    files.vtx = make_vtx();
     files.vtx[16] = 0;
     assert(!loader.load_optimized_mesh(files, asset, &error));
     assert(error == "invalid or mismatched Source VTX header");
