@@ -7,8 +7,6 @@
 
 namespace sandbox { namespace game {
 
-// Owns the gameplay objects in dependency order. The BSP document and pad
-// remain owned by the platform/bootstrap layer and must outlive this session.
 class SandboxSession {
 public:
     SandboxSession(const bsp::Document& map, IRawSandboxPad& pad);
@@ -22,6 +20,8 @@ public:
     SandboxWorld& world() { return world_; }
     const SandboxWorld& world() const { return world_; }
     const SandboxRegistry& registry() const { return registry_; }
+    const SpawnMenuModel& spawn_menu_model() const { return spawn_menu_model_; }
+    const SpawnMenuController& spawn_menu_controller() const { return spawn_menu_; }
     bool spawn_menu_open() const { return spawn_menu_.is_open(); }
 
 private:
