@@ -15,6 +15,7 @@ struct SpawnMenuInput {
     bool confirm = false;
     bool cancel = false;
     bool favorite = false;
+    bool import_local = false;
 };
 
 struct SpawnMenuUpdate {
@@ -24,6 +25,7 @@ struct SpawnMenuUpdate {
     bool category_changed = false;
     bool favorite_changed = false;
     bool addon_enabled_changed = false;
+    bool addon_import_requested = false;
     bool spawn_succeeded = false;
     SpawnedEntityHandle spawned_handle = 0;
 };
