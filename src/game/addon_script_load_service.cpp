@@ -57,6 +57,7 @@ bool AddonScriptLoadService::load_enabled(AddonScriptLoadResult& result,
             std::string source_error;
             if (!source_.read_script(item->manifest.id, path, source, &source_error)) {
                 api.discard();
+                runtime_.finish_addon(item->manifest.id);
                 if (error) *error = source_error.empty()
                     ? "could not read addon Lua script" : source_error;
                 return false;
@@ -64,6 +65,7 @@ bool AddonScriptLoadService::load_enabled(AddonScriptLoadResult& result,
             if (source.size() > kMaxScriptBytes ||
                 addon_bytes > kMaxAddonScriptBytes - source.size()) {
                 api.discard();
+                runtime_.finish_addon(item->manifest.id);
                 set_error(error, "addon Lua source exceeds its size limit");
                 return false;
             }
@@ -72,6 +74,7 @@ bool AddonScriptLoadService::load_enabled(AddonScriptLoadResult& result,
             std::string runtime_error;
             if (!runtime_.execute(item->manifest.id, path, source, api, &runtime_error)) {
                 api.discard();
+                runtime_.finish_addon(item->manifest.id);
                 if (error) *error = runtime_error.empty()
                     ? "addon Lua script execution failed" : runtime_error;
                 return false;
@@ -82,8 +85,10 @@ bool AddonScriptLoadService::load_enabled(AddonScriptLoadResult& result,
         const std::size_t pending = api.staged_prop_count();
         if (!api.commit(error)) {
             api.discard();
+            runtime_.finish_addon(item->manifest.id);
             return false;
         }
+        runtime_.finish_addon(item->manifest.id);
         ++result.addons_loaded;
         result.props_registered += pending;
     }
