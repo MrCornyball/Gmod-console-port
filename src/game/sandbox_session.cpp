@@ -1,10 +1,12 @@
 #include "sandbox_session.hpp"
+#include "../engine/studio/studio_model_loader.hpp"
 
 #include <cmath>
 
 namespace sandbox { namespace game {
 
-SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad)
+SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
+                               bsp::IFileSource* model_files)
     : player_collision_(map), prop_collision_(map), world_(&prop_collision_),
       spawn_service_(registry_, world_), spawn_menu_model_(registry_),
       spawn_menu_(spawn_menu_model_, spawn_service_), physics_gun_(world_),
@@ -15,6 +17,23 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad)
       runtime_(pad, input_adapter_, game_loop_) {
     ready_ = register_builtin_props();
     choose_map_spawn(map);
+    // Load optional MDL metadata when the platform content source contains
+    // the model files. Missing assets keep the conservative proxy bounds.
+    if (ready_ && model_files) {
+        studio::StudioModelLoader loader;
+        for (std::size_t i = 0; i < registry_.size(); ++i) {
+            const SpawnableDefinition* definition = registry_.at(i);
+            if (!definition || definition->model_path.empty()) continue;
+            studio::StudioModelAsset model;
+            if (!loader.load(*model_files, definition->model_path, model))
+                continue;
+            const SpawnVector3 mins = {model.hull_mins.x, model.hull_mins.y,
+                                       model.hull_mins.z};
+            const SpawnVector3 maxs = {model.hull_maxs.x, model.hull_maxs.y,
+                                       model.hull_maxs.z};
+            world_.register_model_bounds(definition->model_path, mins, maxs);
+        }
+    }
 }
 
 bool SandboxSession::register_builtin_props() {
