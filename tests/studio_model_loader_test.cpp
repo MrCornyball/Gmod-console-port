@@ -96,7 +96,7 @@ int main() {
     assert(asset.vertices[0].u == 0.25f && asset.vertices[0].v == 0.75f);
     files.vvd[8] = 0;
     assert(!loader.load_vertex_data(files, asset, &error));
-    assert(error == \"invalid or mismatched Source VVD header\");
+    assert(error == "invalid or mismatched Source VVD header");
     files.vvd = make_vvd();
 
     files.available = false;
