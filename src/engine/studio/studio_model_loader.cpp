@@ -14,6 +14,8 @@ constexpr std::uint32_t kStudioVersion = 48u;
 constexpr std::size_t kStudioHeaderMinimum = 240u;
 constexpr std::size_t kMaximumBodyParts = 256u;
 constexpr std::size_t kBodyPartBytes = 16u;
+constexpr std::size_t kStudioModelBytes = 148u;
+constexpr std::size_t kStudioMeshBytes = 116u;
 
 void set_error(std::string* error, const char* message) {
     if (error) *error = message;
@@ -198,9 +200,10 @@ bool StudioModelLoader::load(bsp::IFileSource& files,
     for (std::uint32_t i = 0; i < body_part_count; ++i) {
         const std::size_t record = body_part_offset +
                                    static_cast<std::size_t>(i) * kBodyPartBytes;
-        std::uint32_t name_offset = 0, model_count = 0;
+        std::uint32_t name_offset = 0, model_count = 0, model_offset = 0;
         if (!read_u32(bytes, record, name_offset) ||
             !read_u32(bytes, record + 4, model_count) ||
+            !read_u32(bytes, record + 12, model_offset) ||
             model_count > 256) {
             set_error(error, "invalid Source MDL body-part record");
             return false;
@@ -211,7 +214,49 @@ bool StudioModelLoader::load(bsp::IFileSource& files,
             return false;
         }
         part.model_count = model_count;
-        candidate.body_parts.push_back(part);
+        std::size_t models = 0;
+        if (model_count && !read_relative_offset(bytes, record, model_offset,
+                                                  model_count, kStudioModelBytes, models)) {
+            set_error(error, "invalid Source MDL model table");
+            return false;
+        }
+        for (std::uint32_t model_index = 0; model_index < model_count; ++model_index) {
+            const std::size_t model_record = models +
+                static_cast<std::size_t>(model_index) * kStudioModelBytes;
+            std::uint32_t mesh_count = 0, mesh_offset = 0, vertex_count = 0;
+            StudioModelDefinition model;
+            if (!read_fixed_string(bytes, model_record, 64, model.name) ||
+                !read_u32(bytes, model_record + 72, mesh_count) ||
+                !read_u32(bytes, model_record + 76, mesh_offset) ||
+                !read_u32(bytes, model_record + 80, vertex_count) ||
+                mesh_count > 4096 || vertex_count > 65536) {
+                set_error(error, "invalid Source MDL model record");
+                return false;
+            }
+            model.vertex_count = vertex_count;
+            std::size_t meshes = 0;
+            if (mesh_count && !read_relative_offset(bytes, model_record, mesh_offset,
+                                                     mesh_count, kStudioMeshBytes, meshes)) {
+                set_error(error, "invalid Source MDL mesh table");
+                return false;
+            }
+            for (std::uint32_t mesh_index = 0; mesh_index < mesh_count; ++mesh_index) {
+                const std::size_t mesh_record = meshes +
+                    static_cast<std::size_t>(mesh_index) * kStudioMeshBytes;
+                StudioMeshDefinition mesh;
+                if (!read_u32(bytes, mesh_record + 8, mesh.vertex_count) ||
+                    !read_u32(bytes, mesh_record + 12, mesh.vertex_offset) ||
+                    mesh.vertex_count > vertex_count ||
+                    mesh.vertex_offset > vertex_count ||
+                    mesh.vertex_count > vertex_count - mesh.vertex_offset) {
+                    set_error(error, "invalid Source MDL mesh vertex range");
+                    return false;
+                }
+                model.meshes.push_back(mesh);
+            }
+            part.models.push_back(std::move(model));
+        }
+        candidate.body_parts.push_back(std::move(part));
     }
 
     if (!companion_path(relative_path, ".vvd", candidate.vertex_data_path) ||
@@ -398,7 +443,7 @@ bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
             const std::size_t lod=lods;
             std::uint32_t mesh_count=0,mesh_offset=0;
             if (!read_u32(bytes,lod,mesh_count) || !read_u32(bytes,lod+4,mesh_offset) ||
-                mesh_count > 4096) {
+                mesh_count != asset.body_parts[bp].models[mi].meshes.size() || mesh_count > 4096) {
                 set_error(error, "invalid Source VTX mesh table");
                 return false;
             }
@@ -442,12 +487,18 @@ bool StudioModelLoader::load_optimized_mesh(bsp::IFileSource& files,
                     vertex_map.reserve(vertex_count);
                     for (std::uint32_t vi=0; vi<vertex_count; ++vi) {
                         std::uint16_t original=0;
+                        const StudioMeshDefinition& source_mesh =
+                            asset.body_parts[bp].models[mi].meshes[me];
+                        const std::uint32_t model_vertex =
+                            static_cast<std::uint32_t>(source_mesh.vertex_offset) + original;
                         if (!read_u16(bytes,vertices+static_cast<std::size_t>(vi)*kVertexBytes+4,original) ||
-                            original >= asset.vertices.size()) {
-                            set_error(error, "Source VTX vertex references missing VVD vertex");
+                            original >= source_mesh.vertex_count ||
+                            model_vertex >= asset.body_parts[bp].models[mi].vertex_count ||
+                            model_vertex >= asset.vertices.size()) {
+                            set_error(error, "Source VTX vertex references missing MDL/VVD mesh vertex");
                             return false;
                         }
-                        vertex_map.push_back(original);
+                        vertex_map.push_back(model_vertex);
                     }
                     for (std::uint32_t si=0; si<strip_count; ++si) {
                         const std::size_t strip=strips+static_cast<std::size_t>(si)*kStripBytes;
