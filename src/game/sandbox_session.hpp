@@ -3,6 +3,7 @@
 #include "../engine/bsp/bsp_map_loader.hpp"
 #include "sandbox_runtime.hpp"
 #include "addon_catalog_controller.hpp"
+#include "addon_discovery_service.hpp"
 #include "sandbox_world.hpp"
 #include "../engine/studio/studio_model_loader.hpp"
 
@@ -15,7 +16,7 @@ namespace sandbox { namespace game {
 class SandboxSession {
 public:
     SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
-                   bsp::IFileSource* model_files = nullptr);
+                   bsp::IFileSource* model_files = nullptr,\n                   IInstalledAddonSource* installed_addons = nullptr);
 
     bool tick(float frame_seconds, SandboxFrameResult& result,
               SandboxCamera& camera);
