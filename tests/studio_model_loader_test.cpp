@@ -88,7 +88,16 @@ int main() {
     assert(asset.optimized_mesh_path == "models/props/crate.dx90.vtx");
     assert(asset.body_parts.size() == 1);
     assert(asset.body_parts[0].name == "crate_body");
-    assert(asset.body_parts[0].model_count == 1);\n    assert(loader.load_vertex_data(files, asset, &error));\n    assert(asset.vertices.size() == 1);\n    assert(asset.vertices[0].position.x == 1.0f);\n    assert(asset.vertices[0].position.z == 3.0f);\n    assert(asset.vertices[0].u == 0.25f && asset.vertices[0].v == 0.75f);\n    files.vvd[8] = 0;\n    assert(!loader.load_vertex_data(files, asset, &error));\n    assert(error == \"invalid or mismatched Source VVD header\");\n    files.vvd = make_vvd();
+    assert(asset.body_parts[0].model_count == 1);
+    assert(loader.load_vertex_data(files, asset, &error));
+    assert(asset.vertices.size() == 1);
+    assert(asset.vertices[0].position.x == 1.0f);
+    assert(asset.vertices[0].position.z == 3.0f);
+    assert(asset.vertices[0].u == 0.25f && asset.vertices[0].v == 0.75f);
+    files.vvd[8] = 0;
+    assert(!loader.load_vertex_data(files, asset, &error));
+    assert(error == \"invalid or mismatched Source VVD header\");
+    files.vvd = make_vvd();
 
     files.available = false;
     assert(!loader.load(files, "models/props/crate.mdl", asset, &error));
