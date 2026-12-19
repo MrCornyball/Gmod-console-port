@@ -4,6 +4,24 @@
 
 using namespace sandbox::game;
 
+class FakeInstalledAddons final : public IInstalledAddonSource {
+public:
+    bool list_installed(std::vector<AddonManifest>& out, std::string*) override {
+        AddonManifest manifest;
+        manifest.id = "local.session_test";
+        manifest.name = "Session Test";
+        manifest.author = "Test";
+        manifest.version = "1.0.0";
+        AddonFileEntry file;
+        file.path = "lua/autorun/test.lua";
+        file.sha256 = std::string(64, 'a');
+        file.size_bytes = 4;
+        manifest.files.push_back(file);
+        out.push_back(manifest);
+        return true;
+    }
+};
+
 class FakeSessionPad final : public IRawSandboxPad {
 public:
     RawSandboxInput state;
@@ -13,9 +31,12 @@ public:
 int main() {
     sandbox::bsp::Document empty_map;
     FakeSessionPad pad;
-    SandboxSession session(empty_map, pad);
+    FakeInstalledAddons installed;
+    SandboxSession session(empty_map, pad, nullptr, &installed);
     assert(session.ready());
     assert(session.registry().size() == 3);
+    assert(session.addon_catalog().find("local.session_test") != nullptr);
+    assert(session.addon_catalog().find("local.session_test")->installed);
     assert(session.registry().find("props.wood_crate") != nullptr);
     assert(session.registry().find("props.oil_drum") != nullptr);
     assert(session.registry().find("props.chair") != nullptr);
