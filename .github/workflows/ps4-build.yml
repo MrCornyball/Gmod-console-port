@@ -26,7 +26,7 @@ on:
       - "scripts/test-addon-installer.sh"
       - "scripts/test-addon-download-service.sh"
       - "scripts/test-addon-discovery-service.sh"
-      - "scripts/test-ps4-installed-addon-source.sh"
+      - "scripts/test-ps4-installed-addon-source.sh"\n      - "scripts/test-ps4-addon-state-store.sh"\n      - "scripts/build-ps4-addon-state-store.sh"
       - "scripts/build-addon-discovery-service-ps4.sh"
       - "scripts/build-ps4-installed-addon-source.sh"
       - "scripts/build-addon-download-service-ps4.sh"
