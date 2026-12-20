@@ -2,12 +2,17 @@
 set -euo pipefail
 : "${OO_PS4_TOOLCHAIN:?OpenOrbis toolchain is required}"
 : "${PS4_MAP_BSP:?Set PS4_MAP_BSP to the gm_construct.bsp file}"
-: "${PS4_ICON_PNG:?Set PS4_ICON_PNG to a 512x512 PNG icon}"
+PS4_ICON_PNG="${PS4_ICON_PNG:-$RUNNER_TEMP/ps4-sandbox-icon.png}"
 : "${PS4_SHADER_TABLE_CPP:?Set PS4_SHADER_TABLE_CPP to generated ps4_custom_shader_table.cpp}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNNER_TEMP="${RUNNER_TEMP:-/tmp}"
 [[ -s "$PS4_MAP_BSP" ]] || { echo "Map BSP not found: $PS4_MAP_BSP" >&2; exit 1; }
-[[ -s "$PS4_ICON_PNG" ]] || { echo "Icon PNG not found: $PS4_ICON_PNG" >&2; exit 1; }
+if [[ ! -s "$PS4_ICON_PNG" ]]; then
+  if [[ -n "${PS4_ICON_PNG:-}" ]]; then
+    echo "Icon PNG not found: $PS4_ICON_PNG" >&2; exit 1
+  fi
+  python3 "$ROOT/scripts/generate-ps4-icon.py" "$PS4_ICON_PNG"
+fi
 [[ -s "$PS4_SHADER_TABLE_CPP" ]] || { echo "Shader table not found: $PS4_SHADER_TABLE_CPP" >&2; exit 1; }
 
 python3 - "$PS4_MAP_BSP" "$PS4_ICON_PNG" "$PS4_SHADER_TABLE_CPP" <<'PY'
