@@ -13,6 +13,7 @@ items = [
 ]
 out = pathlib.Path(sys.argv[3])
 lines = [
+    '// Piglet PSSL signatures verified by generate-ps4-shader-table.py.',
     '#include <stdint.h>',
     '',
     'struct ShaderBlobAbi {',
