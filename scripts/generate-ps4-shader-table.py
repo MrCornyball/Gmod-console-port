@@ -30,6 +30,8 @@ for index, (name, path) in enumerate(items):
     # Even a minimal module must be substantially larger than a dummy test byte string.
     if len(data) < 64:
         raise SystemExit(f"shader binary is too small to be a PSSL module ({len(data)} bytes): {path}")
+    if data[36:40] != b"Shrd" or b"OrbShdr\\x00" not in data:
+        raise SystemExit(f"shader binary is missing the Piglet PSSL Shdr/OrbShdr signature: {path}")
     digest = hashlib.md5(data).digest()
     symbol = f"g_world_shader_{index}"
     lines.append(f"static const uint8_t {symbol}[] = {{")
