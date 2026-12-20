@@ -26,8 +26,10 @@ lines = [
 entries = []
 for index, (name, path) in enumerate(items):
     data = path.read_bytes()
-    if not data:
-        raise SystemExit(f"empty shader binary: {path}")
+    # Piglet shader modules are structured PSSL binaries, not arbitrary non-empty blobs.
+    # Even a minimal module must be substantially larger than a dummy test byte string.
+    if len(data) < 64:
+        raise SystemExit(f"shader binary is too small to be a PSSL module ({len(data)} bytes): {path}")
     digest = hashlib.md5(data).digest()
     symbol = f"g_world_shader_{index}"
     lines.append(f"static const uint8_t {symbol}[] = {{")
