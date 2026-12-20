@@ -10,7 +10,7 @@ root = pathlib.Path(sys.argv[1])
 def pssl(seed):
     data = bytearray((i + seed) & 0xff for i in range(160))
     data[36:40] = b"Shrd"
-    data[112:120] = b"OrbShdr\\x00"
+    data[112:120] = b"OrbShdr\x00"
     return bytes(data)
 (root / "vertex.bin").write_bytes(pssl(0))
 (root / "fragment.bin").write_bytes(pssl(9))
