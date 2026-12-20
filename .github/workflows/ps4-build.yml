@@ -104,6 +104,7 @@ on:
       - "scripts/build-ps4-sandbox-game.sh"
       - "scripts/build-ps4-sandbox-executable.sh"
       - "scripts/package-ps4-sandbox.sh"
+      - "scripts/generate-ps4-icon.py"
       - "src/game/raw_pad_input.hpp"
       - "src/game/ps4_pad_input.hpp"
       - "src/game/ps4_pad_input.cpp"
