@@ -23,7 +23,7 @@ cxx="${CXX:-c++}"
 "$cxx" -std=c++14 -Wall -Wextra -Werror -fsyntax-only "$tmp/shader_table.cpp"
 # Reject placeholder blobs that previously passed despite not being shader modules.
 printf '\\x01\\x02\\x03\\x04' > "$tmp/invalid.bin"
-if python3 "$ROOT/scripts/generate-ps4-shader-table.py" \\
+if python3 "$ROOT/scripts/generate-ps4-shader-table.py" \
   "$tmp/invalid.bin" "$tmp/fragment.bin" "$tmp/invalid.cpp" >/dev/null 2>&1; then
   echo "Expected placeholder shader rejection" >&2
   exit 1
