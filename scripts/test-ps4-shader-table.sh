@@ -23,6 +23,7 @@ grep -Fq '"world_solid/f_1.frag"' "$tmp/shader_table.cpp"
 grep -Fq 'sizeof(g_world_shader_0)' "$tmp/shader_table.cpp"
 grep -Fq 'sizeof(g_world_shader_1)' "$tmp/shader_table.cpp"
 grep -Fq 'scePrecompiledShaderEntries[]' "$tmp/shader_table.cpp"
+grep -Fq 'Piglet PSSL signatures verified' "$tmp/shader_table.cpp"
 
 cxx="${CXX:-c++}"
 "$cxx" -std=c++14 -Wall -Wextra -Werror -fsyntax-only "$tmp/shader_table.cpp"
