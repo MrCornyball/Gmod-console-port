@@ -34,6 +34,7 @@ private:
     std::string search_;
     std::string subcategory_;
     std::vector<std::size_t> results_;
+    std::vector<std::string> subcategories_;
     std::vector<std::string> favorites_;
 };
 
