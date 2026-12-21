@@ -24,6 +24,8 @@ bool SandboxInputAdapter::map(PlayerState& player,
     frame.spawn_menu.down = raw.buttons.menu_down;
     frame.spawn_menu.previous_category = raw.buttons.category_previous;
     frame.spawn_menu.next_category = raw.buttons.category_next;
+    frame.spawn_menu.previous_subcategory = raw.buttons.subcategory_previous;
+    frame.spawn_menu.next_subcategory = raw.buttons.subcategory_next;
     frame.spawn_menu.confirm = raw.buttons.menu_confirm;
     frame.spawn_menu.cancel = raw.buttons.menu_cancel;
     frame.spawn_menu.favorite = raw.buttons.menu_favorite;
