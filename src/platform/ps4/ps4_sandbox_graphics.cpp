@@ -109,7 +109,7 @@ void build_spawn_menu(const game::SandboxCamera& camera,
     float origin[3] = {camera.eye_position.x + forward[0]*88.0f - right[0]*28.0f,
                        camera.eye_position.y + forward[1]*88.0f - right[1]*28.0f,
                        camera.eye_position.z + forward[2]*88.0f - right[2]*28.0f};
-    add_panel_quad(panel, origin, right, up, -52.0f, -54.0f, 52.0f, 54.0f);
+    add_panel_quad(panel, origin, right, up, -90.0f, -54.0f, 90.0f, 54.0f);
     float selection_origin[3] = {origin[0] + forward[0]*0.20f,
                                  origin[1] + forward[1]*0.20f,
                                  origin[2] + forward[2]*0.20f};
@@ -205,21 +205,70 @@ void build_spawn_menu(const game::SandboxCamera& camera,
         add_text(text, "X TOGGLE TRI FAV SQ IMPORT", text_origin, right, up,
                  -46.0f, -53.0f, 0.58f);
     } else {
-        const std::size_t count = std::min<std::size_t>(model.result_count(), 5);
+        // GMod-inspired three-column browser: category tree, thumbnail grid,
+        // and a dedicated tool/options inspector on the right.
+        add_panel_quad(panel, origin, right, up, -64.0f, -52.0f, 44.0f, 52.0f);
+        add_panel_quad(panel, origin, right, up, 46.0f, -52.0f, 88.0f, 52.0f);
+        add_text(text, "CATEGORIES", text_origin, right, up, -86.0f, 37.0f, 0.72f);
+        const game::SpawnCategory categories[] = {
+            game::SpawnCategory::Props, game::SpawnCategory::NPCs,
+            game::SpawnCategory::Weapons, game::SpawnCategory::Tools,
+            game::SpawnCategory::Addons
+        };
+        for (std::size_t i = 0; i < sizeof(categories) / sizeof(categories[0]); ++i) {
+            const float y = 25.0f - static_cast<float>(i) * 13.0f;
+            if (model.category() == categories[i])
+                add_panel_quad(selection, selection_origin, right, up,
+                               -88.0f, y - 3.0f, -66.0f, y + 9.0f);
+            add_text(text, category_label(categories[i]), text_origin, right, up,
+                     -85.0f, y, 0.72f);
+        }
+        add_text(text, category_label(model.category()), text_origin, right, up,
+                 -61.0f, 39.0f, 1.05f);
+        add_text(text, "SEARCH  FILTERED ITEMS", text_origin, right, up,
+                 -61.0f, 29.0f, 0.58f);
+
+        const std::size_t columns = 5;
+        const std::size_t rows = 4;
+        const std::size_t visible = columns * rows;
+        const std::size_t count = std::min<std::size_t>(model.result_count(), visible);
         for (std::size_t i = 0; i < count; ++i) {
-            const float top = 20.0f - static_cast<float>(i) * 15.0f;
             const game::SpawnableDefinition* item = model.result_at(i);
             if (!item) continue;
+            const std::size_t col = i % columns;
+            const std::size_t row = i / columns;
+            const float x = -59.0f + static_cast<float>(col) * 21.0f;
+            const float top = 20.0f - static_cast<float>(row) * 18.0f;
             if (i == controller.selected_index())
                 add_panel_quad(selection, selection_origin, right, up,
-                               -49.0f, top - 11.0f, 49.0f, top + 2.0f);
-            char label[48] = {};
-            std::size_t n = std::min<std::size_t>(item->name.size(), sizeof(label)-1);
+                               x, top - 15.0f, x + 19.0f, top + 1.0f);
+            else
+                add_panel_quad(panel, origin, right, up,
+                               x, top - 15.0f, x + 19.0f, top + 1.0f);
+            // Neutral icon tile until a real model-preview thumbnail is available.
+            add_panel_quad(panel, origin, right, up,
+                           x + 5.0f, top - 10.0f, x + 14.0f, top - 2.0f);
+            char label[20] = {};
+            const std::size_t n = std::min<std::size_t>(item->name.size(), sizeof(label)-1);
             for (std::size_t j = 0; j < n; ++j) label[j] = item->name[j];
-            add_text(text, label, text_origin, right, up, -45.0f, top - 8.0f, 1.0f);
+            add_text(text, label, text_origin, right, up,
+                     x + 1.0f, top - 14.0f, 0.48f);
         }
-        add_text(text, "UP DOWN SELECT", text_origin, right, up, -46.0f, -43.0f, 0.85f);
-        add_text(text, "L1 R1 CATEGORY", text_origin, right, up, -46.0f, -50.0f, 0.85f);
+
+        add_text(text, "TOOL SETTINGS", text_origin, right, up,
+                 49.0f, 37.0f, 0.85f);
+        add_text(text, "SELECT A TOOL", text_origin, right, up,
+                 49.0f, 23.0f, 0.68f);
+        add_text(text, "OPTIONS", text_origin, right, up,
+                 49.0f, 5.0f, 0.72f);
+        add_text(text, "LEFT CLICK", text_origin, right, up,
+                 49.0f, -13.0f, 0.62f);
+        add_text(text, "USE TOOL", text_origin, right, up,
+                 49.0f, -22.0f, 0.62f);
+        add_text(text, "UP DOWN SELECT", text_origin, right, up,
+                 -61.0f, -43.0f, 0.72f);
+        add_text(text, "L1 R1 CATEGORY", text_origin, right, up,
+                 -61.0f, -50.0f, 0.72f);
     }
 }
 
