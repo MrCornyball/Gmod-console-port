@@ -11,6 +11,7 @@ int main() {
     crate.name = "Wooden Crate";
     crate.category = SpawnCategory::Props;
     crate.model_path = "models/props/crate.mdl";
+    crate.subcategory = "Decoration";
     assert(registry.add(crate));
 
     SpawnableDefinition barrel;
@@ -18,6 +19,7 @@ int main() {
     barrel.name = "Oil Barrel";
     barrel.category = SpawnCategory::Props;
     barrel.model_path = "models/props/barrel.mdl";
+    barrel.subcategory = "Furniture";
     assert(registry.add(barrel));
 
     SpawnableDefinition citizen;
@@ -32,6 +34,12 @@ int main() {
     assert(menu.result_count() == 2);
     assert(menu.result_at(0)->id == "props.crate");
     assert(menu.result_at(2) == nullptr);
+    assert(menu.subcategory_count() == 2);
+    assert(menu.subcategory_at(0) && *menu.subcategory_at(0) == "Decoration");
+    menu.set_subcategory("Furniture");
+    assert(menu.result_count() == 1 && menu.result_at(0)->id == "props.barrel");
+    menu.set_subcategory("");
+    assert(menu.result_count() == 2);
 
     menu.set_search("OIL");
     assert(menu.result_count() == 1);
