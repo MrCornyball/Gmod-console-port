@@ -10,7 +10,35 @@ SpawnMenuModel::SpawnMenuModel(const SandboxRegistry& registry) : registry_(regi
 
 void SpawnMenuModel::set_category(SpawnCategory category) {
     category_ = category;
+    subcategory_.clear();
     refresh();
+}
+
+void SpawnMenuModel::set_subcategory(const std::string& subcategory) {
+    subcategory_ = subcategory;
+    refresh();
+}
+
+std::size_t SpawnMenuModel::subcategory_count() const {
+    std::vector<std::string> values;
+    for (std::size_t i = 0; i < registry_.size(); ++i) {
+        const SpawnableDefinition* item = registry_.at(i);
+        if (!item || item->category != category_ || !item->enabled || item->subcategory.empty()) continue;
+        if (std::find(values.begin(), values.end(), item->subcategory) == values.end())
+            values.push_back(item->subcategory);
+    }
+    return values.size();
+}
+
+const std::string* SpawnMenuModel::subcategory_at(std::size_t index) const {
+    std::vector<std::string> values;
+    for (std::size_t i = 0; i < registry_.size(); ++i) {
+        const SpawnableDefinition* item = registry_.at(i);
+        if (!item || item->category != category_ || !item->enabled || item->subcategory.empty()) continue;
+        if (std::find(values.begin(), values.end(), item->subcategory) == values.end())
+            values.push_back(item->subcategory);
+    }
+    return index < values.size() ? &values[index] : nullptr;
 }
 
 void SpawnMenuModel::set_search(const std::string& search) {
@@ -19,7 +47,7 @@ void SpawnMenuModel::set_search(const std::string& search) {
 }
 
 void SpawnMenuModel::refresh() {
-    registry_.collect(category_, search_, results_);
+    registry_.collect(category_, search_, results_, true, subcategory_);
 }
 
 const SpawnableDefinition* SpawnMenuModel::result_at(std::size_t visible_index) const {
