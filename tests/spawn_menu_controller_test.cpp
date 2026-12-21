@@ -8,11 +8,11 @@ int main() {
     SandboxRegistry registry;
     SpawnableDefinition crate;
     crate.id="props.crate"; crate.name="Crate";
-    crate.category=SpawnCategory::Props; crate.model_path="models/props/crate.mdl";
+    crate.category=SpawnCategory::Props; crate.model_path="models/props/crate.mdl"; crate.subcategory="Furniture";
     assert(registry.add(crate));
     SpawnableDefinition barrel;
     barrel.id="props.barrel"; barrel.name="Barrel";
-    barrel.category=SpawnCategory::Props; barrel.model_path="models/props/barrel.mdl";
+    barrel.category=SpawnCategory::Props; barrel.model_path="models/props/barrel.mdl"; barrel.subcategory="Decoration";
     assert(registry.add(barrel));
     SpawnableDefinition npc;
     npc.id="npc.citizen"; npc.name="Citizen";
@@ -40,6 +40,20 @@ int main() {
     assert(update.opened && menu.is_open());
     input.toggle=false;
     menu.update(input,{0,0,0},{1,0,0});
+
+    input.next_subcategory=true;
+    update=menu.update(input,{0,0,0},{1,0,0});
+    assert(update.selection_changed);
+    assert(model.subcategory()=="Decoration" && model.result_count()==1);
+    input.next_subcategory=false;
+    menu.update(input,{0,0,0},{1,0,0});
+    input.previous_subcategory=true;
+    update=menu.update(input,{0,0,0},{1,0,0});
+    assert(update.selection_changed);
+    assert(model.subcategory()=="Furniture" && model.result_count()==1);
+    input.previous_subcategory=false;
+    menu.update(input,{0,0,0},{1,0,0});
+    model.set_subcategory("");
 
     input.down=true;
     update=menu.update(input,{0,0,0},{1,0,0});
