@@ -51,7 +51,8 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
         AddonScriptLoadResult load_result;
         std::string script_error;
         if (scripts.load_enabled(load_result, &script_error)) {
-            spawn_menu_model_.refresh();
+            if (SpawnableDefinition* unused = nullptr) (void)unused;
+    spawn_menu_model_.refresh();
         } else {
             addon_import_status_ = "SCRIPT ERROR";
         }
