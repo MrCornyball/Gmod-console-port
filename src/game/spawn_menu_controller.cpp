@@ -49,6 +49,8 @@ SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
     const bool down = rising_edge(input.down, previous_down_);
     const bool previous_category = rising_edge(input.previous_category, previous_prev_category_);
     const bool next_category = rising_edge(input.next_category, previous_next_category_);
+    const bool previous_subcategory = rising_edge(input.previous_subcategory, previous_prev_subcategory_);
+    const bool next_subcategory = rising_edge(input.next_subcategory, previous_next_subcategory_);
     const bool confirm = rising_edge(input.confirm, previous_confirm_);
     const bool cancel = rising_edge(input.cancel, previous_cancel_);
     const bool favorite = rising_edge(input.favorite, previous_favorite_);
@@ -75,6 +77,28 @@ SpawnMenuUpdate SpawnMenuController::update(const SpawnMenuInput& input,
         change_category(previous_category ? -1 : 1);
         result.category_changed = true;
         result.selection_changed = true;
+    }
+    if (!previous_category && !next_category &&
+        model_.category() != SpawnCategory::Addons &&
+        (previous_subcategory || next_subcategory)) {
+        const std::size_t count = model_.subcategory_count();
+        if (count > 0) {
+            std::size_t current = count;
+            for (std::size_t i = 0; i < count; ++i) {
+                const std::string* value = model_.subcategory_at(i);
+                if (value && *value == model_.subcategory()) { current = i; break; }
+            }
+            if (previous_subcategory)
+                current = current == count ? count - 1 : (current + count - 1) % count;
+            else
+                current = current == count ? 0 : (current + 1) % count;
+            const std::string* value = model_.subcategory_at(current);
+            if (value) { model_.set_subcategory(*value); selected_index_ = 0; result.selection_changed = true; }
+        } else if (!model_.subcategory().empty()) {
+            model_.set_subcategory(std::string());
+            selected_index_ = 0;
+            result.selection_changed = true;
+        }
     }
 
     if (model_.category() == SpawnCategory::Addons && addon_catalog_) {
