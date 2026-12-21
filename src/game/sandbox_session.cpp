@@ -51,8 +51,7 @@ SandboxSession::SandboxSession(const bsp::Document& map, IRawSandboxPad& pad,
         AddonScriptLoadResult load_result;
         std::string script_error;
         if (scripts.load_enabled(load_result, &script_error)) {
-            if (SpawnableDefinition* unused = nullptr) (void)unused;
-    spawn_menu_model_.refresh();
+            spawn_menu_model_.refresh();
         } else {
             addon_import_status_ = "SCRIPT ERROR";
         }
@@ -92,25 +91,27 @@ const studio::StudioModelAsset* SandboxSession::model_asset(
 
 bool SandboxSession::register_builtin_props() {
     const auto add_prop = [this](const char* id, const char* name,
-                                 const char* model, const char* description) {
+                                 const char* model, const char* description,
+                                 const char* subcategory) {
         SpawnableDefinition definition;
         definition.id = id;
         definition.name = name;
         definition.category = SpawnCategory::Props;
         definition.model_path = model;
         definition.description = description;
+        definition.subcategory = subcategory;
         definition.enabled = true;
         return registry_.add(definition);
     };
     if (!add_prop("props.wood_crate", "Wooden Crate",
                   "models/props_junk/wood_crate001a.mdl",
-                  "A basic physics prop")) return false;
+                  "A basic physics prop", "Decoration")) return false;
     if (!add_prop("props.oil_drum", "Oil Drum",
                   "models/props_c17/oildrum001.mdl",
-                  "A metal barrel prop")) return false;
+                  "A metal barrel prop", "Decoration")) return false;
     if (!add_prop("props.chair", "Wooden Chair",
                   "models/props_c17/furniturechair001a.mdl",
-                  "A chair prop")) return false;
+                  "A chair prop", "Furniture")) return false;
     spawn_menu_model_.refresh();
     return true;
 }
