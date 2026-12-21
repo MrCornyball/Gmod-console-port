@@ -39,7 +39,8 @@ public:
     std::size_t size() const { return entries_.size(); }
     std::size_t collect(SpawnCategory category, const std::string& search,
                         std::vector<std::size_t>& results,
-                        bool enabled_only = true) const;
+                        bool enabled_only = true,
+                        const std::string& subcategory = std::string()) const;
     void clear() { entries_.clear(); }
 
 private:
