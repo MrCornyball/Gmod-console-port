@@ -47,6 +47,8 @@ bool Ps4PadInput::poll(RawSandboxInput& out) {
     input.buttons.menu_down = (buttons & ORBIS_PAD_BUTTON_DOWN) != 0;
     input.buttons.category_previous = (buttons & ORBIS_PAD_BUTTON_L1) != 0;
     input.buttons.category_next = (buttons & ORBIS_PAD_BUTTON_R1) != 0;
+    input.buttons.subcategory_previous = (buttons & ORBIS_PAD_BUTTON_LEFT) != 0;
+    input.buttons.subcategory_next = (buttons & ORBIS_PAD_BUTTON_RIGHT) != 0;
     input.buttons.menu_confirm = (buttons & ORBIS_PAD_BUTTON_CROSS) != 0;
     input.buttons.menu_cancel = (buttons & ORBIS_PAD_BUTTON_CIRCLE) != 0;
     input.buttons.menu_favorite = (buttons & ORBIS_PAD_BUTTON_TRIANGLE) != 0;
