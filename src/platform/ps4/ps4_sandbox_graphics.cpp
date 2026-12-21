@@ -122,6 +122,14 @@ void build_spawn_menu(const game::SandboxCamera& camera,
     add_text(text, "SPAWN MENU", text_origin, right, up, -46.0f, 42.0f, 1.35f);
     add_text(text, category_label(model.category()), text_origin, right, up,
              -46.0f, 29.0f, 1.25f);
+    if (model.category() != game::SpawnCategory::Addons) {
+        const char* group_label = model.subcategory().empty()
+            ? "ALL GROUPS" : model.subcategory().c_str();
+        add_text(text, group_label, text_origin, right, up,
+                 -46.0f, 17.0f, 0.85f);
+        add_text(text, "LEFT RIGHT GROUP", text_origin, right, up,
+                 -46.0f, 7.0f, 0.55f);
+    }
     if (model.category() == game::SpawnCategory::Addons) {
         add_text(text, "WORKSHOP BROWSER", text_origin, right, up,
                  -46.0f, 17.0f, 1.0f);
