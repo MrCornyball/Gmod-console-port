@@ -26,6 +26,7 @@ struct SpawnableDefinition {
     SpawnCategory category = SpawnCategory::Props;
     std::string model_path;
     std::string description;
+    std::string subcategory;
     SpawnOffset spawn_offset;
     bool enabled = true;
 };
