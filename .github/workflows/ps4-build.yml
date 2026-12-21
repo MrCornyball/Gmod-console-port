@@ -5,6 +5,19 @@ permissions:
 
 on:
   workflow_dispatch:
+    inputs:
+      map_bsp_path:
+        description: "Repository-relative path to gm_construct.bsp (Source BSP v20)"
+        required: false
+        type: string
+      vertex_shader_path:
+        description: "Repository-relative path to a validated Piglet PSSL vertex shader binary"
+        required: false
+        type: string
+      fragment_shader_path:
+        description: "Repository-relative path to a validated Piglet PSSL fragment shader binary"
+        required: false
+        type: string
   push:
     branches: [main]
     tags: ["diagnostic-v*"]
@@ -327,6 +340,38 @@ jobs:
         run: bash scripts/build-ps4-sandbox-game.sh
       - name: Link PS4 sandbox executable
         run: bash scripts/build-ps4-sandbox-executable.sh
+      - name: Validate optional PS4 package inputs and generate PSSL shader table
+        if: ${{ inputs.map_bsp_path != '' || inputs.vertex_shader_path != '' || inputs.fragment_shader_path != '' }}
+        env:
+          MAP_BSP_PATH: ${{ inputs.map_bsp_path }}
+          VERTEX_SHADER_PATH: ${{ inputs.vertex_shader_path }}
+          FRAGMENT_SHADER_PATH: ${{ inputs.fragment_shader_path }}
+        run: |
+          set -euo pipefail
+          [[ -n "$MAP_BSP_PATH" && -n "$VERTEX_SHADER_PATH" && -n "$FRAGMENT_SHADER_PATH" ]] || {
+            echo "To build a PKG, provide all three paths: map BSP, vertex PSSL, fragment PSSL." >&2
+            exit 1
+          }
+          resolve_repo_file() {
+            local candidate
+            candidate="$(realpath -e -- "$GITHUB_WORKSPACE/$1")"
+            case "$candidate" in
+              "$GITHUB_WORKSPACE"/*) ;;
+              *) echo "Input must stay inside the checked-out repository: $1" >&2; return 1 ;;
+            esac
+            [[ -f "$candidate" ]] || { echo "Not a file: $1" >&2; return 1; }
+            printf '%s' "$candidate"
+          }
+          map_file="$(resolve_repo_file "$MAP_BSP_PATH")"
+          vertex_file="$(resolve_repo_file "$VERTEX_SHADER_PATH")"
+          fragment_file="$(resolve_repo_file "$FRAGMENT_SHADER_PATH")"
+          shader_table="$RUNNER_TEMP/ps4-custom-shader-table.cpp"
+          python3 scripts/generate-ps4-shader-table.py "$vertex_file" "$fragment_file" "$shader_table"
+          echo "PS4_MAP_BSP=$map_file" >> "$GITHUB_ENV"
+          echo "PS4_SHADER_TABLE_CPP=$shader_table" >> "$GITHUB_ENV"
+      - name: Build installable PS4 PKG when map and PSSL inputs are supplied
+        if: ${{ inputs.map_bsp_path != '' && inputs.vertex_shader_path != '' && inputs.fragment_shader_path != '' }}
+        run: bash scripts/package-ps4-sandbox.sh
       - name: Compile Source SDK headers for PS4
         run: bash scripts/build-sourcesdk-ps4-probe.sh
       - name: Compile Source SDK mathlib for PS4
@@ -368,6 +413,20 @@ jobs:
         with:
           name: Ps4SandboxExecutable
           path: ${{ runner.temp }}/ps4-sandbox-executable/sandbox.elf
+          if-no-files-found: error
+      - name: Upload PS4 EBOOT.BIN when generated
+        if: ${{ inputs.map_bsp_path != '' && inputs.vertex_shader_path != '' && inputs.fragment_shader_path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ps4Sandbox-EBOOT
+          path: ${{ runner.temp }}/ps4-sandbox-executable/eboot.bin
+          if-no-files-found: error
+      - name: Upload installable PS4 PKG when generated
+        if: ${{ inputs.map_bsp_path != '' && inputs.vertex_shader_path != '' && inputs.fragment_shader_path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ps4Sandbox-PKG
+          path: ${{ runner.temp }}/ps4-sandbox-pkg/*.pkg
           if-no-files-found: error
       - name: Upload PS4 sandbox game archive
         uses: actions/upload-artifact@v4
