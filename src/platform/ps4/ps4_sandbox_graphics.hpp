@@ -37,6 +37,7 @@ private:
     Ps4BspGpuMesh menu_panel_mesh_;
     Ps4BspGpuMesh menu_selection_mesh_;
     Ps4BspGpuMesh menu_text_mesh_;
+    Ps4BspGpuMesh menu_preview_mesh_;
     Ps4WorldPsslProgram program_;
     Ps4WorldRenderer renderer_;
 };
