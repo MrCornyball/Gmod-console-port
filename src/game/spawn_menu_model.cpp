@@ -20,25 +20,11 @@ void SpawnMenuModel::set_subcategory(const std::string& subcategory) {
 }
 
 std::size_t SpawnMenuModel::subcategory_count() const {
-    std::vector<std::string> values;
-    for (std::size_t i = 0; i < registry_.size(); ++i) {
-        const SpawnableDefinition* item = registry_.at(i);
-        if (!item || item->category != category_ || !item->enabled || item->subcategory.empty()) continue;
-        if (std::find(values.begin(), values.end(), item->subcategory) == values.end())
-            values.push_back(item->subcategory);
-    }
-    return values.size();
+    return subcategories_.size();
 }
 
 const std::string* SpawnMenuModel::subcategory_at(std::size_t index) const {
-    std::vector<std::string> values;
-    for (std::size_t i = 0; i < registry_.size(); ++i) {
-        const SpawnableDefinition* item = registry_.at(i);
-        if (!item || item->category != category_ || !item->enabled || item->subcategory.empty()) continue;
-        if (std::find(values.begin(), values.end(), item->subcategory) == values.end())
-            values.push_back(item->subcategory);
-    }
-    return index < values.size() ? &values[index] : nullptr;
+    return index < subcategories_.size() ? &subcategories_[index] : nullptr;
 }
 
 void SpawnMenuModel::set_search(const std::string& search) {
