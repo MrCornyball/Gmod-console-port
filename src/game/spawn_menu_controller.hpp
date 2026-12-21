@@ -12,6 +12,8 @@ struct SpawnMenuInput {
     bool down = false;
     bool previous_category = false;
     bool next_category = false;
+    bool previous_subcategory = false;
+    bool next_subcategory = false;
     bool confirm = false;
     bool cancel = false;
     bool favorite = false;
@@ -62,6 +64,8 @@ private:
     bool previous_down_ = false;
     bool previous_prev_category_ = false;
     bool previous_next_category_ = false;
+    bool previous_prev_subcategory_ = false;
+    bool previous_next_subcategory_ = false;
     bool previous_confirm_ = false;
     bool previous_cancel_ = false;
     bool previous_favorite_ = false;
