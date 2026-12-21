@@ -7,6 +7,7 @@ namespace sandbox { namespace game {
 struct RawSandboxButtons {
     bool menu_toggle=false, menu_up=false, menu_down=false;
     bool category_previous=false, category_next=false;
+    bool subcategory_previous=false, subcategory_next=false;
     bool menu_confirm=false, menu_cancel=false, menu_favorite=false;
     bool menu_import=false;
     bool physics_grab=false, physics_freeze=false, physics_remove=false;
