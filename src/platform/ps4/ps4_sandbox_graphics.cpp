@@ -231,15 +231,21 @@ void build_spawn_menu(const game::SandboxCamera& camera,
         const std::size_t columns = 5;
         const std::size_t rows = 4;
         const std::size_t visible = columns * rows;
-        const std::size_t count = std::min<std::size_t>(model.result_count(), visible);
-        for (std::size_t i = 0; i < count; ++i) {
-            const game::SpawnableDefinition* item = model.result_at(i);
+        const std::size_t total = model.result_count();
+        const std::size_t selected_index = controller.selected_index();
+        const std::size_t visible_start =
+            selected_index >= visible ? selected_index - visible + 1 : 0;
+        const std::size_t count = std::min<std::size_t>(
+            visible, total > visible_start ? total - visible_start : 0);
+        for (std::size_t slot = 0; slot < count; ++slot) {
+            const std::size_t item_index = visible_start + slot;
+            const game::SpawnableDefinition* item = model.result_at(item_index);
             if (!item) continue;
-            const std::size_t col = i % columns;
-            const std::size_t row = i / columns;
+            const std::size_t col = slot % columns;
+            const std::size_t row = slot / columns;
             const float x = -59.0f + static_cast<float>(col) * 21.0f;
             const float top = 20.0f - static_cast<float>(row) * 18.0f;
-            if (i == controller.selected_index())
+            if (item_index == selected_index)
                 add_panel_quad(selection, selection_origin, right, up,
                                x, top - 15.0f, x + 19.0f, top + 1.0f);
             else
