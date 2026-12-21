@@ -71,6 +71,16 @@ bool SandboxRegistry::add(const SpawnableDefinition& definition, std::string* er
         set_error(error, "spawnable name must contain 1 to 128 characters");
         return false;
     }
+    if (definition.subcategory.size() > 64) {
+        set_error(error, "spawnable subcategory must be 64 characters or fewer");
+        return false;
+    }
+    for (unsigned char c : definition.subcategory) {
+        if (c < 0x20 || c == 0x7f) {
+            set_error(error, "spawnable subcategory contains a control character");
+            return false;
+        }
+    }
     if (!valid_category(definition.category)) {
         set_error(error, "spawnable category is invalid");
         return false;
@@ -106,12 +116,14 @@ const SpawnableDefinition* SandboxRegistry::at(std::size_t index) const {
 
 std::size_t SandboxRegistry::collect(SpawnCategory category, const std::string& search,
                                      std::vector<std::size_t>& results,
-                                     bool enabled_only) const {
+                                     bool enabled_only,
+                                     const std::string& subcategory) const {
     results.clear();
     if (!valid_category(category)) return 0;
     for (std::size_t i = 0; i < entries_.size(); ++i) {
         const SpawnableDefinition& entry = entries_[i];
         if (entry.category != category || (enabled_only && !entry.enabled)) continue;
+        if (!subcategory.empty() && entry.subcategory != subcategory) continue;
         if (contains_case_insensitive(entry.name, search) ||
             contains_case_insensitive(entry.id, search) ||
             contains_case_insensitive(entry.description, search))
