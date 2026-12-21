@@ -88,7 +88,7 @@ const char* category_label(game::SpawnCategory category) {
 void build_spawn_menu(const game::SandboxCamera& camera,
                       const game::SandboxSession& session,
                       bsp::ModelMesh& panel, bsp::ModelMesh& selection,
-                      bsp::ModelMesh& text) {
+                      bsp::ModelMesh& text, bsp::ModelMesh& previews) {
     float forward[3] = {camera.forward.x, camera.forward.y, camera.forward.z};
     const float f_length = std::sqrt(forward[0]*forward[0] +
                                     forward[1]*forward[1] +
@@ -245,9 +245,45 @@ void build_spawn_menu(const game::SandboxCamera& camera,
             else
                 add_panel_quad(panel, origin, right, up,
                                x, top - 15.0f, x + 19.0f, top + 1.0f);
-            // Neutral icon tile until a real model-preview thumbnail is available.
-            add_panel_quad(panel, origin, right, up,
-                           x + 5.0f, top - 10.0f, x + 14.0f, top - 2.0f);
+
+            // Render a real, loaded Source studio model in the tile when available.
+            const studio::StudioModelAsset* asset = session.model_asset(item->model_path);
+            if (asset && !asset->vertices.empty() && !asset->indices.empty() &&
+                asset->vertices.size() <= 65535u - previews.vertices.size() &&
+                asset->indices.size() <= 180000u - previews.indices.size()) {
+                const float dx = asset->hull_maxs.x - asset->hull_mins.x;
+                const float dy = asset->hull_maxs.y - asset->hull_mins.y;
+                const float dz = asset->hull_maxs.z - asset->hull_mins.z;
+                const float extent = std::max(1.0f, std::max(dx, std::max(dy, dz)));
+                const float scale = 8.0f / extent;
+                const float center_x = (asset->hull_mins.x + asset->hull_maxs.x) * 0.5f;
+                const float center_y = (asset->hull_mins.y + asset->hull_maxs.y) * 0.5f;
+                const float center_z = (asset->hull_mins.z + asset->hull_maxs.z) * 0.5f;
+                const std::uint32_t base = static_cast<std::uint32_t>(previews.vertices.size());
+                bool valid = true;
+                for (const studio::StudioVertex& vertex : asset->vertices) {
+                    if (!std::isfinite(vertex.position.x) || !std::isfinite(vertex.position.y) ||
+                        !std::isfinite(vertex.position.z)) { valid = false; break; }
+                }
+                for (std::uint32_t index : asset->indices)
+                    if (index >= asset->vertices.size()) { valid = false; break; }
+                if (valid) {
+                    const float cx = x + 9.5f;
+                    const float cy = top - 7.0f;
+                    for (const studio::StudioVertex& vertex : asset->vertices) {
+                        const float px = (vertex.position.x - center_x) * scale;
+                        const float py = (vertex.position.y - center_y) * scale;
+                        const float pz = (vertex.position.z - center_z) * scale;
+                        previews.vertices.push_back({
+                            origin[0] + right[0] * (cx + px) + up[0] * (cy + pz) + forward[0] * (0.8f + py * 0.15f),
+                            origin[1] + right[1] * (cx + px) + up[1] * (cy + pz) + forward[1] * (0.8f + py * 0.15f),
+                            origin[2] + right[2] * (cx + px) + up[2] * (cy + pz) + forward[2] * (0.8f + py * 0.15f)
+                        });
+                    }
+                    for (std::uint32_t index : asset->indices)
+                        previews.indices.push_back(base + index);
+                }
+            }
             char label[20] = {};
             const std::size_t n = std::min<std::size_t>(item->name.size(), sizeof(label)-1);
             for (std::size_t j = 0; j < n; ++j) label[j] = item->name[j];
@@ -255,16 +291,29 @@ void build_spawn_menu(const game::SandboxCamera& camera,
                      x + 1.0f, top - 14.0f, 0.48f);
         }
 
-        add_text(text, "TOOL SETTINGS", text_origin, right, up,
+        add_text(text, "ITEM DETAILS", text_origin, right, up,
                  49.0f, 37.0f, 0.85f);
-        add_text(text, "SELECT A TOOL", text_origin, right, up,
-                 49.0f, 23.0f, 0.68f);
-        add_text(text, "OPTIONS", text_origin, right, up,
-                 49.0f, 5.0f, 0.72f);
-        add_text(text, "LEFT CLICK", text_origin, right, up,
-                 49.0f, -13.0f, 0.62f);
-        add_text(text, "USE TOOL", text_origin, right, up,
-                 49.0f, -22.0f, 0.62f);
+        const game::SpawnableDefinition* selected = model.result_at(controller.selected_index());
+        if (selected) {
+            char name[33] = {};
+            const std::size_t name_size = std::min<std::size_t>(selected->name.size(), sizeof(name)-1);
+            for (std::size_t i = 0; i < name_size; ++i) name[i] = selected->name[i];
+            add_text(text, name, text_origin, right, up, 49.0f, 25.0f, 0.58f);
+            add_text(text, "MODEL", text_origin, right, up, 49.0f, 10.0f, 0.62f);
+            char path[54] = {};
+            const std::size_t path_size = std::min<std::size_t>(selected->model_path.size(), sizeof(path)-1);
+            for (std::size_t i = 0; i < path_size; ++i) path[i] = selected->model_path[i];
+            add_text(text, path, text_origin, right, up, 49.0f, 2.0f, 0.34f);
+            char description[54] = {};
+            const std::size_t description_size = std::min<std::size_t>(selected->description.size(), sizeof(description)-1);
+            for (std::size_t i = 0; i < description_size; ++i) description[i] = selected->description[i];
+            add_text(text, description, text_origin, right, up, 49.0f, -12.0f, 0.38f);
+            add_text(text, "CROSS SPAWN", text_origin, right, up, 49.0f, -34.0f, 0.62f);
+        } else {
+            add_text(text, "NO ITEMS", text_origin, right, up, 49.0f, 23.0f, 0.62f);
+        }
+        add_text(text, "L1 R1 CATEGORY", text_origin, right, up,
+                 49.0f, -48.0f, 0.55f);
         add_text(text, "UP DOWN SELECT", text_origin, right, up,
                  -61.0f, -43.0f, 0.72f);
         add_text(text, "L1 R1 CATEGORY", text_origin, right, up,
@@ -413,24 +462,31 @@ bool Ps4SandboxGraphics::render(const game::SandboxCamera& camera,
     }
 
     if (session.spawn_menu_open()) {
-        bsp::ModelMesh panel, selection, text_mesh;
-        build_spawn_menu(camera, session, panel, selection, text_mesh);
+        bsp::ModelMesh panel, selection, text_mesh, preview_mesh;
+        build_spawn_menu(camera, session, panel, selection, text_mesh, preview_mesh);
         if (!panel.indices.empty() && !menu_panel_mesh_.upload(panel, GL_DYNAMIC_DRAW))
             return false;
         if (!selection.indices.empty() &&
             !menu_selection_mesh_.upload(selection, GL_DYNAMIC_DRAW)) return false;
         if (!text_mesh.indices.empty() && !menu_text_mesh_.upload(text_mesh, GL_DYNAMIC_DRAW))
             return false;
+        if (!preview_mesh.indices.empty() &&
+            !menu_preview_mesh_.upload(preview_mesh, GL_DYNAMIC_DRAW)) return false;
+        if (preview_mesh.indices.empty()) menu_preview_mesh_.destroy();
+        const float preview_color[4] = {0.78f, 0.82f, 0.88f, 1.0f};
         const float panel_color[4] = {0.035f, 0.055f, 0.085f, 0.94f};
         const float selection_color[4] = {0.12f, 0.32f, 0.52f, 1.0f};
         const float text_color[4] = {0.92f, 0.95f, 1.0f, 1.0f};
         if (!renderer_.draw(menu_panel_mesh_, shader, world_camera, panel_color) ||
             !renderer_.draw(menu_selection_mesh_, shader, world_camera, selection_color) ||
+            (!preview_mesh.indices.empty() &&
+             !renderer_.draw(menu_preview_mesh_, shader, world_camera, preview_color)) ||
             !renderer_.draw(menu_text_mesh_, shader, world_camera, text_color)) return false;
     } else {
         menu_panel_mesh_.destroy();
         menu_selection_mesh_.destroy();
         menu_text_mesh_.destroy();
+        menu_preview_mesh_.destroy();
     }
     return context_.present();
 }
@@ -443,6 +499,7 @@ void Ps4SandboxGraphics::shutdown() {
     menu_panel_mesh_.destroy();
     menu_selection_mesh_.destroy();
     menu_text_mesh_.destroy();
+    menu_preview_mesh_.destroy();
     context_.shutdown();
 }
 
